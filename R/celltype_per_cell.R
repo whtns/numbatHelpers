@@ -50,11 +50,14 @@ celltype_group <- function(x) {
 #' Cell-type groups excluded at the filtering stage (decided 2026-11-13, #54)
 #'
 #' Every non-photoreceptor-lineage group with a marker panel. Exclusion also needs panel support
-#' (see [celltype_marker_support()]).
+#' (see [celltype_marker_support()]). `other_retinal` (horizontal, amacrine, AC/HC precursor and
+#' ganglion cells) was added 2026-12-02 with its own panels; progenitors (`rpc`, `neurogenic`) are
+#' never excluded.
 #' @return Character vector of groups.
 #' @export
 celltype_m2_excluded_groups <- function() {
-  c("rod", "bipolar", "rbc", "microglia", "other_immune", "other_nonretinal", "muller", "rpe")
+  c("rod", "bipolar", "rbc", "microglia", "other_immune", "other_nonretinal", "muller", "rpe",
+    "other_retinal")
 }
 
 #' Marker panels used to confirm an excluded call
@@ -64,6 +67,7 @@ celltype_m2_excluded_groups <- function() {
 #' covers lymphoid cells. The old `glia` panel (RLBP1, GLUL, SLC1A3, GFAP, CLU) was split on
 #' 2026-11-23 (#58): GLUL and CLU are expressed by tumor cells, so it was not specific.
 #' `muller` counts GLUL only in cells that also express RLBP1 (see [celltype_panel_conditional()]).
+#' Inner-retinal panels added 2026-12-02 for `other_retinal`: horizontal, amacrine, rgc.
 #' @return Named list of gene vectors.
 #' @export
 celltype_marker_panels <- function() {
@@ -77,7 +81,10 @@ celltype_marker_panels <- function() {
     astrocyte = c("GFAP", "PAX2", "S100B", "AQP4"),
     vascular  = c("PECAM1", "VWF", "CLDN5"),
     stromal   = c("COL1A2", "COL3A1", "DCN"),
-    rpe       = c("RPE65", "BEST1", "PMEL"))
+    rpe       = c("RPE65", "BEST1", "PMEL"),
+    horizontal = c("ONECUT1", "ONECUT2", "LHX1", "PROX1"),
+    amacrine  = c("TFAP2A", "TFAP2B", "GAD1", "SLC32A1"),
+    rgc       = c("POU4F2", "SNCG", "NEFL", "RBPMS"))
 }
 
 #' Which panels confirm each excluded group (any one suffices)
@@ -88,7 +95,8 @@ celltype_group_panels <- function() {
        other_immune = c("immune", "microglia"),
        other_nonretinal = c("astrocyte", "vascular", "stromal"),
        muller = "muller",
-       rpe = "rpe")
+       rpe = "rpe",
+       other_retinal = c("horizontal", "amacrine", "rgc"))
 }
 
 #' Panel genes that count only together with another gene

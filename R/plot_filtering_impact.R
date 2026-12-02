@@ -102,7 +102,8 @@ plot_filtering_impact <- function(filter_meta,
                                         max(1, sum(d$role == "aneuploid")), 2), "% of all aneuploid cells)")
 
   group_cols <- c(rod = "#1f77b4", bipolar = "#17becf", rbc = "#d62728", microglia = "#2ca02c",
-                  other_immune = "#98df8a", other_nonretinal = "#9467bd", muller = "#e377c2", rpe = "#8c564b")
+                  other_immune = "#98df8a", other_nonretinal = "#9467bd", muller = "#e377c2", rpe = "#8c564b",
+                  other_retinal = "#bcbd22")
   # every fine M2 type in the excluded groups, ordered by group, coloured like the bar pages
   ct_types <- dplyr::distinct(ct, celltype_m2_group, ct_type) |>
     dplyr::mutate(g = factor(celltype_m2_group, levels = celltype_m2_excluded_groups())) |>
