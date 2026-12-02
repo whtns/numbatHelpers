@@ -87,7 +87,9 @@ plot_filtering_impact <- function(filter_meta,
     dplyr::filter(excl_group) |>
     dplyr::mutate(status = ifelse(fate == "celltype_m2", "removed (call + support)",
                            ifelse(celltype_exclude, "excluded call + support, removed earlier",
-                                  "no support (kept by this rule)")),
+                           ifelse(celltype_support %in% "tumor_protected",
+                                  "CNV+ (p_cnv > 0.5), protected",
+                                  "no support (kept by this rule)"))),
                   ct_type = dplyr::coalesce(as.character(celltype_m2), celltype_m2_group)) |>
     dplyr::count(sample_id, role, celltype_m2_group, ct_type, status, name = "n") |>
     dplyr::left_join(ct_tot, by = c("sample_id", "role")) |>
@@ -134,7 +136,7 @@ plot_filtering_impact <- function(filter_meta,
                        "Coloured by M2 type; only types in the excluded groups (* on the bar pages) can be removed by this rule."))
   # which support source removed each cell (#54, 2026-11-18)
   if (!"celltype_support" %in% names(d)) d$celltype_support <- NA_character_
-  src_levels <- c("marker", "cluster_majority", "cluster_markers", "diploid_genotype")
+  src_levels <- c("marker", "cluster_majority", "cluster_markers", "diploid_genotype", "neighborhood")
   src <- d |>
     dplyr::filter(fate == "celltype_m2") |>
     dplyr::mutate(support = factor(dplyr::coalesce(celltype_support, "unrecorded"),
@@ -147,7 +149,7 @@ plot_filtering_impact <- function(filter_meta,
     ggplot2::facet_wrap(~role, nrow = 1, scales = "free_x", drop = FALSE) +
     ggplot2::scale_fill_manual(values = c(marker = "#d62728", cluster_majority = "#1f77b4",
                                           cluster_markers = "#ff7f0e", diploid_genotype = "#2ca02c",
-                                          unrecorded = "grey60"),
+                                          neighborhood = "#8c564b", unrecorded = "grey60"),
                                drop = FALSE) +
     ggplot2::labs(x = "cells", y = NULL, fill = "support",
                   title = "Cells removed by the cell-type rule, by support source",

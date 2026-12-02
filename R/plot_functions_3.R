@@ -70,7 +70,8 @@ annotate_filter_reason <- function(
   }
 
   # Cell-type exclusion (annotate_celltype_m2(), #54): a non-photoreceptor-lineage per-cell
-  # call confirmed by its calibrated marker panel, tumor or diploid. Last in priority so the
+  # call confirmed by its calibrated marker panel. Never a cell numbat calls CNV-positive
+  # (p_cnv > 0.5, 2026-12-02); diploid and ungenotyped cells only. Last in priority so the
   # earlier reasons keep their counts.
   celltype_remove <- if ("celltype_exclude" %in% colnames(meta)) {
     !is.na(meta$celltype_exclude) & meta$celltype_exclude

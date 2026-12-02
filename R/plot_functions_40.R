@@ -694,15 +694,18 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
                      "excluded: neighborhood", "excluded (call + support)")
     unfiltered_seu@meta.data$celltype_outcome <- factor(
       dplyr::case_when(excl ~ excl_lab,
+                       sup %in% "tumor_protected" ~ "excluded type, CNV+ protected",
                        in_group ~ "excluded type, no support",
                        TRUE ~ "photoreceptor lineage / other"),
-      levels = c(excl_levels, "excluded type, no support", "photoreceptor lineage / other"))
+      levels = c(excl_levels, "excluded type, CNV+ protected", "excluded type, no support",
+                 "photoreceptor lineage / other"))
     outcome_cols <- c("excluded: own markers" = "#d62728",
                       "excluded: cluster majority" = "#1f77b4",
                       "excluded: cluster markers" = "#9467bd",
                       "excluded: diploid genotype" = "#2ca02c",
                       "excluded: neighborhood" = "#8c564b",
                       "excluded (call + support)" = "#d62728",
+                      "excluded type, CNV+ protected" = "#e377c2",
                       "excluded type, no support" = "#ff9f1c",
                       "photoreceptor lineage / other" = "grey85")
     n_excl <- table(unfiltered_seu@meta.data$role_label[excl])

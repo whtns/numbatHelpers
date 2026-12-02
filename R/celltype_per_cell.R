@@ -170,6 +170,12 @@ celltype_marker_support <- function(seu, calib, q = 0.99, n_bins = 5L, assay = "
 #' `celltype_support` records the first source that applies: marker, cluster_majority,
 #' cluster_markers, diploid_genotype or none.
 #'
+#' Tumor guard (2026-12-02): a cell numbat calls CNV-positive (`p_cnv` > `protect_tumor_p`) is
+#' never excluded, whatever its support; `celltype_support` is "tumor_protected" for these.
+#' Cells without a `p_cnv` (no numbat genotype) can still be excluded. The cutoff is `p_cnv`,
+#' not clone membership: numbat sometimes puts normal rods and Muller glia in a one-event clone
+#' with `p_cnv` near 0 (docs/celltype_removed_tumor_audit.md).
+#'
 #' Neighborhood support: a cell that is not excluded by the rule above (any M2 call) is also
 #' excluded when at least `neighbor_share` of its `neighbor_k` nearest neighbors in `reduction`
 #' space are excluded cells of one group, unless it is CNV+ (`is_tumor` TRUE or
@@ -199,6 +205,7 @@ celltype_marker_support <- function(seu, calib, q = 0.99, n_bins = 5L, assay = "
 #' @param neighbor_share Minimum share of neighbors that are excluded cells of one group; NULL
 #'   turns neighborhood support off.
 #' @param neighbor_tumor_p Cells with `p_cnv` above this never get neighborhood support.
+#' @param protect_tumor_p Cells with `p_cnv` above this are never excluded (NULL: no guard).
 #' @param reduction,dims Embedding used for the neighbors (missing reduction: support skipped).
 #' @return `seu` with metadata `celltype_m2`, `celltype_m2_r`, `celltype_m2_margin`,
 #'   `celltype_m2_group`, `celltype_m2_cluster_share`, `celltype_m2_cluster_panel_rate`,
@@ -213,7 +220,8 @@ annotate_celltype_m2 <- function(seu, calib = NULL,
                                  cluster_panel_rate = 0.2, min_cluster_size = 20L,
                                  p_cnv = NULL, diploid_p = 0.1,
                                  is_tumor = NULL, neighbor_k = 20L, neighbor_share = 0.5,
-                                 neighbor_tumor_p = 0.5, reduction = "pca", dims = 1:30) {
+                                 neighbor_tumor_p = 0.5, protect_tumor_p = 0.5,
+                                 reduction = "pca", dims = 1:30) {
   ln <- .lognorm_counts(seu, assay)
   calls <- celltype_m2_calls(seu, ref_path = ref_path, assay = assay, genes = genes, chunk = chunk, lognorm = ln)
   # Share of the cell's cluster that carries the cell's M2 group (NA without a cluster column).
@@ -283,7 +291,15 @@ annotate_celltype_m2 <- function(seu, calib = NULL,
                               ifelse(majority_ok, "cluster_majority",
                               ifelse(rate_ok, "cluster_markers",
                               ifelse(geno_ok, "diploid_genotype", "none")))))
-    calls$celltype_exclude <- supported | majority_ok | rate_ok | geno_ok
+    first_pass <- supported | majority_ok | rate_ok | geno_ok
+    # Tumor guard (2026-12-02): never exclude a cell numbat calls CNV-positive.
+    protected <- rep(FALSE, nrow(calls))
+    if (!is.null(p_cnv) && !is.null(protect_tumor_p)) {
+      pc <- p_cnv[match(rownames(calls), colnames(seu))]
+      protected <- first_pass & !is.na(pc) & pc > protect_tumor_p
+    }
+    calls$celltype_support[protected] <- "tumor_protected"
+    calls$celltype_exclude <- first_pass & !protected
     # Neighborhood support (2026-11-24): cells sitting among first-pass excluded cells.
     calls$celltype_neighbor_group <- NA_character_
     calls$celltype_neighbor_share <- NA_real_
