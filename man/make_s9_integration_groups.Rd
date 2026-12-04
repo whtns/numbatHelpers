@@ -7,6 +7,7 @@
 make_s9_integration_groups(
   pairs,
   min_tumors = 2,
+  min_cells = 20,
   expect_iteration = c(SRX11133592 = 2L)
 )
 }
@@ -14,6 +15,8 @@ make_s9_integration_groups(
 \item{pairs}{Output of read_s9_pairs()}
 
 \item{min_tumors}{Minimum tumors per group}
+
+\item{min_cells}{Minimum filtered cells per clone (pages csv n_with_filt/n_without_filt)}
 
 \item{expect_iteration}{Named integer: sample -> iteration it must resolve to}
 }

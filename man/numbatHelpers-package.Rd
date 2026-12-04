@@ -65,6 +65,7 @@ each help page names its replacement.
 Useful links:
 \itemize{
   \item \url{https://github.com/whtns/numbatHelpers}
+  \item \url{https://whtns.github.io/numbatHelpers/}
   \item Report bugs at \url{https://github.com/whtns/numbatHelpers/issues}
 }
 

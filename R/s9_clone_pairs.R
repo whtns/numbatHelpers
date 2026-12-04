@@ -274,10 +274,22 @@ s9_within_cluster_diffex <- function(pairs, resolution = "SCT_snn_res.0.4", min_
 #'
 #' @param pairs Output of read_s9_pairs()
 #' @param min_tumors Minimum tumors per group
+#' @param min_cells Minimum filtered cells per clone (pages csv n_with_filt/n_without_filt)
 #' @param expect_iteration Named integer: sample -> iteration it must resolve to
 #' @return Pair rows with group_id, group_label, group_kind
 #' @export
-make_s9_integration_groups <- function(pairs, min_tumors = 2, expect_iteration = c(SRX11133592 = 2L)) {
+make_s9_integration_groups <- function(pairs, min_tumors = 2, min_cells = 20,
+                                       expect_iteration = c(SRX11133592 = 2L)) {
+  # Pairs whose clones have < min_cells filtered cells (fig_s9_pages.csv n_*_filt) would be
+  # dropped by integrate_s9_group(); drop them here so a group left with one tumor is skipped
+  # instead of stopping the build (e.g. 6p+ vs diploid: SRX10831286 diploid clone, 19 cells).
+  if (all(c("n_with_filt", "n_without_filt") %in% names(pairs))) {
+    small <- !is.na(pairs$n_with_filt) & !is.na(pairs$n_without_filt) &
+      (pairs$n_with_filt < min_cells | pairs$n_without_filt < min_cells)
+    if (any(small)) message("integration groups: left out (< ", min_cells, " filtered cells in a clone): ",
+                            paste(pairs$key[small], collapse = ", "))
+    pairs <- pairs[!small, ]
+  }
   pick_one <- function(d) {
     d |>
       dplyr::group_by(group_id, sample) |>
