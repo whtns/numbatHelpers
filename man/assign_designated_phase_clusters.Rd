@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_8.R
 \name{assign_designated_phase_clusters}
 \alias{assign_designated_phase_clusters}
-\title{Perform clustering analysis}
+\title{Label clusters with phases at the chosen resolution}
 \usage{
 assign_designated_phase_clusters(
   seu_path,
@@ -18,8 +18,8 @@ assign_designated_phase_clusters(
 \item{resolution_dictionary}{Parameter for resolution dictionary}
 }
 \value{
-Function result
+The Seurat object with phase labels added.
 }
 \description{
-Perform clustering analysis
+Label clusters with phases at the chosen resolution
 }

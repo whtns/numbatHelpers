@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_53.R
 \name{seu_complex_heatmap2}
 \alias{seu_complex_heatmap2}
-\title{Perform seu complex heatmap2 operation}
+\title{ComplexHeatmap of a Seurat object (variant)}
 \usage{
 seu_complex_heatmap2(
   seu,
@@ -48,8 +48,8 @@ seu_complex_heatmap2(
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+A ComplexHeatmap object.
 }
 \description{
-Perform seu complex heatmap2 operation
+ComplexHeatmap of a Seurat object (variant)
 }

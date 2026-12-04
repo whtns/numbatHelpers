@@ -55,11 +55,11 @@ tabulate_diffex_clones <- function(cluster_diffex_clones,
   sample_ids <- str_extract(cluster_diffex_clones, "SR[RX][0-9]+")
 
   
-#' Perform differential expression analysis
-#'
-#' @param diffex Parameter for diffex
-#' @return Differential expression results
-#' @export
+# Perform differential expression analysis
+#
+# @param diffex Parameter for diffex
+# @return Differential expression results
+# @export
 annotate_percent_segment_diffex <- function(diffex) {
     if ("genes_in_segment" %in% colnames(diffex)) {
       diffex <-

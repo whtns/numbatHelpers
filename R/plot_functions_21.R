@@ -31,11 +31,11 @@ annotate_seu_with_rb_subtype_gene_expression <- function(seu) {
   )
 
   
-#' Extract or pull specific data elements
-#'
-#' @param hallmark_gene_set Gene names or identifiers
-#' @return Extracted data elements
-#' @export
+# Extract or pull specific data elements
+#
+# @param hallmark_gene_set Gene names or identifiers
+# @return Extracted data elements
+# @export
 pull_hallmark_genes <- function(hallmark_gene_set) {
     hallmark_gene_sets$gene_symbol[hallmark_gene_sets$gs_name == hallmark_gene_set]
   }
@@ -99,12 +99,12 @@ plot_distribution_of_clones_pearls <- function(seu, seu_name, var_x = "scna", va
 #' @export
 make_pearls_plot <- function(df, y_setting = 4, var_y = "clusters") {
   
-#' Perform shifter operation
-#'
-#' @param x Parameter for x
-#' @param n Parameter for n
-#' @return Function result
-#' @export
+# Rotate a vector
+#
+# @param x Parameter for x
+# @param n Parameter for n
+# @return The result (see Description).
+# @export
 shifter <- function(x, n = 1) {
     if (n == 0) x else c(tail(x, -n), head(x, n))
   }

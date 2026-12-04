@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_22.R
 \name{table_cluster_markers}
 \alias{table_cluster_markers}
-\title{Perform clustering analysis}
+\title{presto marker tables for resolutions 0.2-1.0}
 \usage{
 table_cluster_markers(seu, assay = "SCT")
 }
@@ -12,8 +12,8 @@ table_cluster_markers(seu, assay = "SCT")
 \item{assay}{Character string (default: "SCT")}
 }
 \value{
-Function result
+A named list of marker tables, one per resolution.
 }
 \description{
-Perform clustering analysis
+presto marker tables for resolutions 0.2-1.0
 }

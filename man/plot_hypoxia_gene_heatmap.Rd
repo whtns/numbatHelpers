@@ -11,7 +11,11 @@ plot_hypoxia_gene_heatmap(
 )
 }
 \arguments{
-\item{seu}{A Seurat object. Variable features should be set.}
+\item{seu_path}{Path to a Seurat \code{.rds}; \code{NA} returns \code{NA}.}
+
+\item{group.by}{Metadata column holding the cluster assignment.}
+
+\item{n_genes}{Number of hypoxia genes shown.}
 }
 \value{
 The input Seurat object with \code{hypoxia}, \code{MT}, and \code{hypoxia_score} added to \verb{@meta.data}.

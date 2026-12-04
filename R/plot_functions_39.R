@@ -3,6 +3,7 @@
 #'
 #' @param study_cell_stats Cell identifiers or information
 #' @param ... Additional arguments passed to other functions
+#' @param normal_ctrl_samples Accessions of the normal-control samples.
 #' @return ggplot2 plot object
 #' @export
 # Performance optimizations applied:
@@ -171,11 +172,11 @@ derive_pseudobulk_subtype_scores <- function(seu_paths) {
   
   #
   
-#' Extract or pull specific data elements
-#'
-#' @param seu_path File path
-#' @return Data frame
-#' @export
+# Extract or pull specific data elements
+#
+# @param seu_path File path
+# @return Data frame
+# @export
 pull_assay_data <- function(seu_path) {
   
   

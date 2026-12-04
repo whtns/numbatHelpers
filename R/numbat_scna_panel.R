@@ -107,8 +107,19 @@ numbat_rb_arm_frac <- function(segs) {
 #' @param non_neutral_only Drop `neu` segments.
 #' @return data.frame with one row per consensus segment: arm, Mb coordinates,
 #'   state, LLR, and `cell_frac` (fraction of cells with posterior p_cnv > 0.5).
+#'   `NULL` if `nb` has no `segs_consensus`.
+#' @family clone labels and SCNA tables
 #' @export
+#' @examples
+#' nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+#' numbat_scna_table(nb)
 numbat_scna_table <- function(nb, non_neutral_only = TRUE) {
+  if (is.character(nb)) {
+    cli::cli_warn(c(
+      "{.arg nb} is a character string, not a numbat object; returning {.code NULL}.",
+      "i" = "Read the result first: {.code numbat_scna_table(readRDS(path))}."
+    ))
+  }
   segs <- tryCatch(nb[["segs_consensus"]], error = function(e) NULL)
   if (is.null(segs) || !is.data.frame(segs) || nrow(segs) == 0) return(NULL)
   segs <- as.data.frame(segs)

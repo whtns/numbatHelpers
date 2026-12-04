@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_11.R
 \name{find_cluster_pairwise_distance}
 \alias{find_cluster_pairwise_distance}
-\title{Perform clustering analysis}
+\title{Pairwise cell-cycle distance between clusters}
 \usage{
 find_cluster_pairwise_distance(seu, group.by)
 }
@@ -12,8 +12,8 @@ find_cluster_pairwise_distance(seu, group.by)
 \item{group.by}{Parameter for group.by}
 }
 \value{
-Function result
+A data frame of distances in (S.Score, G2M.Score) space for each cluster pair.
 }
 \description{
-Perform clustering analysis
+Pairwise cell-cycle distance between clusters
 }

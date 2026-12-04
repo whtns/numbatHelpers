@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_17.R
 \name{scale_y_reordered}
 \alias{scale_y_reordered}
-\title{Perform scale y reordered operation}
+\title{y scale for \code{reorder_within()} labels}
 \usage{
 scale_y_reordered(..., sep = "___")
 }
@@ -12,8 +12,8 @@ scale_y_reordered(..., sep = "___")
 \item{sep}{Character string (default: "___")}
 }
 \value{
-Function result
+A ggplot2 scale.
 }
 \description{
-Perform scale y reordered operation
+y scale for \code{reorder_within()} labels
 }

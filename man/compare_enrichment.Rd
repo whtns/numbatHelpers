@@ -6,6 +6,11 @@
 \usage{
 compare_enrichment(diffex, ...)
 }
+\arguments{
+\item{diffex}{Nested list of differential-expression tables with a \code{symbol} column.}
+
+\item{...}{Passed to \code{\link[=enrichment_analysis]{enrichment_analysis()}}.}
+}
 \description{
 Title
 }

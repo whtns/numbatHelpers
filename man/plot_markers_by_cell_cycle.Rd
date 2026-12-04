@@ -2,10 +2,38 @@
 % Please edit documentation in R/plot_functions_30.R
 \name{plot_markers_by_cell_cycle}
 \alias{plot_markers_by_cell_cycle}
-\title{Title}
+\title{Violin plots of marker genes by cell-cycle phase}
 \usage{
 plot_markers_by_cell_cycle(seu, checked_cluster_markers)
 }
-\description{
-Title
+\arguments{
+\item{seu}{A Seurat object with a \code{Phase} column.}
+
+\item{checked_cluster_markers}{Named list of gene vectors, one plot per element.}
 }
+\value{
+A list of ggplots.
+}
+\description{
+Violin plots of marker genes by cell-cycle phase
+}
+\seealso{
+Other cell cycle and clusters: 
+\code{\link{assign_phase_cluster_at_resolution}()},
+\code{\link{calculate_clone_distribution}()},
+\code{\link{collect_clusters_from_seus}()},
+\code{\link{compare_cluster_continuous_var}()},
+\code{\link{compare_markers}()},
+\code{\link{dummy_cluster_order}()},
+\code{\link{make_clone_distribution_figure}()},
+\code{\link{make_clustree_for_clone_comparison}()},
+\code{\link{make_clustrees_for_sample}()},
+\code{\link{plot_cc}()},
+\code{\link{plot_clone_cc_plots}()},
+\code{\link{plot_clone_pearls}()},
+\code{\link{plot_phase_distribution_of_all_samples_by_scna}()},
+\code{\link{plot_seu_clusters_and_markers}()},
+\code{\link{read_cluster_dictionary}()},
+\code{\link{score_pca}()}
+}
+\concept{cell cycle and clusters}

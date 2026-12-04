@@ -8,13 +8,9 @@ select_genes_from_arbitrary_diffex(oncoprint_input_by_scna_unfiltered)
 }
 \arguments{
 \item{oncoprint_input_by_scna_unfiltered}{Parameter for oncoprint input by scna unfiltered}
-
-\item{df}{Input data frame or dataset}
 }
 \value{
 Differential expression results
-
-Function result
 }
 \description{
 Perform differential expression analysis

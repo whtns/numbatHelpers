@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_28.R
 \name{make_pdf_montages}
 \alias{make_pdf_montages}
-\title{Perform make pdf montages operation}
+\title{Montage numbat plots and heatmaps per sample}
 \usage{
 make_pdf_montages(plot_files, heatmaps, tile = "6")
 }
@@ -14,8 +14,8 @@ make_pdf_montages(plot_files, heatmaps, tile = "6")
 \item{tile}{Character string (default: "6")}
 }
 \value{
-Function result
+The montage PDF paths.
 }
 \description{
-Perform make pdf montages operation
+Montage numbat plots and heatmaps per sample
 }

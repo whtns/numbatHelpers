@@ -12,13 +12,9 @@ plot_corresponding_enrichment(sample_diffex_list, filename, ...)
 \item{filename}{File path}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{enrichment_result}{Parameter for enrichment result}
 }
 \value{
 ggplot2 plot object
-
-Filtered data
 }
 \description{
 Create a plot visualization

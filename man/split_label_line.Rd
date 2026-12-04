@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_41.R
 \name{split_label_line}
 \alias{split_label_line}
-\title{Perform split label line operation}
+\title{Break a comma-separated label over several lines}
 \usage{
 split_label_line(label, n_comma_values = 2)
 }
@@ -12,8 +12,8 @@ split_label_line(label, n_comma_values = 2)
 \item{n_comma_values}{Parameter for n comma values}
 }
 \value{
-Function result
+A single string with line breaks.
 }
 \description{
-Perform split label line operation
+Break a comma-separated label over several lines
 }

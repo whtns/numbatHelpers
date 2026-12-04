@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_10.R
 \name{tabulate_clone_percent_integrated}
 \alias{tabulate_clone_percent_integrated}
-\title{Perform tabulate clone percent integrated operation}
+\title{Clone percentages per cluster in an integrated object}
 \usage{
 tabulate_clone_percent_integrated(
   seu_path = "output/seurat/integrated_1q/integrated_seu_1q_complete.rds"
@@ -12,8 +12,8 @@ tabulate_clone_percent_integrated(
 \item{seu_path}{File path}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform tabulate clone percent integrated operation
+Clone percentages per cluster in an integrated object
 }

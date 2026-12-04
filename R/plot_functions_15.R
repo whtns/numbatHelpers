@@ -231,6 +231,15 @@ plot_fig_08d <- function(plot_path = "results/fig_08d.pdf", integrated_seu_path 
 	
 }
 
+#' Translate a numbat genotype string into SCNA labels
+#'
+#' Maps the comma-separated segment ids of one `GT_opt` value to SCNA labels using `scna_key`.
+#'
+#' @param gt_val One `GT_opt` value, e.g. `"1a,16b"`.
+#' @param scna_key Data frame with columns `seg` and `scna`.
+#' @return A single string of SCNA labels (`""` for diploid).
+#' @family clone labels and SCNA tables
+#' @export
 simplify_gt_col <- function(gt_val, scna_key) {
     #
     if (gt_val != "") {
@@ -285,6 +294,8 @@ simplify_gt_col <- function(gt_val, scna_key) {
 }
 
 #' Make integrated numbat plots
+#' @param seu_path Path to an integrated Seurat `.rds`.
+#' @param extension Suffix added to output file names.
 #' @export
 make_integrated_numbat_plots <- function(seu_path, extension = "") {
   #
@@ -333,6 +344,22 @@ make_integrated_numbat_plots <- function(seu_path, extension = "") {
   return(seu_list)
 }
 
+#' Clustree coloured by clone proportions for a clone pair
+#'
+#' Draws a clustree of the resolution sweep, restricted to the clones in `clone_set`, with
+#'   nodes coloured by clone proportion.
+#'
+#' @param seu A Seurat object.
+#' @param sample_id Sample identifier (e.g. `"SRX10264523"`).
+#' @param clone_set SCNA labels (values of `seu$scna`) to keep.
+#' @param mylabel Label used in titles and file names.
+#' @param assay Seurat assay to use.
+#' @param resolutions Clustering resolutions to compare.
+#' @param fisher_p_val_threshold Fisher test p-value threshold for marking clusters enriched in
+#'   a clone.
+#' @return A clustree plot.
+#' @family cell cycle and clusters
+#' @export
 make_clustree_for_clone_comparison <- function(seu, sample_id, clone_set, mylabel = "sample_id", assay = "SCT", resolutions = seq(0.2, 1.0, by = 0.2), fisher_p_val_threshold = 0.1) {
 	
 	

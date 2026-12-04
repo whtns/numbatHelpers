@@ -74,7 +74,7 @@ pull_branches <- function(branch_dictionary_file = "data/branch_dictionary.csv")
   return(branch_dictionary)
 }
 
-#' Perform debranch seus operation
+#' Split filtered objects into per-branch objects
 #'
 #' @param filtered_seus Parameter for filtered seus
 #' @param branch_dictionary Parameter for branch dictionary
@@ -92,7 +92,7 @@ debranch_seus <- function(filtered_seus, branch_dictionary, ...) {
   return(debranched_seus)
 }
 
-#' Perform prep seu branch operation
+#' Re-process a per-branch Seurat object
 #'
 #' @param debranched_seu Parameter for debranched seu
 #' @param ... Additional arguments passed to other functions
@@ -129,7 +129,7 @@ prep_seu_branch <- function(debranched_seu, ...) {
   return(debranched_seu)
 }
 
-#' Perform split seu by branch operation
+#' Split one sample into per-branch objects
 #'
 #' @param seu_path File path
 #' @param branches Parameter for branches

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_42.R
 \name{reference_plae_celltypes}
 \alias{reference_plae_celltypes}
-\title{Perform reference plae celltypes operation}
+\title{Compare cluster expression with PLAE retinal cell types}
 \usage{
 reference_plae_celltypes(seu_path, mycluster = "SCT_snn_res.0.4", mygenes)
 }
@@ -14,8 +14,8 @@ reference_plae_celltypes(seu_path, mycluster = "SCT_snn_res.0.4", mygenes)
 \item{mygenes}{Gene names or identifiers}
 }
 \value{
-Function result
+A plot of the comparison.
 }
 \description{
-Perform reference plae celltypes operation
+Compare cluster expression with PLAE retinal cell types
 }

@@ -6,6 +6,11 @@
 \usage{
 make_integrated_numbat_plots(seu_path, extension = "")
 }
+\arguments{
+\item{seu_path}{Path to an integrated Seurat \code{.rds}.}
+
+\item{extension}{Suffix added to output file names.}
+}
 \description{
 Make integrated numbat plots
 }

@@ -29,11 +29,11 @@ table_distribution_of_clones_across_clusters <- function(seu, seu_name, clusters
   return(list("cluster_per_scna" = cluster_per_scna, "scna_per_cluster" = scna_per_cluster))
 }
 
-#' Perform clustering analysis
+#' presto marker tables for resolutions 0.2-1.0
 #'
 #' @param seu Seurat object
 #' @param assay Character string (default: "SCT")
-#' @return Function result
+#' @return A named list of marker tables, one per resolution.
 #' @export
 table_cluster_markers <- function(seu, assay = "SCT") {
   cluster_names <- glue("{assay}_snn_res.{seq(0.2, 1.0, by = 0.2)}") %>%

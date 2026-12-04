@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_13.R
 \name{make_table_s02}
 \alias{make_table_s02}
-\title{Perform make table s02 operation}
+\title{Supplementary table S2}
 \usage{
 make_table_s02(meta_path = "data/metadata.tsv")
 }
@@ -10,8 +10,8 @@ make_table_s02(meta_path = "data/metadata.tsv")
 \item{meta_path}{File path}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform make table s02 operation
+Supplementary table S2
 }

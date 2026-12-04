@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_47.R
 \name{collate_clone_distribution_tables}
 \alias{collate_clone_distribution_tables}
-\title{Perform collate clone distribution tables operation}
+\title{Combine per-sample clone-distribution tables}
 \usage{
 collate_clone_distribution_tables(
   clone_distribution_plots,
@@ -18,5 +18,5 @@ collate_clone_distribution_tables(
 List object
 }
 \description{
-Perform collate clone distribution tables operation
+Combine per-sample clone-distribution tables
 }

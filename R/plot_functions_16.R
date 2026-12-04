@@ -1,9 +1,9 @@
 # Plot Functions (108)
 
-#' Perform make corresponding states dictionary operation
+#' Split a corresponding-states table by file
 #'
 #' @param my_tbl Parameter for my tbl
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 make_corresponding_states_dictionary <- function(my_tbl){
 	my_tbl <- 
@@ -13,7 +13,7 @@ make_corresponding_states_dictionary <- function(my_tbl){
 	split(my_tbl, my_tbl$file_name)
 }
 
-#' Perform make annohighlight from consensus operation
+#' Highlight one segment on a plotgardener ideogram
 #'
 #' @param ideogramPlot Parameter for ideogramPlot
 #' @param ploty Parameter for ploty
@@ -23,7 +23,7 @@ make_corresponding_states_dictionary <- function(my_tbl){
 #' @param fill Parameter for fill
 #' @param width Parameter for width
 #' @param pg_width Parameter for pg width
-#' @return Function result
+#' @return Called for its drawing side effect.
 #' @export
 make_annoHighlight_from_consensus <- function(ideogramPlot, ploty, chrom, chromstart, chromend, fill, width, pg_width){
 	
@@ -49,11 +49,10 @@ make_annoHighlight_from_consensus <- function(ideogramPlot, ploty, chrom, chroms
 	
 }
 
-#' Perform make rb scna ideograms operation
+#' Karyograms of numbat SCNAs for several object versions
 #'
 #' @param nb_path File path
 #' @param midline_threshold Threshold value for filtering
-#' @param suffix Optional suffix inserted before the karyogram filename stem
 #' @return ggplot2 plot object
 #' @export
 #'
@@ -148,6 +147,19 @@ make_rb_scna_ideograms_multi <- function(nb_path,
 	result
 }
 
+#' Karyogram of numbat SCNAs for one tumour
+#'
+#' Draws the tumour's numbat segments (optionally dropping uncertain ones) on an hg38 karyogram
+#'   and writes `results/karyograms/<id><suffix>_karyogram.pdf`.
+#'
+#' @param nb_path Path to a numbat `.rds`.
+#' @param midline_threshold Segments with more than this fraction of cells at posterior 0.3-0.7
+#'   are dropped.
+#' @param suffix Suffix added to output file names.
+#' @param filter_midline If `TRUE`, drop segments failing `midline_threshold`.
+#' @return The output PDF path.
+#' @family heatmaps and clone trees
+#' @export
 make_rb_scna_ideograms <- function(nb_path, midline_threshold = 0.4, suffix = "", filter_midline = TRUE) {
 
 	chrom_lengths = seqlengths(TxDb.Hsapiens.UCSC.hg38.knownGene)
@@ -254,13 +266,20 @@ make_rb_scna_ideograms <- function(nb_path, midline_threshold = 0.4, suffix = ""
 	
 }
 
-#' Perform make rb scna ideograms old operation
+#' Karyogram from a consensus segment file (deprecated)
+#'
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1 in favour of [make_rb_scna_ideograms()]; it still works but warns when called directly.
 #'
 #' @param consensus_file File path
 #' @param suffix Optional suffix inserted before the karyogram filename stem
 #' @return ggplot2 plot object
+#' @family deprecated
 #' @export
 make_rb_scna_ideograms_old <- function(consensus_file, suffix = "") {
+  lifecycle::deprecate_soft("0.1.1", "make_rb_scna_ideograms_old()", "make_rb_scna_ideograms()")
 	
 	tumor_id <- str_extract(consensus_file, "SR[RX][0-9]+")
 	
@@ -373,6 +392,20 @@ make_rb_scna_ideograms_old <- function(consensus_file, suffix = "") {
 	return(plot_path)
 }
 
+#' Volcano plot of a clone comparison
+#'
+#' Draws an EnhancedVolcano plot of a differential-expression table, optionally coloured by
+#'   chromosome.
+#'
+#' @param myres Differential-expression table with `chr`, `clone_comparison` and
+#'   `diffex_comparison` columns, gene symbols as row names.
+#' @param mysubtitle Plot subtitle.
+#' @param sample_id Sample identifier (e.g. `"SRX10264523"`).
+#' @param color_by_chrom Colour points by chromosome.
+#' @param force_genes Genes always labelled.
+#' @return A ggplot.
+#' @family differential expression
+#' @export
 make_volcano_plots <- function(myres, mysubtitle, sample_id, color_by_chrom = TRUE, force_genes = c("MYCN")) {
   diffex_comparison <- str_split(unique(myres[["diffex_comparison"]]), "_", simplify = TRUE)
 
@@ -481,9 +514,24 @@ make_volcano_plots <- function(myres, mysubtitle, sample_id, color_by_chrom = TR
   return(myplot)
 }
 
-#' Title
+#' Old numbat heatmap from one numbat result (deprecated)
+#'
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1 in favour of [make_numbat_heatmaps()]; it still works but warns when called directly.
+#'
+#' @param numbat_rds_file Path to a numbat `.rds`.
+#' @param filter_expressions Optional filter expressions applied to the metadata.
+#' @param cluster_dictionary Per-sample cluster dictionary.
+#' @param p_min Minimum CNV posterior shown.
+#' @param line_width Heatmap line width.
+#' @param extension Suffix added to output file names.
+#' @return Output plot paths.
+#' @family deprecated
 #' @export
 make_numbat_heatmaps_old <- function(numbat_rds_file, filter_expressions = NULL, cluster_dictionary, p_min = 0.9, line_width = 0.1, extension = ""){
+  lifecycle::deprecate_soft("0.1.1", "make_numbat_heatmaps_old()", "make_numbat_heatmaps()")
   #
 
   sample_id <- str_extract(numbat_rds_file, "SR[RX][0-9]+")

@@ -12,15 +12,9 @@ make_pearls_plot(df, y_setting = 4, var_y = "clusters")
 \item{y_setting}{Parameter for y setting}
 
 \item{var_y}{Character string (default: "clusters")}
-
-\item{x}{Parameter for x}
-
-\item{n}{Parameter for n}
 }
 \value{
 ggplot2 plot object
-
-Function result
 }
 \description{
 Create a plot visualization

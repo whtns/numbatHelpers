@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_16.R
 \name{make_rb_scna_ideograms_old}
 \alias{make_rb_scna_ideograms_old}
-\title{Perform make rb scna ideograms old operation}
+\title{Karyogram from a consensus segment file (deprecated)}
 \usage{
 make_rb_scna_ideograms_old(consensus_file, suffix = "")
 }
@@ -15,5 +15,18 @@ make_rb_scna_ideograms_old(consensus_file, suffix = "")
 ggplot2 plot object
 }
 \description{
-Perform make rb scna ideograms old operation
+\strong{Deprecated.}
+
+Deprecated in 0.1.1 in favour of \code{\link[=make_rb_scna_ideograms]{make_rb_scna_ideograms()}}; it still works but warns when called directly.
 }
+\seealso{
+Other deprecated: 
+\code{\link{diffex_groups_old}()},
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_numbat_heatmaps_old}()},
+\code{\link{not_sure_what_this_does}()},
+\code{\link{plot_effect_of_filtering_old}()},
+\code{\link{plot_effect_of_regression_old}()},
+\code{\link{pull_cluster_orders2}()}
+}
+\concept{deprecated}

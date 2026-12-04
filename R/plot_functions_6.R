@@ -50,6 +50,8 @@ make_filtered_numbat_plots <- function(output_file, sample_id, myseus, mynbs, me
 
 
 #' Title
+#' @param numbat_rds_file Path to a numbat `.rds`.
+#' @param cluster_dictionary Per-sample cluster dictionary (see [read_cluster_dictionary()]).
 #' @export
 retrieve_numbat_seurat <- function(numbat_rds_file, cluster_dictionary) {
   #
@@ -83,6 +85,24 @@ retrieve_numbat_seurat <- function(numbat_rds_file, cluster_dictionary) {
   return(seu)
 }
 
+#' Per-study cell QC distributions
+#'
+#' Ridge plots of UMIs, genes and mitochondrial percentage per sample, coloured by study, with
+#'   the QC thresholds marked.
+#'
+#' @param study_cell_stats Per-cell table with `study`, `sample_id`, `nCount_gene`,
+#'   `nFeature_gene` and `percent.mt`.
+#' @param plot_path Output file path for the plot.
+#' @param umi_threshold UMI threshold line.
+#' @param genes_threshold Gene threshold line.
+#' @param mito_threshold Mitochondrial threshold line.
+#' @param mito_expansion Axis expansion for the mito panel.
+#' @param bandwidth Ridge bandwidth.
+#' @param plot_height Plot height; computed from the number of samples if `NULL`.
+#' @param ... Unused.
+#' @return The output PDF path.
+#' @family Seurat QC and filtering
+#' @export
 plot_study_cell_stats <- function(study_cell_stats, plot_path = tempfile(fileext = ".pdf"), umi_threshold = 1e3, genes_threshold = 1e3, mito_threshold = 5, mito_expansion = 0.8, bandwidth = 0.35, plot_height = NULL, ...) {
   #
 
@@ -169,6 +189,9 @@ plot_study_cell_stats <- function(study_cell_stats, plot_path = tempfile(fileext
 }
 
 #' Title
+#' @param enrichments Nested list of clusterProfiler results.
+#' @param scna_of_interest SCNA label used in the output file name.
+#' @param phase Phase label used in the output file name.
 #' @export
 plot_several_diffex_clones_in_phase <- function(enrichments, scna_of_interest = "2p", phase = "g1") {
   enrichment_plot <-
@@ -180,6 +203,27 @@ plot_several_diffex_clones_in_phase <- function(enrichments, scna_of_interest = 
   pdf_path <- ggsave(glue("results/{scna_of_interest}_{phase}_enrichment.pdf"), h = 10, w = 8)
 }
 
+#' Marker heatmap for an integrated object
+#'
+#' Integrated-object version of [plot_seu_marker_heatmap()].
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param label Text inserted into the output file name.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @return The output PDF path.
+#' @family integration
+#' @export
 plot_seu_marker_heatmap_integrated <- function(seu_path = NULL, cluster_order = NULL, clone_simplifications = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", label = "_filtered_", height = 10, width = 18, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL) {
   if (is.list(seu_path)) {
     seu_path <- unlist(seu_path, use.names = FALSE)[[1]]
@@ -443,6 +487,36 @@ plot_seu_marker_heatmap_integrated <- function(seu_path = NULL, cluster_order = 
   return(plot_path)
 }
 
+#' Marker-heatmap collage for the clones of one SCNA (alternate layout)
+#'
+#' Variant of [plot_seu_marker_heatmap_by_scna()] with a different panel layout.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param nb_paths Character vector of numbat `.rds` paths; the one matching this sample's
+#'   accession is used.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param label Text inserted into the output file name.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param rb_scna_samples Samples carrying the SCNA of interest.
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param min_cells_per_cluster Clusters with fewer cells are dropped.
+#' @param return_plots If `TRUE`, return the plot objects instead of the output path.
+#' @param column_split Metadata column splitting heatmap columns.
+#' @return The output PDF path (or the plots if `return_plots = TRUE`).
+#' @family heatmaps and clone trees
+#' @export
 plot_seu_marker_heatmap_by_scna_ara <- function(seu_path = NULL, cluster_order = NULL, nb_paths = NULL, clone_simplifications = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", label = "_filtered_", height = 10, width = 18, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL, rb_scna_samples, large_clone_comparisons, scna_of_interest = "1q", min_cells_per_cluster = 50, return_plots = FALSE, column_split = "clusters") {
   kept_phases <- kept_phases %||% phase_levels
 

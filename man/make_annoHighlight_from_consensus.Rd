@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_16.R
 \name{make_annoHighlight_from_consensus}
 \alias{make_annoHighlight_from_consensus}
-\title{Perform make annohighlight from consensus operation}
+\title{Highlight one segment on a plotgardener ideogram}
 \usage{
 make_annoHighlight_from_consensus(
   ideogramPlot,
@@ -33,8 +33,8 @@ make_annoHighlight_from_consensus(
 \item{pg_width}{Parameter for pg width}
 }
 \value{
-Function result
+Called for its drawing side effect.
 }
 \description{
-Perform make annohighlight from consensus operation
+Highlight one segment on a plotgardener ideogram
 }

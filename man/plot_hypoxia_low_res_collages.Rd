@@ -11,7 +11,9 @@ plot_hypoxia_low_res_collages(
   split_log_dir = "results/hypoxia_cluster_split",
   step = 0.4,
   fallback = c(0.6, 1),
-  assay = "SCT"
+  resolutions = NULL,
+  assay = "SCT",
+  recompute_pca = FALSE
 )
 }
 \arguments{
@@ -29,7 +31,23 @@ omit the clone tree.}
 \item{fallback}{Resolutions used when the sample flagged nothing
 (default \code{c(0.6, 1.0)}).}
 
+\item{resolutions}{Optional explicit resolution vector. When supplied, the
+anchor logic is bypassed entirely and a collage is emitted at each of these
+resolutions (clustering on demand when the \verb{<assay>_snn_res.<r>} column is
+absent). Use e.g. \code{seq(0.2, 1.2, 0.2)} for a full sweep. Default \code{NULL}
+keeps the anchor + \code{step} (or \code{fallback}) behaviour.}
+
 \item{assay}{Assay whose \verb{<assay>_snn_res.<r>} columns are used (default "SCT").}
+
+\item{recompute_pca}{When \code{TRUE}, recompute a fresh PCA on the (already
+hypoxia-subsetted) low object and re-cluster EVERY requested resolution on
+it, instead of using the persisted \verb{<assay>_snn_res.<r>} columns. Those
+persisted columns were clustered in the PCA inherited from the full pre-split
+object (PCA is not recomputed by \code{subset_seu_by_expression()}), so the
+surviving cells are clustered on axes partly defined by the removed
+high-hypoxia cells; a fresh PCA re-orients the axes to the retained
+population and yields cleaner clusters at higher resolution. Falls back to
+the persisted-column path if the PCA recompute fails. Default \code{FALSE}.}
 }
 \value{
 Character vector of the PDF paths written (\code{NA_character_} per failed

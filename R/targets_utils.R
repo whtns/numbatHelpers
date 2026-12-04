@@ -11,6 +11,18 @@
 #   targets_file  : character - path to _targets.R to update (NULL to skip)
 #
 # Returns invisibly: a character vector of renamed object file paths.
+#' Rename a target in a targets store
+#'
+#' Renames a target (including dynamic branches) in the store's object files and meta file, and
+#'   optionally in `_targets.R`. Stops if the new name already exists.
+#'
+#' @param old_name Current target name.
+#' @param new_name New target name.
+#' @param store Path to the targets store.
+#' @param targets_file Path to `_targets.R` to update, or `NULL` to skip.
+#' @return Invisibly, the renamed object file paths.
+#' @family pipeline utilities
+#' @export
 rename_target <- function(old_name, new_name,
                           store = "_targets_r431",
                           targets_file = "_targets.R") {

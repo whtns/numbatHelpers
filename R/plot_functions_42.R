@@ -109,12 +109,12 @@ score_stachelek <- function(seu_path, stachelek_scores_table) {
   return(plot_path)
 }
 
-#' Perform reference plae celltypes operation
+#' Compare cluster expression with PLAE retinal cell types
 #'
 #' @param seu_path File path
 #' @param mycluster Cluster information
 #' @param mygenes Gene names or identifiers
-#' @return Function result
+#' @return A plot of the comparison.
 #' @export
 reference_plae_celltypes <- function(seu_path, mycluster = "SCT_snn_res.0.4", mygenes) {
   

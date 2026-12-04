@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_17.R
 \name{rb_scna_frequency_in_tcga_by_cancer_type}
 \alias{rb_scna_frequency_in_tcga_by_cancer_type}
-\title{Perform make fig s16 table s04 operation}
+\title{Frequency of RB SCNAs across TCGA cancer types}
 \usage{
 rb_scna_frequency_in_tcga_by_cancer_type(
   plot_path = "results/fig_s02.pdf",
@@ -21,5 +21,5 @@ rb_scna_frequency_in_tcga_by_cancer_type(
 ggplot2 plot object
 }
 \description{
-Perform make fig s16 table s04 operation
+Frequency of RB SCNAs across TCGA cancer types
 }

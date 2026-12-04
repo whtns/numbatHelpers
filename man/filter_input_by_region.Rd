@@ -10,6 +10,9 @@ filter_input_by_region(df, segment_region, oncoprint_settings)
 \item{df}{Input data frame or dataset}
 
 \item{segment_region}{Parameter for segment region}
+
+\item{oncoprint_settings}{Table of per-region settings with columns \code{region}, \code{scna},
+\code{p_val}, \code{fc} and \code{recurrence}.}
 }
 \value{
 Filtered data

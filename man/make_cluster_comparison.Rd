@@ -25,13 +25,9 @@ make_cluster_comparison(
 \item{w_scna}{Parameter for w scna}
 
 \item{wo_scna}{Parameter for wo scna}
-
-\item{idents}{Cell identities or groups}
 }
 \value{
 List object
-
-Extracted data elements
 }
 \description{
 Perform clustering analysis

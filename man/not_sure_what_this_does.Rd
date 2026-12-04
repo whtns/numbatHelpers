@@ -2,7 +2,7 @@
 % Please edit documentation in R/figure_functions.R
 \name{not_sure_what_this_does}
 \alias{not_sure_what_this_does}
-\title{Assemble supplementary figure s07 (clone distribution + cc plots)}
+\title{Old assembly of supplementary figure S7 (deprecated)}
 \usage{
 not_sure_what_this_does(
   seu_list,
@@ -21,5 +21,18 @@ not_sure_what_this_does(
 File path of assembled PDF
 }
 \description{
-Assemble supplementary figure s07 (clone distribution + cc plots)
+\strong{Deprecated.}
+
+Deprecated in 0.1.1; it still works but warns when called directly.
 }
+\seealso{
+Other deprecated: 
+\code{\link{diffex_groups_old}()},
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_numbat_heatmaps_old}()},
+\code{\link{make_rb_scna_ideograms_old}()},
+\code{\link{plot_effect_of_filtering_old}()},
+\code{\link{plot_effect_of_regression_old}()},
+\code{\link{pull_cluster_orders2}()}
+}
+\concept{deprecated}

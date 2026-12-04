@@ -56,11 +56,11 @@ diffex_cells <- function(myseus, cells.1, cells.2, ...) {
   Seurat::FindMarkers(seu$gene, cells.1 = cells.1, cells.2 = cells.2)
 }
 
-#' Perform split by cnv operation
+#' Split cells by presence of one CNV segment
 #'
 #' @param returned_meta Parameter for returned meta
 #' @param myseg Character string (default: "2a")
-#' @return Function result
+#' @return A list of two cell-barcode vectors: cells with the segment absent and present (posterior > 0.5).
 #' @export
 split_by_cnv <- function(returned_meta, myseg = "2a") {
   test0 <-

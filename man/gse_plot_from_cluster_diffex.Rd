@@ -8,16 +8,8 @@ gse_plot_from_cluster_diffex(diffex_path)
 }
 \arguments{
 \item{diffex_path}{File path}
-
-\item{mylabel}{Parameter for mylabel}
-
-\item{plot_list}{Parameter for plot list}
 }
 \value{
-ggplot2 plot object
-
-Function result
-
 ggplot2 plot object
 }
 \description{

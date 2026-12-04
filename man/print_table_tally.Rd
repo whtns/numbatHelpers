@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_52.R
 \name{print_table_tally}
 \alias{print_table_tally}
-\title{Perform print table tally operation}
+\title{Print a tally table}
 \usage{
 print_table_tally(comparison_id, myvec)
 }
@@ -12,8 +12,8 @@ print_table_tally(comparison_id, myvec)
 \item{myvec}{Parameter for myvec}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform print table tally operation
+Print a tally table
 }

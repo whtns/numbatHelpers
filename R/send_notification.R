@@ -4,6 +4,18 @@
 # system `mail` command. Recipient and SMTP credentials are read from
 # environment variables and not stored in the repository.
 
+#' Email a pipeline-finished notice
+#'
+#' Sends an email with blastula (if installed and `SMTP_*` variables are set) or `mail`. Does
+#'   nothing if no recipient is set.
+#'
+#' @param to Recipient; defaults to `PIPELINE_NOTIFY_EMAIL`.
+#' @param subject Subject line.
+#' @param body Message body; a default with host and time if `NULL`.
+#' @param from Sender; defaults to `PIPELINE_NOTIFY_FROM`.
+#' @return Invisibly, `TRUE` if a message was sent, otherwise `FALSE`.
+#' @family pipeline utilities
+#' @export
 send_pipeline_notification <- function(to = Sys.getenv("PIPELINE_NOTIFY_EMAIL"),
                                        subject = "Pipeline completed",
                                        body = NULL,

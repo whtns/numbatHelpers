@@ -2,7 +2,7 @@
 % Please edit documentation in R/diffex_functions_10.R
 \name{annotate_cluster_membership}
 \alias{annotate_cluster_membership}
-\title{Perform clustering analysis}
+\title{Flag genes of one diffex table that also appear in another}
 \usage{
 annotate_cluster_membership(diffex_1, diffex_2, new_col_name)
 }
@@ -14,8 +14,8 @@ annotate_cluster_membership(diffex_1, diffex_2, new_col_name)
 \item{new_col_name}{Color specification}
 }
 \value{
-Function result
+The first table with a logical column \code{new_col_name}.
 }
 \description{
-Perform clustering analysis
+Flag genes of one diffex table that also appear in another
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_45.R
 \name{tidy_eval_arrange}
 \alias{tidy_eval_arrange}
-\title{Perform tidy eval arrange operation}
+\title{Arrange with tidy evaluation}
 \usage{
 tidy_eval_arrange(.data, ...)
 }
@@ -12,8 +12,8 @@ tidy_eval_arrange(.data, ...)
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform tidy eval arrange operation
+Arrange with tidy evaluation
 }

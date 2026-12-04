@@ -10,15 +10,9 @@ score_binary_celltype_clusters(seu, celltype_markers)
 \item{seu}{Seurat object}
 
 \item{celltype_markers}{Cell identifiers or information}
-
-\item{upper_quartile}{Parameter for upper quartile}
-
-\item{cluster_name}{Cluster information}
 }
 \value{
 Modified Seurat object
-
-Function result
 }
 \description{
 Calculate scores for the given data

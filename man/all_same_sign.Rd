@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_8.R
 \name{all_same_sign}
 \alias{all_same_sign}
-\title{Perform all same sign operation}
+\title{Test whether all values share one sign}
 \usage{
 all_same_sign(x)
 }
@@ -10,8 +10,8 @@ all_same_sign(x)
 \item{x}{Parameter for x}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform all same sign operation
+Test whether all values share one sign
 }

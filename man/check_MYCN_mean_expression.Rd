@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_20.R
 \name{check_MYCN_mean_expression}
 \alias{check_MYCN_mean_expression}
-\title{Perform check mycn mean expression operation}
+\title{MYCN expression summary for one sample}
 \usage{
 check_MYCN_mean_expression(seu_path)
 }
@@ -10,8 +10,8 @@ check_MYCN_mean_expression(seu_path)
 \item{seu_path}{File path}
 }
 \value{
-Function result
+A one-row summary data frame.
 }
 \description{
-Perform check mycn mean expression operation
+MYCN expression summary for one sample
 }

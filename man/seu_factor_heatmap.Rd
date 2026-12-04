@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_12.R
 \name{seu_factor_heatmap}
 \alias{seu_factor_heatmap}
-\title{Perform seu factor heatmap operation}
+\title{Heatmap of factor (k-means/NMF) scores per cell}
 \usage{
 seu_factor_heatmap(
   seu,
@@ -46,14 +46,10 @@ seu_factor_heatmap(
 \item{factor_cols}{Color specification}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{m}{Parameter for m}
 }
 \value{
-Function result
-
-Function result
+A ComplexHeatmap object.
 }
 \description{
-Perform seu factor heatmap operation
+Heatmap of factor (k-means/NMF) scores per cell
 }

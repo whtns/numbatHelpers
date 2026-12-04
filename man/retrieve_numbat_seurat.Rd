@@ -6,6 +6,11 @@
 \usage{
 retrieve_numbat_seurat(numbat_rds_file, cluster_dictionary)
 }
+\arguments{
+\item{numbat_rds_file}{Path to a numbat \code{.rds}.}
+
+\item{cluster_dictionary}{Per-sample cluster dictionary (see \code{\link[=read_cluster_dictionary]{read_cluster_dictionary()}}).}
+}
 \description{
 Title
 }

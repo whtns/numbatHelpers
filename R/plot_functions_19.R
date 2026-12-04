@@ -1,10 +1,10 @@
 # Plot Functions (111)
 
-#' Perform make table s07 operation
+#' Supplementary table S7: cluster-by-clone percentages
 #'
 #' @param seu_path File path
 #' @param table_path File path
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 make_table_s07 <- function(seu_path = "output/seurat/integrated_1q/integrated_seu_1q_complete.rds", table_path = "results/table_s07.csv"){
 	seu_integrated <- readRDS(seu_path)
@@ -172,6 +172,42 @@ extract_full_segmentation <- function(numbat_rds_files, table_path = "results/ta
 	writexl::write_xlsx(segmentation_table, table_path)
 }
 
+#' Marker-heatmap collage for the clones of one SCNA
+#'
+#' Like [plot_seu_marker_heatmap()] but restricted to the two clones of the `scna_of_interest`
+#'   comparison.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param nb_paths Character vector of numbat `.rds` paths; the one matching this sample's
+#'   accession is used.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param rb_scna_samples Samples carrying the SCNA of interest.
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param min_cells_per_cluster Clusters with fewer cells are dropped.
+#' @param return_plots If `TRUE`, return the plot objects instead of the output path.
+#' @param split_columns Metadata column used to split heatmap columns.
+#' @param tmp_plot_path If `TRUE`, write to a temporary file instead of `results/`.
+#' @param hypoxia_expr Optional R expression (string) evaluated in `seu@meta.data` to subset
+#'   cells, e.g. `"hypoxia_score < 0.5"`.
+#' @param run_hypoxia_clustering If `TRUE` (and `hypoxia_expr` is set), re-cluster after
+#'   subsetting.
+#' @param cluster_resolutions Clustering resolutions used when re-clustering.
+#' @return The output PDF path (or the plots if `return_plots = TRUE`).
+#' @family heatmaps and clone trees
+#' @export
 plot_seu_marker_heatmap_by_scna <- function(seu_path = NULL, cluster_order = NULL, nb_paths = NULL, clone_simplifications = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", height = 10, width = 18, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL, rb_scna_samples, large_clone_comparisons, scna_of_interest = "1q", min_cells_per_cluster = 50, return_plots = FALSE, split_columns = "clusters",  tmp_plot_path = FALSE, hypoxia_expr = NULL, run_hypoxia_clustering = FALSE, cluster_resolutions = seq(0.2, 1, by = 0.2)) {
   kept_phases <- kept_phases %||% phase_levels
 
@@ -558,6 +594,23 @@ plot_seu_marker_heatmap_by_scna <- function(seu_path = NULL, cluster_order = NUL
   return(plot_path)
 }
 
+#' Subset an object by a metadata expression and save
+#'
+#' Keeps cells for which `hypoxia_expr` is `TRUE`, optionally re-clusters, and saves the result
+#'   with `slug` in the file name.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param hypoxia_expr Optional R expression (string) evaluated in `seu@meta.data` to subset
+#'   cells, e.g. `"hypoxia_score < 0.5"`.
+#' @param run_hypoxia_clustering If `TRUE` (and `hypoxia_expr` is set), re-cluster after
+#'   subsetting.
+#' @param cluster_resolutions Clustering resolutions used when re-clustering.
+#' @param assay Seurat assay to use.
+#' @param slug Short tag added to output file names.
+#' @param recompute_pca Recompute PCA after subsetting.
+#' @return The output path, or `NA_character_` for an `NA` input.
+#' @family hypoxia
+#' @export
 subset_seu_by_expression <- function(seu_path, hypoxia_expr = NULL,
 run_hypoxia_clustering = FALSE, cluster_resolutions = seq(0.2, 1, by = 0.2), assay = "SCT", slug = "hypoxia_low", recompute_pca = FALSE) {
   if (is.na(seu_path)) return(NA_character_)
@@ -735,6 +788,7 @@ run_hypoxia_clustering = FALSE, cluster_resolutions = seq(0.2, 1, by = 0.2), ass
 #'
 #' @param seu A Seurat object.
 #' @param assay Assay whose `<assay>_snn_res.*` columns are the fallback sweep.
+#' @param node_colour_col Optional metadata column used to colour clustree nodes.
 #' @return A ggplot, or `NULL` when fewer than two resolution columns exist or
 #'   clustree fails -- the collage then simply omits the band.
 #' @keywords internal
@@ -805,6 +859,47 @@ run_hypoxia_clustering = FALSE, cluster_resolutions = seq(0.2, 1, by = 0.2), ass
 #                      object has no nCount_gene column.
 # The stacked-bar fill now inherits the clone palette when bar_var relabels the
 # clones, so its colours match the UMAP / heatmap clone annotation (#34).
+#' Per-sample marker-heatmap collage
+#'
+#' The main per-sample collage: marker heatmap with clone, phase and score annotations, clone
+#'   UMAPs, stacked bars, optional clustree, segment tree and read-depth panels.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param nb_paths Character vector of numbat `.rds` paths; the one matching this sample's
+#'   accession is used.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param label Text inserted into the output file name.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param display_cells Optional cells to show.
+#' @param bar_var Variable for the stacked bars (`"clone"`).
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param tmp_plot_path If `TRUE`, write to a temporary file instead of `results/`.
+#' @param hypoxia_expr Optional R expression (string) evaluated in `seu@meta.data` to subset
+#'   cells, e.g. `"hypoxia_score < 0.5"`.
+#' @param run_hypoxia_clustering If `TRUE` (and `hypoxia_expr` is set), re-cluster after
+#'   subsetting.
+#' @param cluster_resolutions Clustering resolutions used when re-clustering.
+#' @param bar_signif Mark significant bars.
+#' @param bar_signif_min_cells Minimum cells for the significance test.
+#' @param column_label_rot Rotation of column labels.
+#' @param segment_tree Add the segment clone tree.
+#' @param clustree Add a clustree panel of the resolution sweep.
+#' @param mark_removed_col Metadata column marking cells removed by filtering.
+#' @param score_annotations Extra continuous metadata columns drawn as heatmap annotations.
+#' @param read_depth Add panels coloured by `nCount_gene`.
+#' @param score_annotation_hues Named colours for the score annotations.
+#' @return The output PDF path, or `NA_character_` for an `NA` input.
+#' @family heatmaps and clone trees
+#' @export
 plot_seu_marker_heatmap <- function(seu_path = NULL, cluster_order = NULL,
 nb_paths = NULL, clone_simplifications = NULL, group.by = "SCT_snn_res.0.6",
 assay = "SCT", label = "_filtered_", height = 10, width = 18,
@@ -1316,6 +1411,17 @@ score_annotation_hues = c(G2M.Score = "#F8766D", S.Score = "#00BFC4",
 }
 
 
+#' Make a placeholder cluster order
+#'
+#' Builds a cluster-order table in which every cluster gets a randomly drawn phase. Used when
+#'   no curated order exists so that plotting can proceed.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param integrated If `TRUE`, use the integrated clustering (`integrated_snn_res.0.4`).
+#' @return A list with one element `"0"`: a cluster-order tibble.
+#' @family cell cycle and clusters
+#' @export
 dummy_cluster_order <- function(seu_path, kept_phases = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), integrated = FALSE) {
   file_id <- fs::path_file(seu_path)
   
@@ -1349,6 +1455,16 @@ dummy_cluster_order <- function(seu_path, kept_phases = c("pm", "g1", "g1_s", "s
 # cell-cycle scores never do. A constant column has a zero-width range, which
 # colorRamp2 also rejects -- widen it so the annotation renders flat rather than
 # taking the whole collage down.
+#' White-to-colour ramp for a numeric annotation
+#'
+#' Builds a `circlize::colorRamp2()` from white to `color` across the observed range of
+#'   `myvec`. NAs are ignored and a constant column is widened so the ramp is valid.
+#'
+#' @param myvec Numeric vector.
+#' @param color Colour at the top of the range.
+#' @return A colour-mapping function.
+#' @family heatmaps and clone trees
+#' @export
 numeric_col_fun <- function(myvec, color) {
       rng <- suppressWarnings(range(myvec, na.rm = TRUE))
       if (!all(is.finite(rng))) rng <- c(0, 1)
@@ -1362,8 +1478,9 @@ numeric_col_fun <- function(myvec, color) {
 #' the Seurat object's metadata. This function expects a column named
 #' `hypoxia_score` in `seu@meta.data`.
 #'
-#' @param seu A Seurat object containing `hypoxia_score` in `@meta.data`.
-#' @param mytitle Optional plot title (default: "").
+#' @param seu_path Path to a Seurat `.rds` with `hypoxia_score` in its metadata; `NA` returns
+#'   `NA`.
+#' @param threshold Score threshold drawn as a dashed line.
 #' @return A ggplot2 object showing per-cell hypoxia scores.
 #' @export
 plot_hypoxia_score <- function(seu_path, threshold = 0.5) {

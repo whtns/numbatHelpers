@@ -68,12 +68,12 @@ enrich_by_cluster <- function(seu_path) {
     map(tibble::column_to_rownames, "Gene.Name")
   
   
-#' Perform drop cc genes operation
-#'
-#' @param df Input data frame or dataset
-#' @param cc.genes Gene names or identifiers
-#' @return Function result
-#' @export
+# Drop cell-cycle genes from a table
+#
+# @param df Input data frame or dataset
+# @param cc.genes Gene names or identifiers
+# @return The result (see Description).
+# @export
 drop_cc_genes <- function(df, cc.genes = Seurat::cc.genes) {
   
   
@@ -125,6 +125,8 @@ plot_pcnv_by_reads <- function(tbl, sample_id) {
 #' Perform numbat-related analysis
 #'
 #' @param numbat_rds_file File path
+#' @param n_sample Number of cells sampled for the re-drawn plots.
+#' @param lim Colour-scale limit for the expression plots.
 #' @return Data frame
 #' @export
 convert_numbat_pngs <- function(numbat_rds_file, n_sample = 2000, lim = 0.8) {
@@ -163,11 +165,11 @@ convert_numbat_pngs <- function(numbat_rds_file, n_sample = 2000, lim = 0.8) {
   return(numbat_pdfs)
 }
 
-#' Perform compare infercnv operation
+#' Pick one sample from a list of Seurat objects (stub)
 #'
 #' @param myseus Parameter for myseus
 #' @param sample_id Parameter for sample id
-#' @return Function result
+#' @return The Seurat object for `sample_id`.
 #' @export
 compare_infercnv <- function(myseus, sample_id) {
   

@@ -21,10 +21,10 @@ read_liu_lu_supp_tables <- function() {
     map(janitor::clean_names) %>%
     identity()
 }
-#' Perform set final seus operation
+#' Filtered objects of the selected samples
 #'
 #' @param interesting_samples Parameter for interesting samples
-#' @return Function result
+#' @return A named character vector of filtered Seurat paths.
 #' @export
 set_final_seus <- function(interesting_samples) {
   final_seus <- fs::dir_ls("output/seurat/", regexp = ".*SR[RX][0-9]+_filtered_seu.rds") %>%
@@ -33,10 +33,10 @@ set_final_seus <- function(interesting_samples) {
   final_seus[names(final_seus) %in% interesting_samples]
 }
 
-#' Perform run velocity operation
+#' RNA velocity of a per-branch object
 #'
 #' @param debranched_seu Parameter for debranched seu
-#' @return Function result
+#' @return An scvelo plot.
 #' @export
 run_velocity <- function(debranched_seu) {
   adata <- chevreul::run_scvelo(debranched_seu)

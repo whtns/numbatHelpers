@@ -7,13 +7,7 @@
 check_integrated_cluster_numbers(seu_path)
 }
 \arguments{
-\item{seu}{A Seurat object.}
-
-\item{file_id}{Optional file/sample identifier.}
-
-\item{slug}{Optional slug appended to output filenames.}
-
-\item{...}{Additional arguments passed to downstream plotting functions.}
+\item{seu_path}{Path to an integrated Seurat \code{.rds}.}
 }
 \value{
 Path to the generated PDF clone distribution figure.

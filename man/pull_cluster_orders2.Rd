@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_46.R
 \name{pull_cluster_orders2}
 \alias{pull_cluster_orders2}
-\title{Perform clustering analysis}
+\title{Read cluster orders from a JSON file (deprecated)}
 \usage{
 pull_cluster_orders2(json_file = "data/scna_cluster_order.json")
 }
@@ -13,5 +13,18 @@ pull_cluster_orders2(json_file = "data/scna_cluster_order.json")
 List object
 }
 \description{
-Perform clustering analysis
+\strong{Deprecated.}
+
+Deprecated in 0.1.1 in favour of \code{\link[=pull_cluster_orders]{pull_cluster_orders()}}; it still works but warns when called directly.
 }
+\seealso{
+Other deprecated: 
+\code{\link{diffex_groups_old}()},
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_numbat_heatmaps_old}()},
+\code{\link{make_rb_scna_ideograms_old}()},
+\code{\link{not_sure_what_this_does}()},
+\code{\link{plot_effect_of_filtering_old}()},
+\code{\link{plot_effect_of_regression_old}()}
+}
+\concept{deprecated}

@@ -14,6 +14,8 @@ plot_effect_of_filtering(
   nFeature_threshold = c(500, 1000),
   low_hypoxia_seu_path = NULL,
   high_hypoxia_seu_path = NULL,
+  nb_paths = NULL,
+  clone_simplifications = NULL,
   plot_path = NULL
 )
 }
@@ -25,6 +27,20 @@ plot_effect_of_filtering(
 \item{group.by}{Character string (default: "gene_snn_res.0.2")}
 
 \item{cluster_dictionary}{Cluster information}
+
+\item{mito_threshold}{Mitochondrial-percent thresholds to compare.}
+
+\item{nCount_threshold}{UMI-count thresholds to compare.}
+
+\item{nFeature_threshold}{Gene-count thresholds to compare.}
+
+\item{low_hypoxia_seu_path}{Optional path to the low-hypoxia object, drawn as an extra step.}
+
+\item{high_hypoxia_seu_path}{Optional path to the high-hypoxia object.}
+
+\item{nb_paths}{numbat RDS paths (numbat_rds_files); used for the clone tree on the marker-heatmap pages}
+
+\item{clone_simplifications}{large_clone_simplifications list for the marker-heatmap pages}
 
 \item{plot_path}{File path}
 }

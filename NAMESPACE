@@ -21,6 +21,7 @@ import(plotgardener)
 import(TxDb.Hsapiens.UCSC.hg38.knownGene)
 
 # Exported functions
+export(numbatHelpers_example)
 export(add_batch_hash_metadata)
 export(add_depth_annot)
 export(add_hash_metadata)

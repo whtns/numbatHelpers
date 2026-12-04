@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_16.R
 \name{make_numbat_heatmaps_old}
 \alias{make_numbat_heatmaps_old}
-\title{Title}
+\title{Old numbat heatmap from one numbat result (deprecated)}
 \usage{
 make_numbat_heatmaps_old(
   numbat_rds_file,
@@ -13,6 +13,35 @@ make_numbat_heatmaps_old(
   extension = ""
 )
 }
-\description{
-Title
+\arguments{
+\item{numbat_rds_file}{Path to a numbat \code{.rds}.}
+
+\item{filter_expressions}{Optional filter expressions applied to the metadata.}
+
+\item{cluster_dictionary}{Per-sample cluster dictionary.}
+
+\item{p_min}{Minimum CNV posterior shown.}
+
+\item{line_width}{Heatmap line width.}
+
+\item{extension}{Suffix added to output file names.}
 }
+\value{
+Output plot paths.
+}
+\description{
+\strong{Deprecated.}
+
+Deprecated in 0.1.1 in favour of \code{\link[=make_numbat_heatmaps]{make_numbat_heatmaps()}}; it still works but warns when called directly.
+}
+\seealso{
+Other deprecated: 
+\code{\link{diffex_groups_old}()},
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_rb_scna_ideograms_old}()},
+\code{\link{not_sure_what_this_does}()},
+\code{\link{plot_effect_of_filtering_old}()},
+\code{\link{plot_effect_of_regression_old}()},
+\code{\link{pull_cluster_orders2}()}
+}
+\concept{deprecated}

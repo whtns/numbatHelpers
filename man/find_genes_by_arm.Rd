@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_52.R
 \name{find_genes_by_arm}
 \alias{find_genes_by_arm}
-\title{Perform find genes by arm operation}
+\title{Assign genes to chromosome arms}
 \usage{
 find_genes_by_arm(gene_list)
 }
@@ -10,8 +10,8 @@ find_genes_by_arm(gene_list)
 \item{gene_list}{Gene names or identifiers}
 }
 \value{
-Function result
+A data frame of genes with their chromosome arm.
 }
 \description{
-Perform find genes by arm operation
+Assign genes to chromosome arms
 }

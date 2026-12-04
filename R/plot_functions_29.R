@@ -1,6 +1,6 @@
 # Plot Functions (128)
 
-#' Perform browse celltype expression operation
+#' Browse cell-type marker expression
 #'
 #' @param sridhar_seu Parameter for sridhar seu
 #' @param symbol Parameter for symbol
@@ -21,7 +21,7 @@ browse_celltype_expression <- function(sridhar_seu, symbol) {
   return(glue("~/tmp/{symbol}.pdf"))
 }
 
-#' Perform collect markers operation
+#' Cluster markers for one sample
 #'
 #' @param numbat_rds_file File path
 #' @param metavar Character string (default: "gene_snn_res.0.2")
@@ -34,7 +34,7 @@ browse_celltype_expression <- function(sridhar_seu, symbol) {
 #' @param unique_markers Logical flag (default: FALSE)
 #' @param p_val_cutoff Threshold value for filtering
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return A marker table (or plotly table if `return_plotly = TRUE`).
 #' @export
 collect_markers <- function(numbat_rds_file, metavar = "gene_snn_res.0.2", num_markers = 5, selected_values = NULL, return_plotly = TRUE, marker_method = "presto", seurat_assay = "gene", hide_technical = "all", unique_markers = FALSE, p_val_cutoff = 1, ...) {
   
@@ -83,11 +83,11 @@ collect_markers <- function(numbat_rds_file, metavar = "gene_snn_res.0.2", num_m
   return(markers)
 }
 
-#' Perform collect all markers operation
+#' Cluster markers for every sample, written to Excel
 #'
 #' @param numbat_rds_files File path
 #' @param excel_output Character string (default: "results/markers.xlsx")
-#' @return Function result
+#' @return The output `.xlsx` path.
 #' @export
 collect_all_markers <- function(numbat_rds_files, excel_output = "results/markers.xlsx") {
   
@@ -179,6 +179,14 @@ score_filtration <- function(numbat_rds_file, cluster_dictionary, filter_express
   return(dist_list)
 }
 
+#' Collect cluster sizes from several Seurat objects
+#'
+#' Reads each object and counts cells per cluster at resolutions 0.2 to 1.0.
+#'
+#' @param filtered_seus Character vector of filtered Seurat `.rds` paths.
+#' @return A nested list: sample, then resolution, then a tibble of cluster sizes.
+#' @family cell cycle and clusters
+#' @export
 collect_clusters_from_seus <- function(filtered_seus) {
   #
 
@@ -216,6 +224,26 @@ collect_clusters_from_seus <- function(filtered_seus) {
   return(myclusters)
 }
 
+#' Compare a continuous variable across clusters
+#'
+#' Plots a continuous metadata column or gene (e.g. a module score) across phase-labelled
+#'   clusters and writes a PDF.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param continuous_var Metadata column or gene to compare.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param mygene Gene to highlight.
+#' @param label Text inserted into the output file name.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param gene_lists Named list of gene-symbol vectors (one module score per element).
+#' @return The output PDF path.
+#' @family cell cycle and clusters
+#' @export
 compare_cluster_continuous_var <- function(seu_path, cluster_order = NULL, continuous_var = "TFF1", group.by = "SCT_snn_res.0.6", assay = "SCT", mygene = "EZH2", label = "_filtered_", height = 14, width = 22, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), gene_lists = NULL) {
   #
 	file_id <- fs::path_file(seu_path)
@@ -274,6 +302,23 @@ compare_cluster_continuous_var <- function(seu_path, cluster_order = NULL, conti
   cont_tibble <- FetchData(seu, vars = c(continuous_var, "clusters"))
 }
 
+#' Compare marker expression across phase-labelled clusters
+#'
+#' Plots marker genes for each phase-labelled cluster and writes a PDF.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param mygene Gene to highlight.
+#' @param label Text inserted into the output file name.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @return The output PDF path.
+#' @family cell cycle and clusters
+#' @export
 compare_markers <- function(seu_path, cluster_order = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", mygene = "EZH2", label = "_filtered_", height = 14, width = 22, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star")) {
   #
 	file_id <- fs::path_file(seu_path)
@@ -332,6 +377,16 @@ compare_markers <- function(seu_path, cluster_order = NULL, group.by = "SCT_snn_
   return(g1_seu)
 }
 
+#' Combine per-sample subtype violin plots
+#'
+#' Collates subtype-score violin plots into `results/all_subtype_scores.pdf`.
+#'
+#' @param interesting_samples Sample ids, in the same order as `subtype_violins`.
+#' @param subtype_violins List of per-sample violin plot lists.
+#' @param selected_samples Accessions to include; `NULL` includes all.
+#' @return The output PDF path(s).
+#' @family paper figures and tables
+#' @export
 compile_subtype_violins <- function(interesting_samples, subtype_violins, selected_samples = c(
                                       "SRX10264519", "SRX10264520", "SRX10264525", "SRX10264526", "SRX11133594",
                                       "SRX11133593", "SRX11133592", "SRX11133585", "SRX14116944"

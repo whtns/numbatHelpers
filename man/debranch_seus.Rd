@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_1.R
 \name{debranch_seus}
 \alias{debranch_seus}
-\title{Perform debranch seus operation}
+\title{Split filtered objects into per-branch objects}
 \usage{
 debranch_seus(filtered_seus, branch_dictionary, ...)
 }
@@ -17,5 +17,5 @@ debranch_seus(filtered_seus, branch_dictionary, ...)
 Modified Seurat object
 }
 \description{
-Perform debranch seus operation
+Split filtered objects into per-branch objects
 }

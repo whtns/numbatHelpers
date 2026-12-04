@@ -80,7 +80,12 @@ annotate_integrated_states <- function(seu_path, scna,
 #' @export
 paper_integrated_path <- function(paths) {
 	p <- unname(paths[grepl("^paperint_", fs::path_file(paths))])
-	stopifnot(length(p) == 1)
+	if (length(p) != 1) {
+		cli::cli_abort(c(
+			"Expected exactly one integrated object (file name starting {.file paperint_}) in {.arg paths}, found {length(p)}.",
+			"i" = "{.arg paths} had {length(paths)} path{?s}."
+		))
+	}
 	p
 }
 

@@ -23,7 +23,7 @@ metadata column.}
 \item{grp}{Name of the cluster grouping column in \code{seu@meta.data}.}
 
 \item{hypoxia_genes}{Character vector of marker genes (default
-\link{.hypoxia_marker_set}); used only to populate the informational
+\code{.hypoxia_marker_set()}); used only to populate the informational
 \code{n_hyp_markers} / \code{matched_genes} columns.}
 
 \item{top_n}{Window of top markers (by logFC, padj < 0.5) scanned for the
@@ -56,8 +56,18 @@ Clusters with no usable Phase info (\code{dom_frac} NA) are treated permissively
 By default a character vector of outlier cluster ids (possibly
 empty). With \code{return_detail = TRUE}, a data.frame with columns \code{cluster},
 \code{n_cells}, \code{top_markers}, \code{n_hyp_markers}, \code{matched_genes}, \code{mean_score},
-\code{dom_frac}, \code{outlier_fence}, \code{is_outlier}, \code{phase_mixed}, \code{flagged}. Never
-errors — returns an empty result of the requested shape on failure.
+\code{mean_hypoxia}, \code{mean_mito}, \code{dom_frac}, \code{outlier_fence}, \code{is_outlier},
+\code{phase_mixed}, \code{flagged}. Never errors — returns an empty result of the
+requested shape on failure.
+
+\code{mean_score} is the flagging statistic: the per-cluster mean of the
+COMPOSITE \code{hypoxia_score}, which \code{\link[=add_hypoxia_score]{add_hypoxia_score()}} builds as
+\code{rescale(rowMeans(hypoxia, MT))} with \code{MT} stored negated. That composite
+cannot be decomposed after the fact, so \code{mean_hypoxia} (raw HALLMARK_HYPOXIA
+module score) and \code{mean_mito} (raw MT module score, un-negated so higher =
+more mitochondrial) are recorded alongside it. They do not affect any
+decision — they are logged so a reader can tell whether a flagged cluster is
+high on hypoxia genes or merely low on mitochondrial content.
 }
 \description{
 A cluster is flagged hypoxia if its mean \code{hypoxia_score} is a high-side

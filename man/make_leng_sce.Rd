@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_20.R
 \name{make_leng_sce}
 \alias{make_leng_sce}
-\title{Perform make leng sce operation}
+\title{SingleCellExperiment from the Leng et al. FUCCI data}
 \usage{
 make_leng_sce(
   tibble,
@@ -30,8 +30,8 @@ make_leng_sce(
 \item{SingleCellExperiment}{Cell identifiers or information}
 }
 \value{
-Function result
+A SingleCellExperiment.
 }
 \description{
-Perform make leng sce operation
+SingleCellExperiment from the Leng et al. FUCCI data
 }

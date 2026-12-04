@@ -1,9 +1,9 @@
 # Numbat Functions (10)
 
-#' Perform tabulate clone percent integrated operation
+#' Clone percentages per cluster in an integrated object
 #'
 #' @param seu_path File path
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 tabulate_clone_percent_integrated <- function(seu_path = "output/seurat/integrated_1q/integrated_seu_1q_complete.rds") {
 	
@@ -36,10 +36,10 @@ tabulate_clone_percent_integrated <- function(seu_path = "output/seurat/integrat
 	
 }
 
-#' Perform make table s05 operation
+#' Supplementary table S5: clone percentages in the integrated objects
 #'
 #' @param table_path File path
-#' @return Function result
+#' @return The output `.xlsx` path.
 #' @export
 make_table_s05 <- function(table_path = "results/table_s05.xlsx") {
 	
@@ -55,10 +55,10 @@ make_table_s05 <- function(table_path = "results/table_s05.xlsx") {
 	return(table_path)
 }
 
-#' Perform get chr arms operation
+#' Chromosome-arm lengths from UCSC
 #'
 #' @param build Character string (default: "hg19")
-#' @return Function result
+#' @return A named numeric vector of arm lengths (bp) for autosomes, e.g. `1p`, `1q`. Needs internet access.
 #' @export
 get_chr_arms <- function(build = "hg19"){
 	glue::glue("http://hgdownload.cse.ucsc.edu/goldenpath/{build}/database/cytoBand.txt.gz") |> 
@@ -80,9 +80,9 @@ get_chr_arms <- function(build = "hg19"){
 	
 }
 
-#' Perform get arms ranges operation
+#' hg38 chromosome-arm ranges from UCSC
 #'
-#' @return Function result
+#' @return A GRanges of chromosome arms (columns `chrom`, `arm`, `chrom_arm`). Needs internet access.
 #' @export
 get_arms_ranges <- function() {
 	arms_df <- readr::read_tsv("http://hgdownload.cse.ucsc.edu/goldenpath/hg38/database/cytoBand.txt.gz",
@@ -102,9 +102,9 @@ get_arms_ranges <- function() {
 		plyranges::as_granges()
 }
 
-#' Perform annotables to grange operation
+#' GRCh38 gene annotation as GRanges
 #'
-#' @return Function result
+#' @return A GRanges built from `annotables::grch38`.
 #' @export
 annotables_to_grange <- function(){
 	annotables::grch38 |> 

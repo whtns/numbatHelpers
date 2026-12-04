@@ -7,6 +7,9 @@ Use this if you need to clear old non-JSON data}
 \usage{
 drop_cluster_orders_table(sqlite_path = "batch_hashes.sqlite")
 }
+\arguments{
+\item{sqlite_path}{Path to the project SQLite database (\code{batch_hashes.sqlite}).}
+}
 \description{
 Drop and recreate cluster_orders table
 Use this if you need to clear old non-JSON data

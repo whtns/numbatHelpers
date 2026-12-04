@@ -29,12 +29,12 @@ tally_num_diffex <- function(oncoprint_input_by_scna_unfiltered) {
   return(list("symbol" = symbol_tally, "sample" = sample_tally))
 }
 
-#' Perform clustering analysis
+#' Flag genes of one diffex table that also appear in another
 #'
 #' @param diffex_1 Parameter for diffex 1
 #' @param diffex_2 Parameter for diffex 2
 #' @param new_col_name Color specification
-#' @return Function result
+#' @return The first table with a logical column `new_col_name`.
 #' @export
 annotate_cluster_membership <- function(diffex_1, diffex_2, new_col_name) {
   diffex_2 <-
@@ -52,7 +52,7 @@ annotate_cluster_membership <- function(diffex_1, diffex_2, new_col_name) {
   return(diffex_1)
 }
 
-#' Perform tally kooi candidates operation
+#' Read cis and trans clone-diffex workbooks for the Kooi candidate genes
 #'
 #' @param cis_diffex_clones Character string (default: "results/diffex_bw_clones_large_in_segment_by_chr.xlsx")
 #' @param trans_diffex_clones Character string (default: "results/diffex_bw_clones_trans_by_chr.xlsx")
@@ -96,11 +96,11 @@ tally_kooi_candidates <- function(cis_diffex_clones = "results/diffex_bw_clones_
     dplyr::bind_rows(.id = "chr")
 }
 
-#' Perform retrieve cell stats operation
+#' Per-cell QC values for one Seurat object
 #'
 #' @param seu_path File path
 #' @param sqlite_path Path to Seurat metadata SQLite database
-#' @return Function result
+#' @return A data frame of `cell`, `nCount_gene`, `nFeature_gene`, `percent.mt` (from the database cache when present).
 #' @export
 retrieve_cell_stats <- function(seu_path, sqlite_path = "batch_hashes.sqlite") {
     if (file.exists(sqlite_path)) {
@@ -133,9 +133,9 @@ retrieve_cell_stats <- function(seu_path, sqlite_path = "batch_hashes.sqlite") {
     return(stats)
   }
 
-#' Perform collect study metadata operation
+#' Per-cell QC values for every study in the cohort
 #'
-#' @return Function result
+#' @return A data frame with one row per cell and a `study` column.
 #' @export
 collect_study_metadata <- function() {
   #

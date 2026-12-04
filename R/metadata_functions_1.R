@@ -48,6 +48,18 @@ add_batch_hash_metadata <- function(filepath = NULL, seu = NULL, sqlite_path = "
   return(filepath)
 }
 
+#' Hash a Seurat object's cells and record it in the project database
+#'
+#' Computes a digest of the cell barcodes, stores it in `seu$hash`, writes the object to
+#'   `filepath` and records `(filepath, hash, n_cells)` in the `hashes` table.
+#'
+#' @param filepath Path to save (or read) the object. If `NULL`,
+#'   `output/seurat/<hash>_seu.rds`.
+#' @param seu A Seurat object; if `NULL` it is read from `filepath`.
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @return The path the object was saved to.
+#' @family database helpers
+#' @export
 add_hash_metadata <- function(filepath = NULL, seu = NULL, sqlite_path = "batch_hashes.sqlite"){
   if (is.null(seu)) {
     seu <- readRDS(filepath)
@@ -78,6 +90,15 @@ add_hash_metadata <- function(filepath = NULL, seu = NULL, sqlite_path = "batch_
   return(filepath)
 }
 
+#' Read rows of the hashes table
+#'
+#' Returns the `hashes` rows for `filepath`, or all rows.
+#'
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @param filepath Path of the Seurat `.rds` file.
+#' @return A data frame.
+#' @family database helpers
+#' @export
 read_seu_hash <- function(sqlite_path = "batch_hashes.sqlite", filepath = NULL) {
   con <- connect_hash_db(sqlite_path)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -93,6 +114,14 @@ read_seu_hash <- function(sqlite_path = "batch_hashes.sqlite", filepath = NULL) 
   return(hashes_df)
 }
 
+#' De-duplicate the hashes table
+#'
+#' Keeps one row per hash in the `hashes` table of `batch_hashes.sqlite` in the working
+#'   directory.
+#'
+#' @return Called for its side effect.
+#' @family database helpers
+#' @export
 make_filepaths_unique_in_hashes_table <- function(){
   con <- connect_hash_db("batch_hashes.sqlite")
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -113,6 +142,15 @@ make_filepaths_unique_in_hashes_table <- function(){
   message("Made filepaths unique in hashes table")
 }
 
+#' Path of the object with a given hash
+#'
+#' Looks up `hash` in the `hashes` table and returns the most recent file path.
+#'
+#' @param hash Cell-set hash (see [add_hash_metadata()]).
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @return A file path (character).
+#' @family database helpers
+#' @export
 read_seu_path <- function(hash = NULL, sqlite_path = "batch_hashes.sqlite") {
   con <- connect_hash_db(sqlite_path)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -130,6 +168,16 @@ read_seu_path <- function(hash = NULL, sqlite_path = "batch_hashes.sqlite") {
   return(filepath_df$filepath)
 }
 
+#' Batch hashes of a stored object
+#'
+#' Looks up `filepath` in the `hashes` table, reads it and returns its unique `batch_hash`
+#'   values.
+#'
+#' @param filepath Path of the Seurat `.rds` file.
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @return A character vector, or `NULL` if `filepath` is `NULL`.
+#' @family database helpers
+#' @export
 read_batch_hashes <- function(filepath = NULL, sqlite_path = "batch_hashes.sqlite") {
   con <- connect_hash_db(sqlite_path)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -204,6 +252,15 @@ read_resolution_dictionary <- function(sqlite_path = "batch_hashes.sqlite") {
   resolution_list
 }
 
+#' Store cluster orders in the project database
+#'
+#' Writes each cluster order as JSON into the `cluster_orders` table, replacing existing rows.
+#'
+#' @param cluster_orders Named list of cluster orders keyed by file name.
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @return Called for its side effect; returns `NULL` invisibly.
+#' @family database helpers
+#' @export
 encode_cluster_order_to_hash_table <- function(
     cluster_orders, sqlite_path = "batch_hashes.sqlite") {
   con <- connect_hash_db(sqlite_path)
@@ -227,6 +284,18 @@ encode_cluster_order_to_hash_table <- function(
   }
 }
 
+#' Read stored cluster orders
+#'
+#' Reads the `cluster_orders` table, optionally for one file or one hash. Returns an empty list
+#'   (or data frame) if the table does not exist.
+#'
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @param file_id File name to look up.
+#' @param hash Cell-set hash to look up (via the `hashes` table).
+#' @param as_list Return a list of parsed orders rather than the raw table.
+#' @return A named list of cluster orders (or a data frame if `as_list = FALSE`).
+#' @family database helpers
+#' @export
 read_cluster_orders_table <- function(
     sqlite_path = "batch_hashes.sqlite",
     file_id = NULL, hash = NULL, as_list = TRUE) {
@@ -282,6 +351,7 @@ read_cluster_orders_table <- function(
 
 #' Drop and recreate cluster_orders table
 #' Use this if you need to clear old non-JSON data
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
 drop_cluster_orders_table <- function(sqlite_path = "batch_hashes.sqlite") {
   con <- connect_hash_db(sqlite_path)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
@@ -289,7 +359,7 @@ drop_cluster_orders_table <- function(sqlite_path = "batch_hashes.sqlite") {
   message("Dropped cluster_orders table from ", sqlite_path)
 }
 
-#' Perform retrieve snakemake params operation
+#' Read numbat run parameters from its log
 #'
 #' @param numbat_rds_file File path
 #' @return List object
@@ -306,7 +376,7 @@ retrieve_snakemake_params <- function(numbat_rds_file) {
   return(list(sample_id, params))
 }
 
-#' Perform retrieve current param operation
+#' Extract one numbat parameter for every sample
 #'
 #' @param current_params Parameter for current params
 #' @param myparam Parameter for myparam
@@ -366,7 +436,7 @@ read_cell_barcodes_from_db <- function(filepath, sqlite_path = "batch_hashes.sql
 #' per SCNA of interest by each collage builder -- so without this the identical
 #' numbers are recomputed four or more times per sample.
 #'
-#' Only whole-object scores belong here. `hypoxia_score` is rescaled to [0, 1]
+#' Only whole-object scores belong here. `hypoxia_score` is rescaled to \[0, 1\]
 #' over the cells it was computed on, so a row set written from a subset would
 #' hand later readers of the same `filepath` a scale that is not theirs; the
 #' readers guard against that by requiring the cached rows to cover every cell
@@ -468,7 +538,12 @@ read_cell_scores_from_db <- function(filepath, cells = NULL,
 #' @param numbat_rds_path Path to a numbat RDS file
 #' @return Named list of SCNA_label -> segment_name, or an empty list if no
 #'   non-neutral segments are found
+#' @family clone labels and SCNA tables
 #' @export
+#' @examples
+#' nb_file <- numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds")
+#' simp <- compute_clone_simplifications(nb_file)
+#' head(simp)
 compute_clone_simplifications <- function(numbat_rds_path) {
   # hg38 centromere midpoints in bp (approximate, from UCSC genome browser)
   centromeres_bp <- c(
@@ -480,7 +555,7 @@ compute_clone_simplifications <- function(numbat_rds_path) {
     "21"= 11900000L,  "22"= 14000000L
   )
 
-  mynb <- readRDS(numbat_rds_path)
+  mynb <- .read_numbat(numbat_rds_path, "segs_consensus")
   sc <- as.data.frame(mynb$segs_consensus)
 
   non_neu <- sc[sc$cnv_state != "neu", , drop = FALSE]

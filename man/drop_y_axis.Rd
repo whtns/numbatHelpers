@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_12.R
 \name{drop_y_axis}
 \alias{drop_y_axis}
-\title{Perform drop y axis operation}
+\title{Remove y-axis titles and labels from a two-panel plot}
 \usage{
 drop_y_axis(myplot)
 }
@@ -13,5 +13,5 @@ drop_y_axis(myplot)
 ggplot2 plot object
 }
 \description{
-Perform drop y axis operation
+Remove y-axis titles and labels from a two-panel plot
 }

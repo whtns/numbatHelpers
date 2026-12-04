@@ -6,6 +6,17 @@
 \usage{
 hypoxia_grid_marker_dotplot(sub, grp, title, n_top = 5, max_cells = 50000L)
 }
+\arguments{
+\item{sub}{Seurat object of the cells in one grid cell.}
+
+\item{grp}{Metadata column grouping the cells.}
+
+\item{title}{Panel title.}
+
+\item{n_top}{Marker genes shown per group.}
+
+\item{max_cells}{Above this many cells a placeholder panel is drawn instead.}
+}
 \description{
 Computes markers with find_all_markers() (presto), takes the top genes per
 cluster, and draws a Seurat DotPlot. Title is annotated with the cell count.

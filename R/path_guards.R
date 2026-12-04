@@ -56,8 +56,8 @@
 #'
 #' The oncoprint builders name their cis/trans/all diffex lists from a vector of
 #' sample ids (`names(x) <- ids`). Base R recycles or errors cryptically when the
-#' lengths disagree ("'names' attribute [34] must be the same length as the vector
-#' [33]"), and -- worse -- a same-length-but-wrong vector silently mislabels every
+#' lengths disagree (`'names' attribute [34] must be the same length as the vector
+#' [33]`), and -- worse -- a same-length-but-wrong vector silently mislabels every
 #' sample. The list must be named from the SAME target it maps over (the
 #' low-hypoxia sample ids), one id per branch, in branch order.
 #'

@@ -1,16 +1,24 @@
 Package: numbatHelpers
-Title: Helper Functions for Numbat Analysis
-Version: 0.1.0
+Title: Clone, Copy-Number and Expression Analysis of 'numbat' Single-Cell Results
+Version: 0.1.1
 Authors@R:
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: Plotting and analysis functions for numbat output
-License: MIT
+    person("Kevin", "Stachelek", , "kevin.stachelek@gmail.com", role = c("aut", "cre"))
+Description: Helpers for working with 'numbat' copy-number results from
+    single-cell RNA-seq of tumours together with their 'Seurat' objects: finding and
+    reading numbat output, naming subclones by their copy-number changes (e.g. '1q+',
+    '16q-'), storing clone labels, numbat heatmaps and clone trees, differential
+    expression between related clones (genes in cis and in trans), enrichment,
+    cell-type and quality filtering, cell-cycle cluster analysis, and the figure and
+    table builders of the retinoblastoma study.
+License: MIT + file LICENSE
 Imports:
+    cli,
     data.table,
     dplyr,
     fs,
     GenomeInfoDb,
     glue,
+    lifecycle,
     ggplot2,
     ggdendro,
     ggpubr,
@@ -22,12 +30,23 @@ Imports:
     purrr,
     qpdf,
     readr,
+    rlang,
     Seurat,
     SeuratObject,
     stringr,
     tibble,
     DBI,
-    RSQLite
+    RSQLite,
+    TxDb.Hsapiens.UCSC.hg38.knownGene
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
 Encoding: UTF-8
+URL: https://github.com/whtns/numbatHelpers
+BugReports: https://github.com/whtns/numbatHelpers/issues
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+VignetteBuilder: knitr
+Config/testthat/edition: 3

@@ -36,8 +36,31 @@ make_numbat_heatmaps(
 \item{filter_midline}{Whether to apply midline segment filtering}
 }
 \value{
-Character vector with plot paths
+Character vector with plot paths, or two \code{NA}s (with a warning) when no
+numbat result matches the sample.
 }
 \description{
 Make numbat heatmaps from Seurat and numbat objects
 }
+\examples{
+\dontrun{
+# inside a targets pipeline, per filtered Seurat object:
+nb_files <- retrieve_numbat_rds_files("output/numbat_sridhar")
+make_numbat_heatmaps("output/seurat/SRX10264523_filtered_seu.rds", nb_files, p_min = 0.9)
+}
+}
+\seealso{
+Other heatmaps and clone trees: 
+\code{\link{heatmap_marker_genes}()},
+\code{\link{make_rb_scna_ideograms}()},
+\code{\link{numeric_col_fun}()},
+\code{\link{plot_clone_tree}()},
+\code{\link{plot_numbat}()},
+\code{\link{plot_numbat_w_phylo}()},
+\code{\link{plot_seu_marker_heatmap}()},
+\code{\link{plot_seu_marker_heatmap_by_scna}()},
+\code{\link{plot_seu_marker_heatmap_by_scna_ara}()},
+\code{\link{plot_variability_at_SCNA}()},
+\code{\link{save_clone_tree_from_path}()}
+}
+\concept{heatmaps and clone trees}

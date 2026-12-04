@@ -10,6 +10,13 @@ plot_several_diffex_clones_in_phase(
   phase = "g1"
 )
 }
+\arguments{
+\item{enrichments}{Nested list of clusterProfiler results.}
+
+\item{scna_of_interest}{SCNA label used in the output file name.}
+
+\item{phase}{Phase label used in the output file name.}
+}
 \description{
 Title
 }

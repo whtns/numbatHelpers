@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_20.R
 \name{split_vector_into_overlapping_chunks}
 \alias{split_vector_into_overlapping_chunks}
-\title{Perform split vector into overlapping chunks operation}
+\title{Split a vector into overlapping windows}
 \usage{
 split_vector_into_overlapping_chunks(v, n)
 }
@@ -12,8 +12,8 @@ split_vector_into_overlapping_chunks(v, n)
 \item{n}{Parameter for n}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform split vector into overlapping chunks operation
+Split a vector into overlapping windows
 }

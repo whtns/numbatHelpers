@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_50.R
 \name{set_final_seus}
 \alias{set_final_seus}
-\title{Perform set final seus operation}
+\title{Filtered objects of the selected samples}
 \usage{
 set_final_seus(interesting_samples)
 }
@@ -10,8 +10,8 @@ set_final_seus(interesting_samples)
 \item{interesting_samples}{Parameter for interesting samples}
 }
 \value{
-Function result
+A named character vector of filtered Seurat paths.
 }
 \description{
-Perform set final seus operation
+Filtered objects of the selected samples
 }

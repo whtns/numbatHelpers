@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_53.R
 \name{seu_complex_heatmap}
 \alias{seu_complex_heatmap}
-\title{Perform seu complex heatmap operation}
+\title{ComplexHeatmap of a Seurat object}
 \usage{
 seu_complex_heatmap(
   seu,
@@ -16,6 +16,9 @@ seu_complex_heatmap(
   col_arrangement = "ward.D2",
   mm_col_dend = 30,
   embedding = "pca",
+  column_split_label_rot = NULL,
+  column_split_label_gp = grid::gpar(fontsize = 9),
+  numeric_col_hues = NULL,
   ...
 )
 }
@@ -42,11 +45,30 @@ seu_complex_heatmap(
 
 \item{embedding}{Character string (default: "pca")}
 
+\item{column_split_label_rot}{Angle (degrees) at which to draw the
+\code{column_split} level names above the heatmap, e.g. \code{45}. ComplexHeatmap's
+own column titles only rotate to 0/90, and at 0 the titles of narrow blocks
+collide -- the collage heatmaps routinely split into 8+ clusters across the
+panel, which renders as one unreadable run of overlapping text. Setting this
+suppresses the built-in titles and draws them as a rotated \code{anno_block}
+above the group bar instead. \code{NULL} (default) keeps ComplexHeatmap's titles.}
+
+\item{column_split_label_gp}{\code{grid::gpar()} for those labels.}
+
+\item{numeric_col_hues}{Named character vector of colours, one per NUMERIC
+\code{group.by} column, e.g. \code{c(hypoxia_score = "#762A83")}. Each named column's
+annotation is drawn as a \code{white -> colour} ramp instead of taking whatever
+\code{\link[scales:pal_hue]{scales::hue_pal()}} hands it. Without this the numeric annotations are
+coloured by position, so adding one continuous annotation silently
+recolours every other one; pinning the columns that matter keeps a score
+the same colour across collages. Unnamed / absent columns fall back to the
+positional palette.}
+
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+A ComplexHeatmap object.
 }
 \description{
-Perform seu complex heatmap operation
+ComplexHeatmap of a Seurat object
 }

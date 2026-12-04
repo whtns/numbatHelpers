@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_44.R
 \name{wrap_scna_labels}
 \alias{wrap_scna_labels}
-\title{Perform wrap scna labels operation}
+\title{Wrap SCNA labels for plotting}
 \usage{
 wrap_scna_labels(scna_labels)
 }
@@ -10,8 +10,8 @@ wrap_scna_labels(scna_labels)
 \item{scna_labels}{Parameter for scna labels}
 }
 \value{
-Function result
+A character vector with line breaks.
 }
 \description{
-Perform wrap scna labels operation
+Wrap SCNA labels for plotting
 }

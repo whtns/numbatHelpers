@@ -14,12 +14,21 @@
 #' @param numbat_rds_filtered_files Optional filtered numbat files
 #' @param filter_midline Whether to apply midline segment filtering
 #'
-#' @return Character vector with plot paths
+#' @return Character vector with plot paths, or two `NA`s (with a warning) when no
+#'   numbat result matches the sample.
+#' @family heatmaps and clone trees
 #' @export
+#' @examples
+#' \dontrun{
+#' # inside a targets pipeline, per filtered Seurat object:
+#' nb_files <- retrieve_numbat_rds_files("output/numbat_sridhar")
+#' make_numbat_heatmaps("output/seurat/SRX10264523_filtered_seu.rds", nb_files, p_min = 0.9)
+#' }
 make_numbat_heatmaps <- function(seu, numbat_rds_files, p_min = 0.9, line_width = 0.1, extension = "", midline_threshold = 0.4, show_segment_names_on_x = FALSE, numbat_rds_filtered_files = NULL, filter_midline = TRUE) {
   # seu may be a Seurat object, a file path, or a list containing a path
   if (!inherits(seu, "Seurat")) {
     seu_path <- unlist(seu, use.names = FALSE)[1]
+    .check_file(seu_path, "Seurat object", arg = "seu")
     sample_id <- stringr::str_extract(seu_path, "SRX[0-9]+")
     seu <- readRDS(seu_path)
   } else {
@@ -39,6 +48,7 @@ make_numbat_heatmaps <- function(seu, numbat_rds_files, p_min = 0.9, line_width 
     return(c(NA_character_, NA_character_))
   }
   numbat_rds_file <- numbat_rds_files[[match_idx[[1]]]]
+  .check_file(numbat_rds_file, "numbat result", arg = "numbat_rds_files")
   dir.create(glue::glue("results/{sample_id}"), showWarnings = FALSE, recursive = TRUE)
 
   seu <- Seurat::RenameCells(seu, new.names = stringr::str_replace(colnames(seu), "\\.", "-"))

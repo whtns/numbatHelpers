@@ -9,6 +9,8 @@ plot_study_metadata(study_cell_stats, normal_ctrl_samples, ...)
 \arguments{
 \item{study_cell_stats}{Cell identifiers or information}
 
+\item{normal_ctrl_samples}{Accessions of the normal-control samples.}
+
 \item{...}{Additional arguments passed to other functions}
 }
 \value{

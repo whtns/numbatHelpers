@@ -1,5 +1,19 @@
 # Plotting and annotation functions (1)
 
+#' numbat heatmap without the phylogeny
+#'
+#' Draws numbat's phylo heatmap (without the tree) with a clone annotation bar. The numbat
+#'   object is copied first, so the caller's object is not modified.
+#'
+#' @param nb A numbat result object (R6).
+#' @param myseu Seurat object of the same cells.
+#' @param myannot Cell annotation data frame with `cell` and `clone_opt`.
+#' @param mytitle Plot title.
+#' @param sort_by Annotation column used to order cells.
+#' @param show_segment_names_on_x If `TRUE`, label segments under the heatmap.
+#' @param ... Passed to `nb$plot_phylo_heatmap()`.
+#' @return A ggplot/patchwork.
+#' @family heatmaps and clone trees
 #' @export
 plot_numbat <- function(nb, myseu, myannot, mytitle, sort_by = "clone_opt", show_segment_names_on_x = FALSE, ...) {
   # numbat objects are R6 (reference semantics): coercing clone_opt below would
@@ -49,6 +63,18 @@ plot_numbat <- function(nb, myseu, myannot, mytitle, sort_by = "clone_opt", show
   return(myheatmap)
 }
 
+#' numbat heatmap with the phylogeny
+#'
+#' Like [plot_numbat()] but with the phylogeny shown.
+#'
+#' @param nb A numbat result object (R6).
+#' @param myseu Seurat object of the same cells.
+#' @param myannot Cell annotation data frame with `cell` and `clone_opt`.
+#' @param mytitle Plot title.
+#' @param show_segment_names_on_x If `TRUE`, label segments under the heatmap.
+#' @param ... Passed to `nb$plot_phylo_heatmap()`.
+#' @return A ggplot/patchwork.
+#' @family heatmaps and clone trees
 #' @export
 plot_numbat_w_phylo <- function(nb, myseu, myannot, mytitle, show_segment_names_on_x = FALSE, ...) {
   # Copy first: see plot_numbat().
@@ -145,6 +171,17 @@ plot_numbat_w_phylo <- function(nb, myseu, myannot, mytitle, show_segment_names_
 safe_plot_numbat <- purrr::safely(plot_numbat, otherwise = NA_real_)
 safe_plot_numbat_w_phylo <- purrr::safely(plot_numbat_w_phylo, otherwise = NA_real_)
 
+#' Per-cell CNV posterior along each segment
+#'
+#' Plots each cell's CNV posterior (`p_cnv`) per segment, coloured by CNV state, with the clone
+#'   as a tile strip.
+#'
+#' @param phylo_plot_output Per-cell, per-segment table (numbat `joint_post` joined with
+#'   `clone_opt`).
+#' @param chrom Chromosome to show.
+#' @param p_min Posterior threshold line.
+#' @return A ggplot.
+#' @family heatmaps and clone trees
 #' @export
 plot_variability_at_SCNA <- function(phylo_plot_output, chrom = "1", p_min = 0.9) {
   plot_input <- phylo_plot_output
@@ -182,6 +219,14 @@ plot_variability_at_SCNA <- function(phylo_plot_output, chrom = "1", p_min = 0.9
   return(p_cnv_plot)
 }
 
+#' Read the cluster dictionary
+#'
+#' Reads a tab-separated cluster dictionary and splits it by `sample_id`.
+#'
+#' @param cluster_dictionary_path Path to the dictionary (TSV despite the `.csv` default name).
+#' @return A named list of data frames, one per sample.
+#' @family cell cycle and clusters
+#' @export
 read_cluster_dictionary <- function(cluster_dictionary_path = "data/cluster_dictionary.csv") {
   cluster_dictionary <- read_tsv(cluster_dictionary_path) %>%
     split(.$sample_id)
@@ -189,6 +234,20 @@ read_cluster_dictionary <- function(cluster_dictionary_path = "data/cluster_dict
   return(cluster_dictionary)
 }
 
+#' Label clusters with cell-cycle phases at one resolution
+#'
+#' Reads a Seurat object and joins the per-cluster phase labels from `cluster_order` at the
+#'   requested resolution.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param assay Seurat assay to use.
+#' @param resolution Index into the per-file cluster-order list (which resolution to use).
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @return The Seurat object with phase labels added.
+#' @family cell cycle and clusters
+#' @export
 assign_phase_cluster_at_resolution <- function(seu_path = NULL, cluster_order = NULL, assay = "SCT", resolution = 1, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star")) {
   #
 
@@ -280,6 +339,32 @@ assign_phase_cluster_at_resolution <- function(seu_path = NULL, cluster_order = 
   return(seu_path)
 }
 
+#' Distribution of clones across clusters
+#'
+#' Tabulates and tests how each numbat clone is distributed over clusters, optionally
+#'   restricted to the clones of one SCNA comparison.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param min_cells_per_cluster Clusters with fewer cells are dropped.
+#' @param return_plots If `TRUE`, return the plot objects instead of the output path.
+#' @param split_columns Metadata column used to split heatmap columns.
+#' @param pairwise If `TRUE`, test clones pairwise.
+#' @return A table of clone counts per cluster, or the plots if `return_plots = TRUE`.
+#' @family cell cycle and clusters
+#' @export
 calculate_clone_distribution <- function(seu_path = NULL, cluster_order = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", height = 5, width = 9, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL, large_clone_comparisons = NULL, scna_of_interest = "1q", min_cells_per_cluster = 50, return_plots = FALSE, split_columns = "clusters", pairwise = TRUE) {
   if (is.list(seu_path)) {
     seu_path <- unlist(seu_path, use.names = FALSE)[[1]]

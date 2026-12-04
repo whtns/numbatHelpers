@@ -1,9 +1,9 @@
 # Numbat Functions (13)
 
-#' Perform make table s02 operation
+#' Supplementary table S2
 #'
 #' @param meta_path File path
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 # Performance optimizations applied:
 # - long_pipe_chain: Consider breaking into intermediate variables for readability and debugging
@@ -84,12 +84,12 @@ check_cluster_marker_gene <- function(seu_path, cluster_dictionary){
 	
 }
 
-#' Perform make table s03 operation
+#' Supplementary table S3: per-sample cluster summary
 #'
 #' @param cluster_dictionary Cluster information
 #' @param table_path File path
 #' @param sqlite_path Path to Seurat metadata SQLite database
-#' @return Function result
+#' @return The output CSV path.
 #' @export
 make_table_s03 <- function(cluster_dictionary,
                            table_path = "results/table_s03.csv",
@@ -229,11 +229,11 @@ make_table_s03 <- function(cluster_dictionary,
 	
 }
 
-#' Perform retrieve genes in cis operation
+#' Genes inside each numbat segment
 #'
 #' @param nb_path File path
 #' @param tumor_id Character string (default: "asdf")
-#' @return Function result
+#' @return A data frame of genes overlapping each consensus segment.
 #' @export
 retrieve_genes_in_cis <- function(nb_path, tumor_id = "asdf"){
 	
@@ -264,10 +264,10 @@ retrieve_genes_in_cis <- function(nb_path, tumor_id = "asdf"){
 	
 }
 
-#' Perform make table s08 operation
+#' Supplementary table S8: genes in each SCNA segment
 #'
 #' @param table_path File path
-#' @return Function result
+#' @return The output CSV path.
 #' @export
 make_table_s08 <- function(table_path = "results/table_s04.csv"){
 	numbat_names <- c("SRX10264519", "SRX10264520", "SRX10264523", "SRX10264524", 

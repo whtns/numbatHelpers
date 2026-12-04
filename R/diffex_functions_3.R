@@ -4,6 +4,8 @@
 #'
 #' @param df Input data frame or dataset
 #' @param segment_region Parameter for segment region
+#' @param oncoprint_settings Table of per-region settings with columns `region`, `scna`,
+#'   `p_val`, `fc` and `recurrence`.
 #' @return Filtered data
 #' @export
 # Performance optimizations applied:
@@ -48,12 +50,12 @@ filter_oncoprint_diffex <- function(unfiltered_oncoprint_input_by_scna, oncoprin
 #' @export
 make_oncoprint_diffex <- function(large_filter_expressions, cluster_dictionary, interesting_samples, cis_diffex_clones, trans_diffex_clones, all_diffex_clones, large_clone_comparisons, rb_scna_samples, by_cluster = FALSE, ...) {
   
-#' Filter data based on specified criteria
-#'
-#' @param df Input data frame or dataset
-#' @param n_slice Parameter for n slice
-#' @return Filtered data
-#' @export
+# Filter data based on specified criteria
+#
+# @param df Input data frame or dataset
+# @param n_slice Parameter for n slice
+# @return Filtered data
+# @export
 filter_diffex <- function(df, n_slice = 10) {
     #
   required_cols <- c("p_val_adj", "symbol", "avg_log2FC")
@@ -80,14 +82,14 @@ filter_diffex <- function(df, n_slice = 10) {
   all_diffex_clones   <- .name_by_sample(all_diffex_clones,   interesting_samples, "all_diffex_clones")
 
   
-#' Perform differential expression analysis
-#'
-#' @param diffex_clones Parameter for diffex clones
-#' @param selected_scna Character string (default: "1q+")
-#' @param rb_scna_samples Parameter for rb scna samples
-#' @param ... Additional arguments passed to other functions
-#' @return Differential expression results
-#' @export
+# Perform differential expression analysis
+#
+# @param diffex_clones Parameter for diffex clones
+# @param selected_scna Character string (default: "1q+")
+# @param rb_scna_samples Parameter for rb scna samples
+# @param ... Additional arguments passed to other functions
+# @return Differential expression results
+# @export
 select_scna_diffex <- function(diffex_clones, selected_scna = "1q+", rb_scna_samples, ...) {
     #
 

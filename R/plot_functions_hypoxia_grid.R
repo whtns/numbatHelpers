@@ -15,6 +15,11 @@
 #' cluster, and draws a Seurat DotPlot. Title is annotated with the cell count.
 #' Returns a placeholder panel (never errors) when markers can't be produced.
 #'
+#' @param sub Seurat object of the cells in one grid cell.
+#' @param grp Metadata column grouping the cells.
+#' @param title Panel title.
+#' @param n_top Marker genes shown per group.
+#' @param max_cells Above this many cells a placeholder panel is drawn instead.
 #' @keywords internal
 hypoxia_grid_marker_dotplot <- function(sub, grp, title, n_top = 5, max_cells = 50000L) {
   blank <- function(msg) {

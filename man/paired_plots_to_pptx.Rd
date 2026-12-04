@@ -14,20 +14,8 @@ paired_plots_to_pptx(plots1, plots2, file, ...)
 \item{file}{File path}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{ppt}{Parameter for ppt}
-
-\item{plot1}{Parameter for plot1}
-
-\item{plot2}{Parameter for plot2}
-
-\item{h1}{Character string (default: "heading 1")}
-
-\item{h2}{Character string (default: "heading 2")}
 }
 \value{
-ggplot2 plot object
-
 ggplot2 plot object
 }
 \description{

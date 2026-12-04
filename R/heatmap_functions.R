@@ -1,4 +1,13 @@
 
+#' Score hypoxia and save
+#'
+#' Reads a Seurat object, adds cell-cycle scores if missing and a hypoxia module score, and
+#'   saves it as `<prefix>_seu_hypoxia.rds`.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @return The output path, or `NA_character_` for an `NA` input.
+#' @family hypoxia
+#' @export
 load_and_save_hypoxia_score <- function(seu_path) {
     if (is.na(seu_path)) return(NA_character_)
 
@@ -60,6 +69,9 @@ load_and_save_hypoxia_score <- function(seu_path) {
 #' not re-compute.
 #'
 #' @param seu_path Path to an existing Seurat RDS file (e.g. "SRXxxxxx_seu.rds").
+#' @param threshold Cells with `hypoxia_score` below this are kept.
+#' @param slug Tag added to the output file name.
+#' @param ... Unused.
 #' @return Path to the hypoxia RDS file that was written (or existing file path
 #'   if skipped).
 #' @export
@@ -113,10 +125,7 @@ subset_to_high_hypoxia <- function(seu_path, threshold = 0.5, slug="", ...) {
 #' Read a hypoxia-seurat RDS file, subset to cells with `hypoxia_score > threshold`,
 #' run clustering, and save the resulting Seurat object to disk.
 #'
-#' @param seu_path Path to a Seurat RDS file containing `hypoxia_score`.
-#' @param threshold Numeric threshold for high hypoxia (default 0.5).
-#' @param slug Optional slug appended to output filenames.
-#' @param ... Additional arguments passed to downstream clustering/assignment functions.
+#' @param seu A Seurat object.
 #' @return Path to the saved high-hypoxia Seurat RDS file.
 #' @export
 
@@ -175,7 +184,9 @@ add_hypoxia_score <- function(seu) {
 #' Compute a hypoxia module score using MSigDB HALLMARK_HYPOXIA genes and a small
 #' mitochondrial gene set, then store a rescaled `hypoxia_score` in `seu@meta.data`.
 #'
-#' @param seu A Seurat object. Variable features should be set.
+#' @param seu_path Path to a Seurat `.rds`; `NA` returns `NA`.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param n_genes Number of hypoxia genes shown.
 #' @return The input Seurat object with `hypoxia`, `MT`, and `hypoxia_score` added to `@meta.data`.
 #' @export
 
@@ -295,6 +306,18 @@ plot_hypoxia_gene_heatmap <- function(seu_path, group.by = "gene_snn_res.0.2", n
   out_path
 }
 
+#' Keep the 1q comparison clones of the cohort
+#'
+#' Keeps the hard-coded 1q comparison clones of each batch and labels cells `w_scna`/`wo_scna`,
+#'   then assigns phase clusters.
+#'
+#' @param seu A Seurat object.
+#' @param file_id File name of the Seurat object, used as the key in the cluster-orders table.
+#' @param slug Short tag added to output file names.
+#' @param ... Passed to [assign_phase_clusters()].
+#' @return The subset Seurat object.
+#' @family clone labels and SCNA tables
+#' @export
 subset_to_1q <- function(seu, file_id = NULL, slug="", ...) {
   clone_selection <- tribble(
       ~batch, ~clone_opt,
@@ -329,7 +352,6 @@ subset_to_1q <- function(seu, file_id = NULL, slug="", ...) {
 #' `clone_opt` fields.
 #'
 #' @param seu A Seurat object.
-#' @param file_id Optional file/sample identifier passed to downstream functions.
 #' @param slug Optional slug string.
 #' @param ... Additional arguments forwarded to `assign_phase_clusters()`.
 #' @return A Seurat object filtered to the selected 1q clone cells.
@@ -358,6 +380,7 @@ select_1q_clones <- function(seu, slug="", ...) {
 #' @param seu A Seurat object.
 #' @param slug Optional slug appended to output filenames.
 #' @param ... Additional arguments passed to downstream plotting functions.
+#' @param file_id File name used to look up the cluster order.
 #' @return Path to the generated PDF clone distribution figure.
 #' @export
 
@@ -415,10 +438,7 @@ select_16q_clones <- function(seu, file_id = NULL, slug="", ...) {
 #' Wrapper that subsets the provided Seurat object to 16q clones, saves the
 #' resulting Seurat RDS and creates a clone distribution figure.
 #'
-#' @param seu A Seurat object.
-#' @param file_id Optional file/sample identifier.
-#' @param slug Optional slug appended to output filenames.
-#' @param ... Additional arguments passed to downstream plotting functions.
+#' @param seu_path Path to an integrated Seurat `.rds`.
 #' @return Path to the generated PDF clone distribution figure.
 #' @export
 

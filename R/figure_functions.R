@@ -70,15 +70,21 @@ plot_fig_04_afterall <- function(cluster_orders, plot_path = "results/fig_02afte
 
 # --- Supplementary figures ---
 
-#' Assemble supplementary figure s07 (clone distribution + cc plots)
+#' Old assembly of supplementary figure S7 (deprecated)
+#'
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1; it still works but warns when called directly.
 #'
 #' @param seu_list Parameter for seu list
 #' @param cluster_orders Cluster information
 #' @param plot_path File path
 #' @return File path of assembled PDF
+#' @family deprecated
 #' @export
 not_sure_what_this_does <- function(seu_list, cluster_orders, plot_path = "results/fig_s07.pdf"){
-
+  lifecycle::deprecate_soft("0.1.1", "not_sure_what_this_does()", details = "It is kept only for old scripts and will be removed.")
 	clone_dist_paths <- seu_list |>
 		imap(~make_clone_distribution_figure(.x, cluster_orders, height = 12, width = 20, plot_path = tempfile(pattern = .y, fileext = ".pdf"), heatmap_groups = c("G2M.Score", "S.Score", "scna", "clusters", "batch")))
 
@@ -465,6 +471,15 @@ plot_figure_collage <- function(seu_path = NULL, cluster_order = NULL, nb_paths 
 	return(plot_path)
 }
 
+#' Figure 1
+#'
+#' Draws manuscript Figure 1 (cell-cycle scatter panels).
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param plot_path Output file path for the plot.
+#' @return The output PDF path.
+#' @family paper figures and tables
+#' @export
 plot_fig_01 <- function(seu_path, plot_path = "results/fig_01.pdf") {
 	seu <- readRDS(seu_path)
 	seu$scna <- factor(seu$scna, levels = c("", "16q-", "16q- 1q+"))
@@ -562,6 +577,23 @@ plot_fig_01 <- function(seu_path, plot_path = "results/fig_01.pdf") {
 # read_depth: add a fourth plot colored by nCount_gene to rows C and D, and a row G that
 # repeats E's per-cluster facets colored by nCount_gene. Off for the manuscript figure;
 # on, the default output moves to results/fig_02_t1e5_depth/ so the two never collide.
+#' Figure 2
+#'
+#' Draws manuscript Figure 2: numbat phylo heatmap, clone tree and per-cluster panels.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param numbat_rds_files Character vector of numbat `.rds` paths, one per sample.
+#' @param large_clone_simplifications Named list (per sample) mapping numbat segment ids to
+#'   SCNA labels, as from [compute_clone_simplifications()].
+#' @param plot_path Output file path for the plot.
+#' @param clone_labels_hash Value of the `clone_labels_sqlite` target; only used to trigger
+#'   rebuilds.
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @param read_depth If `TRUE`, add panels coloured by `nCount_gene` (written to
+#'   `results/fig_02_t1e5_depth/`).
+#' @return The output PDF path, or `NA_character_` for an `NA` input.
+#' @family paper figures and tables
+#' @export
 plot_fig_02 <- function(seu_path, numbat_rds_files, large_clone_simplifications, plot_path = NULL,
                         clone_labels_hash = NULL, sqlite_path = "batch_hashes.sqlite",
                         read_depth = FALSE) {

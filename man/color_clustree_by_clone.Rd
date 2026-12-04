@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_45.R
 \name{color_clustree_by_clone}
 \alias{color_clustree_by_clone}
-\title{Perform color clustree by clone operation}
+\title{Colour a clustree by one clone's share}
 \usage{
 color_clustree_by_clone(
   clustree_plot,
@@ -27,5 +27,5 @@ color_clustree_by_clone(
 ggplot2 plot object
 }
 \description{
-Perform color clustree by clone operation
+Colour a clustree by one clone's share
 }

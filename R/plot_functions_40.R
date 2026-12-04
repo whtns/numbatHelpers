@@ -11,7 +11,20 @@
 # - long_pipe_chain: Consider breaking into intermediate variables for readability and debugging
 # - rownames_round_trip: Avoid unnecessary rownames conversions - keep as column when possible
 
+#' Effect of filtering on cell counts, old layout (deprecated)
+#'
+#' @param unfiltered_seu_path Path to the unfiltered Seurat `.rds`.
+#' @param filtered_seu_path Path to the filtered Seurat `.rds`.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1 in favour of [plot_effect_of_filtering()]; it still works but warns when called directly.
+#'
+#' @family deprecated
+#' @export
 plot_effect_of_filtering_old <- function(unfiltered_seu_path, filtered_seu_path, group.by = "SCT_snn_res.0.6") {
+  lifecycle::deprecate_soft("0.1.1", "plot_effect_of_filtering_old()", "plot_effect_of_filtering()")
   
 	#
 	
@@ -161,6 +174,11 @@ plot_effect_of_filtering_old <- function(unfiltered_seu_path, filtered_seu_path,
 #' @param nb_paths numbat RDS paths (numbat_rds_files); used for the clone tree on the marker-heatmap pages
 #' @param clone_simplifications large_clone_simplifications list for the marker-heatmap pages
 #' @param plot_path File path
+#' @param mito_threshold Mitochondrial-percent thresholds to compare.
+#' @param nCount_threshold UMI-count thresholds to compare.
+#' @param nFeature_threshold Gene-count thresholds to compare.
+#' @param low_hypoxia_seu_path Optional path to the low-hypoxia object, drawn as an extra step.
+#' @param high_hypoxia_seu_path Optional path to the high-hypoxia object.
 #' @return ggplot2 plot object
 #' @export
 plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NULL, group.by = "gene_snn_res.0.2", cluster_dictionary,
@@ -1329,15 +1347,22 @@ plot_effect_of_regression <- function(filtered_seu_path, regressed_seu_path, res
   return(plot_path)
 }
 
-#' Create a plot visualization
+#' Effect of regression on clustering, old layout (deprecated)
+#'
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1 in favour of [plot_effect_of_regression()]; it still works but warns when called directly.
 #'
 #' @param filtered_seu_path File path
 #' @param regressed_seu_path File path
 #' @param resolution Character string (default: "0.4")
 #' @param group.by Character string (default: "SCT_snn_res.0.6")
 #' @return ggplot2 plot object
+#' @family deprecated
 #' @export
 plot_effect_of_regression_old <- function(filtered_seu_path, regressed_seu_path, resolution = "0.4", group.by = "SCT_snn_res.0.6") {
+  lifecycle::deprecate_soft("0.1.1", "plot_effect_of_regression_old()", "plot_effect_of_regression()")
   
   
   

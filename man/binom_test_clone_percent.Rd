@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_14.R
 \name{binom_test_clone_percent}
 \alias{binom_test_clone_percent}
-\title{Perform binom test clone percent operation}
+\title{Binomial test of clone share per cluster}
 \usage{
 binom_test_clone_percent(mydf)
 }
@@ -10,8 +10,8 @@ binom_test_clone_percent(mydf)
 \item{mydf}{Parameter for mydf}
 }
 \value{
-Function result
+The table with test results added per cluster.
 }
 \description{
-Perform binom test clone percent operation
+Binomial test of clone share per cluster
 }

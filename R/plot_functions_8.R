@@ -1,9 +1,9 @@
 # Plot Functions (100)
 
-#' Perform all same sign operation
+#' Test whether all values share one sign
 #'
 #' @param x Parameter for x
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 # Performance optimizations applied:
 # - rownames_round_trip: Avoid unnecessary rownames conversions - keep as column when possible
@@ -29,7 +29,7 @@ all_same_sign <- function(x) {
   })
 }
 
-#' Perform interleave lists operation
+#' Interleave two lists
 #'
 #' @param list1 Parameter for list1
 #' @param list2 Parameter for list2
@@ -41,12 +41,12 @@ interleave_lists <- function(list1, list2) {
   return(c(interleaved, list1[length(list1):max_length], list2[length(list2):max_length]))
 }
 
-#' Perform clustering analysis
+#' Label clusters with phases at the chosen resolution
 #'
 #' @param seu_path File path
 #' @param cluster_orders Cluster information
 #' @param resolution_dictionary Parameter for resolution dictionary
-#' @return Function result
+#' @return The Seurat object with phase labels added.
 #' @export
 assign_designated_phase_clusters <- function(seu_path, cluster_orders, resolution_dictionary) {
   tumor_id <- str_extract(seu_path, "SR[RX][0-9]+")

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_45.R
 \name{run_speckle}
 \alias{run_speckle}
-\title{Perform run speckle operation}
+\title{speckle test of cluster proportions between clones}
 \usage{
 run_speckle(
   seu_path = "output/seurat/SRX11133594_filtered_seu.rds",
@@ -18,5 +18,5 @@ run_speckle(
 ggplot2 plot object
 }
 \description{
-Perform run speckle operation
+speckle test of cluster proportions between clones
 }

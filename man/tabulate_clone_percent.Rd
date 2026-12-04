@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_14.R
 \name{tabulate_clone_percent}
 \alias{tabulate_clone_percent}
-\title{Perform tabulate clone percent operation}
+\title{Clone percentages per cluster with binomial tests}
 \usage{
 tabulate_clone_percent(seu_path = "output/seurat/SRX11133594_filtered_seu.rds")
 }
@@ -10,8 +10,8 @@ tabulate_clone_percent(seu_path = "output/seurat/SRX11133594_filtered_seu.rds")
 \item{seu_path}{File path}
 }
 \value{
-Function result
+A data frame of clone percentages and p-values per cluster.
 }
 \description{
-Perform tabulate clone percent operation
+Clone percentages per cluster with binomial tests
 }

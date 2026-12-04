@@ -22,21 +22,9 @@ score_and_vlnplot_seu(
 \item{gene_lists}{Gene names or identifiers}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{score.by}{Character string (default: "subtype2")}
-
-\item{group.by}{Character string (default: "scna")}
-
-\item{seu}{Seurat object}
-
-\item{y_lim}{Parameter for y lim}
-
-\item{step}{Parameter for step}
 }
 \value{
 ggplot2 plot object
-
-Function result
 }
 \description{
 Create a plot visualization

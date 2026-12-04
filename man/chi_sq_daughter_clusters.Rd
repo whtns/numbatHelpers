@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_46.R
 \name{chi_sq_daughter_clusters}
 \alias{chi_sq_daughter_clusters}
-\title{Perform clustering analysis}
+\title{Chi-squared test of clone composition across daughter clusters}
 \usage{
 chi_sq_daughter_clusters(
   seu,
@@ -24,8 +24,8 @@ chi_sq_daughter_clusters(
 \item{assay}{Character string (default: "SCT")}
 }
 \value{
-Function result
+A table of chi-squared test results.
 }
 \description{
-Perform clustering analysis
+Chi-squared test of clone composition across daughter clusters
 }

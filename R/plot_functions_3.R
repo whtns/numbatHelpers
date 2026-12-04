@@ -2,14 +2,14 @@
 
 #' Filter data based on specified criteria
 #'
-#' @param numbat_rds_file File path
-#' @param seus Parameter for seus
 #' @param cluster_dictionary Cluster information
-#' @param large_clone_simplifications Parameter for large clone simplifications
-#' @param filter_expressions Parameter for filter expressions
 #' @param cells_to_remove Cell identifiers or information
-#' @param extension Character string (default: "")
-#' @param leiden_cluster_file File path
+#' @param seu A Seurat object with numbat clones added.
+#' @param sample_id Sample id.
+#' @param mito_threshold Maximum percent mitochondrial reads.
+#' @param nCount_threshold Minimum UMI count.
+#' @param nFeature_threshold Minimum number of genes detected.
+#' @param keep_ungenotyped If `TRUE`, cells numbat did not genotype are not marked for removal.
 #' @return Modified Seurat object
 #' @export
 # Performance optimizations applied:
@@ -99,6 +99,25 @@ annotate_filter_reason <- function(
   Seurat::AddMetaData(seu, metadata = reason_meta)
 }
 
+#' Add numbat clones to a Seurat object, filter, re-cluster and save
+#'
+#' Adds numbat `clone_opt`/`GT_opt` to the sample's unfiltered object, applies the filters,
+#'   re-clusters and saves the filtered object. Returns `NA` if the sample has no unfiltered
+#'   object or the numbat result lacks clone calls.
+#'
+#' @param numbat_rds_file Path to one numbat result saved as `.rds` (`*_numbat.rds`).
+#' @param seus Character vector of unfiltered Seurat `.rds` paths.
+#' @param cluster_dictionary Per-sample cluster dictionary (see [read_cluster_dictionary()]).
+#' @param large_clone_simplifications Named list (per sample) mapping numbat segment ids to
+#'   SCNA labels, as from [compute_clone_simplifications()].
+#' @param filter_expressions Optional filter expressions applied to the metadata.
+#' @param cells_to_remove Per-sample cells to remove (see [read_cells_to_remove()]).
+#' @param extension Suffix added to output file names.
+#' @param leiden_cluster_file CSV with Leiden clusters from scanpy.
+#' @param ... Passed on to the underlying function.
+#' @return The path of the filtered object, or `NA_character_`.
+#' @family Seurat QC and filtering
+#' @export
 filter_cluster_save_seu <- function(numbat_rds_file, seus, cluster_dictionary, large_clone_simplifications, filter_expressions = NULL, cells_to_remove, extension = "", leiden_cluster_file = "results/adata_filtered_metadata_0.25.csv", ...) {
   options(future.globals.maxSize = Inf)
   sample_id <- str_extract(numbat_rds_file, "SR[RX][0-9]+")
@@ -417,6 +436,18 @@ regress_filtered_seu <- function(filtered_seu_path) {
 }
 
 
+#' Basic cell QC filter
+#'
+#' Keeps cells with `percent.mt < mito_threshold`, `nFeature_gene > nFeature_threshold` and
+#'   `nCount_gene > nCount_threshold`.
+#'
+#' @param seu A Seurat object.
+#' @param mito_threshold Maximum percent mitochondrial reads.
+#' @param nCount_threshold Minimum UMI count.
+#' @param nFeature_threshold Minimum number of genes detected.
+#' @return The filtered Seurat object.
+#' @family Seurat QC and filtering
+#' @export
 filter_sample_qc <- function(seu, mito_threshold = 10, nCount_threshold = 1000, nFeature_threshold = 1000) {
   #
   seu <-
@@ -516,6 +547,8 @@ extract_filter_metadata <- function(
 #' @param include_malat1_removal Logical; remove MALAT1 cluster cells (default TRUE).
 #' @param include_manual_removal Logical; apply manual exclusion list (default TRUE).
 #' @param include_celltype_removal Logical; drop cells whose per-cell M2 call is rod, bipolar, RBC or microglia (default TRUE, #54).
+#' @param include_clone_na_removal Remove cells without a numbat clone (off since ungenotyped
+#'   cells are kept).
 #' @return A tibble with columns: stage, scna, n_cells, pct_remaining.
 #'   pct_remaining is the percentage of the pre-filter total at that stage.
 #' @export
@@ -646,9 +679,8 @@ plot_filter_sweep <- function(filter_meta, param_grid = NULL) {
 
 #' Read all hypoxia Seurat RDS files and pull hypoxia_score metadata
 #'
-#' @param dir Directory to search for hypoxia Seurat files. Defaults to "output/seurat".
-#' @param pattern Regex pattern to match hypoxia Seurat files. Defaults to "_seu_hypoxia.rds$".
-#' @param recursive Whether to search recursively. Defaults to TRUE.
+#' @param files Seurat `.rds` paths; the sample id is the file-name prefix before the first
+#'   `_`.
 #' @return A tibble with columns: sample_id, file, cell, hypoxia_score
 #' @export
 read_all_hypoxia_scores <- function(files) {
@@ -681,6 +713,20 @@ read_all_hypoxia_scores <- function(files) {
     return(res)
 }
 
+#' Build a cohort object of diploid cells
+#'
+#' Takes the diploid (numbat `GT_opt` empty) tumour cells from each filtered object, plus
+#'   photoreceptor precursors if requested, and merges or integrates them. A sample that fails
+#'   is skipped with a message rather than stopping the build.
+#'
+#' @param filtered_seus_paths Character vector or list of filtered Seurat `.rds` paths; `NA`
+#'   entries are skipped.
+#' @param out_path Where to save the result.
+#' @param integrate If `TRUE`, integrate the samples; otherwise merge them.
+#' @param include_pr_precursor If `TRUE`, also keep photoreceptor-precursor cells.
+#' @return The path of the saved object (`out_path`).
+#' @family integration
+#' @export
 assemble_diploid_seu <- function(filtered_seus_paths,
                                  out_path = "output/seurat/diploid_seu.rds",
                                  integrate = TRUE,
@@ -786,6 +832,16 @@ assemble_diploid_seu <- function(filtered_seus_paths,
   out_path
 }
 
+#' Merge a low-hypoxia object with the diploid reference
+#'
+#' Converts both to v3 assays, removes shared cells from the diploid object, merges and saves.
+#'
+#' @param hypoxia_seu_path Path to the hypoxia-subset Seurat object.
+#' @param diploid_seu_path Path to the diploid reference object (see [assemble_diploid_seu()]).
+#' @param slug Short tag added to output file names.
+#' @return The output path.
+#' @family hypoxia
+#' @export
 merge_hypoxia_with_diploid <- function(hypoxia_seu_path, diploid_seu_path, slug) {
   sample_id <- stringr::str_extract(hypoxia_seu_path, "SR[RX][0-9]+")
 

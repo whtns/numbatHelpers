@@ -1,11 +1,11 @@
 # Plot Functions (137)
 
-#' Perform append clone nums operation
+#' Append clone numbers to SCNA labels
 #'
 #' @param diffex Parameter for diffex
 #' @param clone_comparison Parameter for clone comparison
 #' @param seu Seurat object
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 # Performance optimizations applied:
 # - long_pipe_chain: Consider breaking into intermediate variables for readability and debugging

@@ -12,9 +12,47 @@ plot_distribution_of_clones_across_clusters(
   plot_type = c("both", "clone", "cluster"),
   avg_line = NULL,
   signif = FALSE,
+  signif_min_cells = 20,
   integrated = FALSE,
-  reverse_fill = FALSE
+  reverse_fill = FALSE,
+  fill_colors = NULL
 )
+}
+\arguments{
+\item{seu}{A Seurat object.}
+
+\item{seu_name}{Title (usually the sample id).}
+
+\item{var_x}{Metadata column for the clones (x axis).}
+
+\item{var_y}{Metadata column for the clusters.}
+
+\item{plot_type}{\code{"both"}, \code{"clone"} or \code{"cluster"}: which way round to draw the
+proportions.}
+
+\item{avg_line}{Optional value drawn as a reference line.}
+
+\item{signif}{Annotate each \code{var_y} bar with the significance of its \code{var_x}
+composition against all other cells (Fisher's exact; Monte Carlo when more
+than two \code{var_x} groups; BH-adjusted across the tested bars in this panel
+only). The mark rides in the axis label, since \code{position = "fill"} bars
+leave no headroom. The full table is attached to the returned plot as
+\code{attr(., "enrichment_stats")}.}
+
+\item{signif_min_cells}{Bars with fewer cells than this are not tested and are
+labelled \code{(n<min)}, so an absent star is never mistaken for a
+non-significant one (default 20). Ignored when \code{signif = FALSE}.}
+
+\item{integrated}{If \code{TRUE}, treat \code{seu} as an integrated object.}
+
+\item{reverse_fill}{Reverse the stacking order of the bars.}
+
+\item{fill_colors}{Named colour vector for the \code{var_x} fill of the clone panel
+(names = \code{var_x} levels). Supply this when \code{var_x} is a relabelling of the
+clones so the bars carry the SAME colours as the UMAP / heatmap clone
+annotation; without it ggplot re-derives the hue palette from \code{var_x}'s own
+level order, which flips the colours whenever that order differs from the
+clone factor's. \code{NULL} (default) keeps the default discrete scale.}
 }
 \description{
 plot distribution of clones across clusters

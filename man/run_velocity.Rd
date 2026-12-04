@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_50.R
 \name{run_velocity}
 \alias{run_velocity}
-\title{Perform run velocity operation}
+\title{RNA velocity of a per-branch object}
 \usage{
 run_velocity(debranched_seu)
 }
@@ -10,8 +10,8 @@ run_velocity(debranched_seu)
 \item{debranched_seu}{Parameter for debranched seu}
 }
 \value{
-Function result
+An scvelo plot.
 }
 \description{
-Perform run velocity operation
+RNA velocity of a per-branch object
 }

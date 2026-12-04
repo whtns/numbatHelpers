@@ -2,7 +2,7 @@
 % Please edit documentation in R/diffex_functions_10.R
 \name{tally_kooi_candidates}
 \alias{tally_kooi_candidates}
-\title{Perform tally kooi candidates operation}
+\title{Read cis and trans clone-diffex workbooks for the Kooi candidate genes}
 \usage{
 tally_kooi_candidates(
   cis_diffex_clones = "results/diffex_bw_clones_large_in_segment_by_chr.xlsx",
@@ -18,5 +18,5 @@ tally_kooi_candidates(
 List object
 }
 \description{
-Perform tally kooi candidates operation
+Read cis and trans clone-diffex workbooks for the Kooi candidate genes
 }

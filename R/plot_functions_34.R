@@ -140,7 +140,7 @@ make_oncoprint_diffex_unfiltered <- function(large_filter_expressions, cluster_d
 
   return(list("cis" = cis_comps, "trans" = trans_comps))
 }
-#' Perform inspect oncoprints operation
+#' Combine cis, trans and all-gene comparison tables for inspection
 #'
 #' @param cis_comps Parameter for cis comps
 #' @param trans_comps Parameter for trans comps

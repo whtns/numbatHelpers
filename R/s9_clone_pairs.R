@@ -352,6 +352,7 @@ make_s9_integration_groups <- function(pairs, min_tumors = 2, expect_iteration =
 #' @param group_tbl Rows of make_s9_integration_groups() for one group
 #' @param resolution Integrated cluster column to phase-label
 #' @param out_dir Output directory
+#' @param min_cells Minimum cells per sample to include it.
 #' @return Path to <group_id>_filtered_seu.rds
 #' @export
 integrate_s9_group <- function(group_tbl, resolution = "integrated_snn_res.0.4", min_cells = 20,
@@ -656,6 +657,7 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
 #' @param pairs Output of read_s9_pairs()
 #' @param out_prefix PDF/PNG prefix
 #' @param xlsx Summary workbook
+#' @param n_genes Genes shown per comparison.
 #' @return Paths written
 #' @export
 plot_s9_cluster_diffex <- function(diffex_paths, pairs,
@@ -747,6 +749,7 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
 #' @param groups Output of make_s9_integration_groups()
 #' @param out_prefix PDF/PNG prefix
 #' @param xlsx Summary workbook
+#' @param n_genes Genes shown per comparison.
 #' @return Paths written
 #' @export
 plot_s9_integrations <- function(diffex_paths, groups,
