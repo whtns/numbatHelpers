@@ -17,7 +17,7 @@ return file paths so they can be targets.
   ([`numbatHelpers_example()`](https://whtns.github.io/numbatHelpers/reference/numbatHelpers_example.md)).
 
 - The function index groups the functions by task
-  ([`help(package = "numbatHelpers")`](https://rdrr.io/pkg/numbatHelpers/man),
+  ([`help(package = "numbatHelpers")`](https://whtns.github.io/numbatHelpers/reference),
   or the pkgdown reference page).
 
 ## Main steps and their functions
@@ -78,6 +78,8 @@ directly; each help page names its replacement.
 Useful links:
 
 - <https://github.com/whtns/numbatHelpers>
+
+- <https://whtns.github.io/numbatHelpers/>
 
 - Report bugs at <https://github.com/whtns/numbatHelpers/issues>
 

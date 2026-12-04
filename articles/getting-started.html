@@ -84,7 +84,7 @@ empty vector:</p>
 <code class="sourceCode R"><span><span class="va">empty</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"no_numbat_here"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">empty</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/retrieve_numbat_rds_files.html">retrieve_numbat_rds_files</a></span><span class="op">(</span><span class="va">empty</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: No numbat results found in <span style="color: #0000BB;">/tmp/Rtmpka44hr/no_numbat_here</span>.</span></span>
+<span><span class="co">#&gt; Warning: No numbat results found in <span style="color: #0000BB;">/tmp/RtmpepjVW5/no_numbat_here</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Looked for files named '<span style="color: #0000BB;">&lt;SRR|SRX accession&gt;_numbat.rds</span>', searching</span></span>
 <span><span class="co">#&gt;   subdirectories.</span></span></code></pre></div>
 </div>
@@ -187,7 +187,7 @@ message instead of creating an empty file:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/read_clone_labels.html">read_clone_labels</a></span><span class="op">(</span>sqlite_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"missing.sqlite"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `read_clone_labels()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `sqlite_path`: SQLite database not found.</span></span>
-<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> <span style="color: #0000BB;">/tmp/Rtmpka44hr/missing.sqlite</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> <span style="color: #0000BB;">/tmp/RtmpepjVW5/missing.sqlite</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Working directory: <span style="color: #0000BB;">/home/runner/work/numbatHelpers/numbatHelpers/vignettes</span>.</span></span>
 <span><span class="co">#&gt;   Relative paths are read from there.</span></span></code></pre></div>
 </div>

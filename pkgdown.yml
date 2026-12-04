@@ -3,7 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   getting-started: getting-started.html
-last_built: 2026-12-04T22:13Z
+last_built: 2026-12-04T23:53Z
 urls:
   reference: https://whtns.github.io/numbatHelpers/reference
   article: https://whtns.github.io/numbatHelpers/articles

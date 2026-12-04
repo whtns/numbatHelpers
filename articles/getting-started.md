@@ -34,7 +34,7 @@ vector:
 empty <- file.path(tempdir(), "no_numbat_here")
 dir.create(empty, showWarnings = FALSE)
 res <- retrieve_numbat_rds_files(empty)
-#> Warning: No numbat results found in /tmp/Rtmpka44hr/no_numbat_here.
+#> Warning: No numbat results found in /tmp/RtmpepjVW5/no_numbat_here.
 #> ℹ Looked for files named '<SRR|SRX accession>_numbat.rds', searching
 #>   subdirectories.
 ```
@@ -152,7 +152,7 @@ instead of creating an empty file:
 read_clone_labels(sqlite_path = file.path(tempdir(), "missing.sqlite"))
 #> Error in `read_clone_labels()`:
 #> ! `sqlite_path`: SQLite database not found.
-#> ✖ /tmp/Rtmpka44hr/missing.sqlite
+#> ✖ /tmp/RtmpepjVW5/missing.sqlite
 #> ℹ Working directory: /home/runner/work/numbatHelpers/numbatHelpers/vignettes.
 #>   Relative paths are read from there.
 ```

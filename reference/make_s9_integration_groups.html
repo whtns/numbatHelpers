@@ -61,6 +61,7 @@ later iteration. <code>expect_iteration</code> asserts that choice for named sam
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">make_s9_integration_groups</span><span class="op">(</span></span>
 <span>  <span class="va">pairs</span>,</span>
 <span>  min_tumors <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  min_cells <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  expect_iteration <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SRX11133592 <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -75,6 +76,10 @@ later iteration. <code>expect_iteration</code> asserts that choice for named sam
 
 <dt id="arg-min-tumors">min_tumors<a class="anchor" aria-label="anchor" href="#arg-min-tumors"></a></dt>
 <dd><p>Minimum tumors per group</p></dd>
+
+
+<dt id="arg-min-cells">min_cells<a class="anchor" aria-label="anchor" href="#arg-min-cells"></a></dt>
+<dd><p>Minimum filtered cells per clone (pages csv n_with_filt/n_without_filt)</p></dd>
 
 
 <dt id="arg-expect-iteration">expect_iteration<a class="anchor" aria-label="anchor" href="#arg-expect-iteration"></a></dt>

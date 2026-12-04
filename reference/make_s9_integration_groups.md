@@ -15,6 +15,7 @@ Two kinds, one pair per tumor in each:
 make_s9_integration_groups(
   pairs,
   min_tumors = 2,
+  min_cells = 20,
   expect_iteration = c(SRX11133592 = 2L)
 )
 ```
@@ -28,6 +29,11 @@ make_s9_integration_groups(
 - min_tumors:
 
   Minimum tumors per group
+
+- min_cells:
+
+  Minimum filtered cells per clone (pages csv
+  n_with_filt/n_without_filt)
 
 - expect_iteration:
 
