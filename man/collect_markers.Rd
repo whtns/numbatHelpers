@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_29.R
 \name{collect_markers}
 \alias{collect_markers}
-\title{Perform collect markers operation}
+\title{Cluster markers for one sample}
 \usage{
 collect_markers(
   numbat_rds_file,
@@ -42,8 +42,8 @@ collect_markers(
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+A marker table (or plotly table if \code{return_plotly = TRUE}).
 }
 \description{
-Perform collect markers operation
+Cluster markers for one sample
 }

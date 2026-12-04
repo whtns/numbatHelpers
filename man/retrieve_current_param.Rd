@@ -2,7 +2,7 @@
 % Please edit documentation in R/metadata_functions_1.R
 \name{retrieve_current_param}
 \alias{retrieve_current_param}
-\title{Perform retrieve current param operation}
+\title{Extract one numbat parameter for every sample}
 \usage{
 retrieve_current_param(current_params, myparam)
 }
@@ -15,5 +15,5 @@ retrieve_current_param(current_params, myparam)
 Named list of param values by sample ID
 }
 \description{
-Perform retrieve current param operation
+Extract one numbat parameter for every sample
 }

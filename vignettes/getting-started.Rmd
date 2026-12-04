@@ -1,0 +1,128 @@
+---
+title: "Getting started with numbatHelpers"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with numbatHelpers}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This vignette follows one sample from numbat output to named subclones. The steps that
+need a Seurat object and numbat's own plotting methods are shown at the end as code to
+run on real data.
+
+```{r setup, message = FALSE}
+library(numbatHelpers)
+```
+
+## 1. Find the numbat results
+
+numbat writes one directory per sample. `retrieve_numbat_rds_files()` finds every
+`<accession>_numbat.rds` under a directory and names the paths by accession. The
+package ships a small example: 60 cells from numbat's TNBC1 data, made into one sample,
+`SRX0000001`, with three clones.
+
+```{r}
+numbat_dir <- numbatHelpers_example()
+nb_files <- retrieve_numbat_rds_files(numbat_dir)
+nb_files
+```
+
+A directory with no results gives a warning rather than a silent empty vector:
+
+```{r}
+empty <- file.path(tempdir(), "no_numbat_here")
+dir.create(empty, showWarnings = FALSE)
+res <- retrieve_numbat_rds_files(empty)
+```
+
+## 2. What did numbat call?
+
+`numbat_scna_table()` summarises the consensus segments. It gives one row per segment,
+with its chromosome arm, size, state, log-likelihood ratio and the fraction of cells
+whose posterior exceeds 0.5.
+
+```{r}
+nb <- readRDS(nb_files[["SRX0000001"]])
+head(numbat_scna_table(nb))
+```
+
+## 3. Name the subclones
+
+numbat names clones by segment ids (`GT_opt`, e.g. `"1a,3a,16b"`).
+`compute_clone_simplifications()` maps readable SCNA labels to those ids:
+
+```{r}
+simp <- compute_clone_simplifications(nb_files[["SRX0000001"]])
+head(simp)
+```
+
+`build_clone_labels()` applies the mapping to every clone of every sample. In a
+pipeline, the mapping per sample usually comes from a curated YAML file
+(`large_clone_simplifications.yaml`) rather than from the automatic one above.
+
+```{r}
+labels <- build_clone_labels(nb_files, list(SRX0000001 = simp))
+labels
+```
+
+## 4. Store the labels
+
+The labels go into one SQLite table, so plotting code can join them onto cells at load
+time with `add_scna_labels()`. That way they never go stale inside saved Seurat objects.
+Here a temporary database is used:
+
+```{r}
+db <- tempfile(fileext = ".sqlite")
+write_clone_labels_db(labels, yaml_md5 = "example", sqlite_path = db)
+read_clone_labels("SRX0000001", sqlite_path = db)
+```
+
+Reading from a database that does not exist stops with a clear message instead of
+creating an empty file:
+
+```{r, error = TRUE}
+read_clone_labels(sqlite_path = file.path(tempdir(), "missing.sqlite"))
+```
+
+## 5. With real data: heatmaps, clone trees and clone differential expression
+
+These steps need the sample's Seurat object, and the numbat result saved by
+`numbat::run_numbat()` as an R6 object. In `external_rb_scrnaseq_proj` they are
+targets, one branch per sample:
+
+```{r, eval = FALSE}
+nb_files <- retrieve_numbat_rds_files("output/numbat_t1e5/")
+seu_path <- "output/seurat/SRX10264523_filtered_seu.rds"
+simplifications <- yaml::read_yaml("config/large_clone_simplifications.yaml")
+comparisons <- yaml::read_yaml("config/large_clone_comparisons.yaml")
+
+# numbat heatmap of the cells in the Seurat object (PDF paths)
+make_numbat_heatmaps(seu_path, nb_files, p_min = 0.9)
+
+# clone tree with SCNA-named edges (PDF path)
+save_clone_tree_from_path(seu_path, nb_files, simplifications)
+
+# differential expression between related clones, genes inside the SCNA
+diffex <- find_diffex_clones(seu_path, nb_files, comparisons, location = "cis")
+
+# ... and within each cluster, to separate state from clone effects
+find_diffex_bw_clones_for_each_cluster(seu_path, nb_files, comparisons,
+                                       cluster_dictionary = read_cluster_dictionary(),
+                                       location = "cis")
+```
+
+When a sample has nothing to do, for example no numbat run, these functions return
+`NA` or an empty list with a warning. One sample cannot stop the pipeline. When an
+input file is missing, they stop with a message naming the file and the working
+directory.
+
+## Where next
+
+- `?numbatHelpers` lists the main functions for each step.
+- The reference index groups every function by family.
+- Deprecated functions say what replaces them.

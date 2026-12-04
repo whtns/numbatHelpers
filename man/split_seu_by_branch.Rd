@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_1.R
 \name{split_seu_by_branch}
 \alias{split_seu_by_branch}
-\title{Perform split seu by branch operation}
+\title{Split one sample into per-branch objects}
 \usage{
 split_seu_by_branch(seu_path, branches, ...)
 }
@@ -17,5 +17,5 @@ split_seu_by_branch(seu_path, branches, ...)
 Modified Seurat object
 }
 \description{
-Perform split seu by branch operation
+Split one sample into per-branch objects
 }

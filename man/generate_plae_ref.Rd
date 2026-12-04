@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_43.R
 \name{generate_plae_ref}
 \alias{generate_plae_ref}
-\title{Perform generate plae ref operation}
+\title{Build a PLAE reference for cell-type annotation}
 \usage{
 generate_plae_ref(plae_seu_path = "data/plae_human_fetal_seu.rds")
 }
@@ -10,8 +10,8 @@ generate_plae_ref(plae_seu_path = "data/plae_human_fetal_seu.rds")
 \item{plae_seu_path}{File path}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform generate plae ref operation
+Build a PLAE reference for cell-type annotation
 }

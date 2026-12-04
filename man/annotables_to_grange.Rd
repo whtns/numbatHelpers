@@ -2,13 +2,13 @@
 % Please edit documentation in R/numbat_functions_10.R
 \name{annotables_to_grange}
 \alias{annotables_to_grange}
-\title{Perform annotables to grange operation}
+\title{GRCh38 gene annotation as GRanges}
 \usage{
 annotables_to_grange()
 }
 \value{
-Function result
+A GRanges built from \code{annotables::grch38}.
 }
 \description{
-Perform annotables to grange operation
+GRCh38 gene annotation as GRanges
 }

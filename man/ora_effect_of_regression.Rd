@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_41.R
 \name{ora_effect_of_regression}
 \alias{ora_effect_of_regression}
-\title{Perform ora effect of regression operation}
+\title{Over-representation analysis of regression effects}
 \usage{
 ora_effect_of_regression(
   filtered_seu_path,
@@ -21,5 +21,5 @@ ora_effect_of_regression(
 ggplot2 plot object
 }
 \description{
-Perform ora effect of regression operation
+Over-representation analysis of regression effects
 }

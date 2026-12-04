@@ -2,7 +2,7 @@
 % Please edit documentation in R/metadata_functions_1.R
 \name{retrieve_snakemake_params}
 \alias{retrieve_snakemake_params}
-\title{Perform retrieve snakemake params operation}
+\title{Read numbat run parameters from its log}
 \usage{
 retrieve_snakemake_params(numbat_rds_file)
 }
@@ -13,5 +13,5 @@ retrieve_snakemake_params(numbat_rds_file)
 List object
 }
 \description{
-Perform retrieve snakemake params operation
+Read numbat run parameters from its log
 }

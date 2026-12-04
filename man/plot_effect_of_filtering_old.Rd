@@ -11,15 +11,28 @@ plot_effect_of_filtering_old(
 )
 }
 \arguments{
-\item{unfiltered_seu_path}{File path}
+\item{unfiltered_seu_path}{Path to the unfiltered Seurat \code{.rds}.}
 
-\item{filtered_seu_path}{File path}
+\item{filtered_seu_path}{Path to the filtered Seurat \code{.rds}.}
 
-\item{group.by}{Character string (default: "SCT_snn_res.0.6")}
+\item{group.by}{Metadata column holding the cluster assignment.}
 }
 \value{
 ggplot2 plot object
 }
 \description{
-Create a plot visualization
+\strong{Deprecated.}
+
+Deprecated in 0.1.1 in favour of \code{\link[=plot_effect_of_filtering]{plot_effect_of_filtering()}}; it still works but warns when called directly.
 }
+\seealso{
+Other deprecated: 
+\code{\link{diffex_groups_old}()},
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_numbat_heatmaps_old}()},
+\code{\link{make_rb_scna_ideograms_old}()},
+\code{\link{not_sure_what_this_does}()},
+\code{\link{plot_effect_of_regression_old}()},
+\code{\link{pull_cluster_orders2}()}
+}
+\concept{deprecated}

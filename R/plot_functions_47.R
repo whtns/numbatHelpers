@@ -1,6 +1,6 @@
 # Plot Functions (146)
 
-#' Perform collate clone distribution tables operation
+#' Combine per-sample clone-distribution tables
 #'
 #' @param clone_distribution_plots Parameter for clone distribution plots
 #' @param interesting_samples Parameter for interesting samples
@@ -43,7 +43,6 @@ collate_clone_distribution_tables <- function(clone_distribution_plots, interest
 #' Calculate scores for the given data
 #'
 #' @param clone_distribution_plots Parameter for clone distribution plots
-#' @param interesting_samples Parameter for interesting samples
 #' @param csv_file File path
 #' @return Numeric scores or scored data
 #' @export
@@ -58,11 +57,11 @@ score_clusters_up_down <- function(clone_distribution_plots, csv_file = "results
     identity()
 
   
-#' Perform clustering analysis
-#'
-#' @param df Input data frame or dataset
-#' @return Function result
-#' @export
+# Perform clustering analysis
+#
+# @param df Input data frame or dataset
+# @return Function result
+# @export
 summarize_clusters <- function(df) {
   
   
@@ -119,14 +118,21 @@ plot_clone_tree_from_path <- function(seu_path, nb_paths, clone_simplifications,
   return(clone_tree)
 }
 
-#' Save or write data to file
+#' Save the clone tree of one sample to PDF
 #'
-#' @param seu_path File path
-#' @param nb_paths File path
-#' @param clone_simplifications Parameter for clone simplifications
-#' @param label Character string (default: "_clone_tree")
-#' @param ... Additional arguments passed to other functions
-#' @return path to a ggplot pdf file
+#' Finds the sample's numbat result among `nb_paths` (by accession), draws the clone
+#' tree with [plot_clone_tree()] and saves it under `results/`. Returns `NA` (with a
+#' warning) when the sample has no numbat result or no clone calls.
+#'
+#' @param seu_path Path to the sample's Seurat `.rds`; only its file name is used, for
+#'   the sample id. `NA` returns `NA`.
+#' @param nb_paths Character vector of numbat `.rds` paths for the cohort.
+#' @param clone_simplifications Per-sample named list mapping SCNA labels to numbat
+#'   segment ids (see [compute_clone_simplifications()]).
+#' @param label Text inserted into the output file name.
+#' @param ... Passed to [plot_clone_tree()].
+#' @return The PDF path, or `NA_character_`.
+#' @family heatmaps and clone trees
 #' @export
 save_clone_tree_from_path <- function(seu_path, nb_paths, clone_simplifications, label = "_clone_tree", ...) {
 
@@ -146,6 +152,7 @@ save_clone_tree_from_path <- function(seu_path, nb_paths, clone_simplifications,
     warning("No numbat RDS found for ", tumor_id, "; skipping clone tree")
     return(NA_character_)
   }
+  .check_file(nb_path, "numbat result", arg = "nb_paths")
 
   mynb <- readRDS(nb_path)
   all_clone_df <- mynb$clone_post %>%

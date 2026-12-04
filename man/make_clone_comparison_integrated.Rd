@@ -2,7 +2,7 @@
 % Please edit documentation in R/diffex_functions_2.R
 \name{make_clone_comparison_integrated}
 \alias{make_clone_comparison_integrated}
-\title{Perform make clone comparison integrated operation}
+\title{Differential expression between two clones of an integrated object}
 \usage{
 make_clone_comparison_integrated(
   mysegs,
@@ -22,16 +22,10 @@ make_clone_comparison_integrated(
 \item{mynbs}{Parameter for mynbs}
 
 \item{location}{Character string (default: "cis")}
-
-\item{mynb}{Numbat object}
-
-\item{idents}{Cell identities or groups}
 }
 \value{
-Function result
-
-Extracted data elements
+A differential-expression table for the clone pair.
 }
 \description{
-Perform make clone comparison integrated operation
+Differential expression between two clones of an integrated object
 }

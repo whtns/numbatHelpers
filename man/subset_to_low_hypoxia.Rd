@@ -8,6 +8,12 @@ subset_to_low_hypoxia(seu_path, threshold = 0.5, slug = "", ...)
 }
 \arguments{
 \item{seu_path}{Path to an existing Seurat RDS file (e.g. "SRXxxxxx_seu.rds").}
+
+\item{threshold}{Cells with \code{hypoxia_score} below this are kept.}
+
+\item{slug}{Tag added to the output file name.}
+
+\item{...}{Unused.}
 }
 \value{
 Path to the hypoxia RDS file that was written (or existing file path

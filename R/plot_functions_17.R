@@ -1,6 +1,6 @@
 # Plot Functions (109)
 
-#' Perform reorder within operation
+#' Reorder a factor within groups (for faceted bar plots)
 #'
 #' @param x Parameter for x
 #' @param by Parameter for by
@@ -8,7 +8,7 @@
 #' @param fun Parameter for fun
 #' @param sep Character string (default: "___")
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 # Performance optimizations applied:
 # - multiple_joins: Combine multiple joins into single join operation where possible
@@ -18,29 +18,29 @@ reorder_within <- function(x, by, within, fun = mean, sep = "___", ...) {
 	stats::reorder(new_x, by, FUN = fun)
 }
 
-#' Perform scale x reordered operation
+#' x scale for `reorder_within()` labels
 #'
 #' @param ... Additional arguments passed to other functions
 #' @param sep Character string (default: "___")
-#' @return Function result
+#' @return A ggplot2 scale.
 #' @export
 scale_x_reordered <- function(..., sep = "___") {
 	reg <- paste0(sep, ".+$")
 	ggplot2::scale_x_discrete(labels = function(x) gsub(reg, "", x), ...)
 }
 
-#' Perform scale y reordered operation
+#' y scale for `reorder_within()` labels
 #'
 #' @param ... Additional arguments passed to other functions
 #' @param sep Character string (default: "___")
-#' @return Function result
+#' @return A ggplot2 scale.
 #' @export
 scale_y_reordered <- function(..., sep = "___") {
 	reg <- paste0(sep, ".+$")
 	ggplot2::scale_y_discrete(labels = function(x) gsub(reg, "", x), ...)
 }
 
-#' Perform make fig s16 table s04 operation
+#' Frequency of RB SCNAs across TCGA cancer types
 #'
 #' @param plot_path File path
 #' @param table_path File path

@@ -2,7 +2,7 @@
 % Please edit documentation in R/enrichment_functions_1.R
 \name{plot_enrichment}
 \alias{plot_enrichment}
-\title{Create a plot visualization}
+\title{Dot plot of an enrichment result}
 \usage{
 plot_enrichment(
   gse,
@@ -14,15 +14,29 @@ plot_enrichment(
 )
 }
 \arguments{
-\item{gse}{Parameter for gse}
+\item{gse}{A clusterProfiler result (e.g. from \code{\link[=enrichment_analysis]{enrichment_analysis()}}).}
 
-\item{showCategory}{Parameter for showCategory}
+\item{p_val_cutoff}{If set, show every set with adjusted p-value at or below this
+instead of the top \code{showCategory}.}
+
+\item{signed}{For GSEA, split the plot into up- and down-regulated sets.}
+
+\item{analysis_method}{\code{"gsea"} or \code{"ora"}.}
+
+\item{result_slot}{Slot of \code{gse} holding the result table (\code{"result"}, or
+\code{"compareClusterResult"} for merged results).}
+
+\item{showCategory}{Number of sets shown when \code{p_val_cutoff} is \code{NULL}.}
 }
 \value{
-ggplot2 plot object
-
-ggplot2 plot object
+A ggplot (an empty one if plotting fails).
 }
 \description{
-Create a plot visualization
+Draws a clusterProfiler dot plot of a GSEA or ORA result. For GSEA with
+\code{signed = TRUE}, activated and suppressed sets are drawn in separate panels.
 }
+\seealso{
+Other enrichment: 
+\code{\link{enrichment_analysis}()}
+}
+\concept{enrichment}

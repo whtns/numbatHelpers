@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_10.R
 \name{get_chr_arms}
 \alias{get_chr_arms}
-\title{Perform get chr arms operation}
+\title{Chromosome-arm lengths from UCSC}
 \usage{
 get_chr_arms(build = "hg19")
 }
@@ -10,8 +10,8 @@ get_chr_arms(build = "hg19")
 \item{build}{Character string (default: "hg19")}
 }
 \value{
-Function result
+A named numeric vector of arm lengths (bp) for autosomes, e.g. \verb{1p}, \verb{1q}. Needs internet access.
 }
 \description{
-Perform get chr arms operation
+Chromosome-arm lengths from UCSC
 }

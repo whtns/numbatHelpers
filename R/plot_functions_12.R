@@ -105,11 +105,11 @@ select_genes_to_plot <- function(seu, direction, mygenes, max_genes = 15, scna_o
 	
 }
 
-#' Perform make table s01 operation
+#' Supplementary table S1: per-sample QC summary
 #'
 #' @param study_cell_stats Cell identifiers or information
 #' @param path File path
-#' @return Function result
+#' @return The summary table (also written to `path`).
 #' @export
 make_table_s01 <- function(study_cell_stats, path = "doc/table_s01.csv"){
 	study_cell_stats |>
@@ -130,7 +130,7 @@ make_table_s01 <- function(study_cell_stats, path = "doc/table_s01.csv"){
 #' One row per sample with exclusion_reason and suitable_Xq columns.
 #' exclusion_reason priority: normal_control > bad_qc > no_diploid_clone >
 #'   no_scna_status > retained.
-#' suitable_Xq is TRUE if the sample appears in rb_scna_samples[["Xq"]],
+#' suitable_Xq is TRUE if the sample appears in `rb_scna_samples[["Xq"]]`,
 #' regardless of exclusion_reason (so a bad_qc sample that was still included
 #' in an SCNA analysis will show suitable = TRUE).
 #'
@@ -138,6 +138,7 @@ make_table_s01 <- function(study_cell_stats, path = "doc/table_s01.csv"){
 #' @param excluded_samples Character vector from the excluded_samples pipeline target
 #' @param rb_scna_samples Named list from the rb_scna_samples pipeline target
 #' @param path Output CSV path
+#' @param normal_ctrl_samples Accessions of the normal-control samples.
 #' @return path (invisibly)
 #' @export
 make_sample_exclusion_table <- function(study_cell_stats,
@@ -266,7 +267,7 @@ plot_integrated_1q_fig <- function(cluster_orders, plot_path = "results/fig_02.p
 	return(list("plot" = plot_path, "table" = fig_2d_cc_table))
 }
 
-#' Perform drop y axis operation
+#' Remove y-axis titles and labels from a two-panel plot
 #'
 #' @param myplot Plot object (ggplot2)
 #' @return ggplot2 plot object
@@ -291,6 +292,7 @@ drop_y_axis <- function(myplot){
 #'
 #' @param cluster_orders Cluster information
 #' @param plot_path File path
+#' @param seu_path Path to the integrated 1q Seurat `.rds`.
 #' @return ggplot2 plot object
 #' @export
 plot_integrated_1q_fig_low_hypoxia <- function(seu_path = "output/seurat/integrated_1q/integrated_seu_1q_complete.rds", cluster_orders, plot_path = tempfile(tmpdir = "results", fileext = ".pdf")){

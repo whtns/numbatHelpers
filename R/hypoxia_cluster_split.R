@@ -108,7 +108,7 @@ pick_hypoxia_anchor <- function(counts, stability_tol = 0.05,
 #'   metadata column.
 #' @param grp Name of the cluster grouping column in `seu@meta.data`.
 #' @param hypoxia_genes Character vector of marker genes (default
-#'   [.hypoxia_marker_set]); used only to populate the informational
+#'   `.hypoxia_marker_set()`); used only to populate the informational
 #'   `n_hyp_markers` / `matched_genes` columns.
 #' @param top_n Window of top markers (by logFC, padj < 0.5) scanned for the
 #'   hypoxia-gene overlap columns.

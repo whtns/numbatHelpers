@@ -144,11 +144,11 @@ pull_common_markers <- function(filtered_seus, gene_lists) {
   # find cluster markers of every seu, compare with zinovyev markers
   # find common markers for clusters
   
-#' Perform clustering analysis
-#'
-#' @param seu_path File path
-#' @return Extracted data elements
-#' @export
+# Perform clustering analysis
+#
+# @param seu_path File path
+# @return Extracted data elements
+# @export
 pull_cluster_markers <- function(seu_path) {
     seu <- readRDS(seu_path)
 
@@ -177,10 +177,10 @@ pull_cluster_markers <- function(seu_path) {
 
   return(common_genes)
 }
-#' Perform wrap scna labels operation
+#' Wrap SCNA labels for plotting
 #'
 #' @param scna_labels Parameter for scna labels
-#' @return Function result
+#' @return A character vector with line breaks.
 #' @export
 wrap_scna_labels <- function(scna_labels) {
   str_wrap(str_replace_all(scna_labels, ",", " "), width = 10, whitespace_only = FALSE)

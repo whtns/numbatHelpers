@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_16.R
 \name{make_rb_scna_ideograms_multi}
 \alias{make_rb_scna_ideograms_multi}
-\title{Perform make rb scna ideograms operation}
+\title{Karyograms of numbat SCNAs for several object versions}
 \usage{
 make_rb_scna_ideograms_multi(
   nb_path,
@@ -19,8 +19,6 @@ make_rb_scna_ideograms_multi(
 \item{midline_threshold}{Threshold for midline filtering}
 
 \item{filter_midline}{Whether to apply midline segment filtering}
-
-\item{suffix}{Optional suffix inserted before the karyogram filename stem}
 }
 \value{
 ggplot2 plot object
@@ -28,5 +26,5 @@ ggplot2 plot object
 Named list: one list(plot=path, table=seg_table) per suffix
 }
 \description{
-Perform make rb scna ideograms operation
+Karyograms of numbat SCNAs for several object versions
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_30.R
 \name{find_diffex_clones}
 \alias{find_diffex_clones}
-\title{Perform differential expression analysis}
+\title{Differential expression between related clones of one sample}
 \usage{
 find_diffex_clones(
   seu_path,
@@ -12,17 +12,43 @@ find_diffex_clones(
 )
 }
 \arguments{
-\item{seu_path}{File path}
+\item{seu_path}{Path to the sample's Seurat \code{.rds} (filtered or low-hypoxia object).}
 
-\item{numbat_rds_files}{File path}
+\item{numbat_rds_files}{Character vector of numbat \code{.rds} paths for the cohort;
+the one matching the sample's accession is used.}
 
-\item{large_clone_comparisons}{Parameter for large clone comparisons}
+\item{large_clone_comparisons}{Per-sample named list of comparisons such as
+\code{"2_v_1_1q+" = c("1b")} (comparison name to segment ids).}
 
-\item{location}{Character string (default: "cis")}
+\item{location}{\code{"cis"} (genes inside the segments), \code{"trans"} or \code{"all"}.}
 }
 \value{
-Differential expression results
+A named list of differential-expression tables, one per comparison. Empty
+(with a warning) if the sample has no numbat result, and empty without a warning
+if it has no comparisons.
 }
 \description{
-Perform differential expression analysis
+For each comparison in \code{large_clone_comparisons[[sample_id]]} whose two clones are
+parent and child in numbat's clone tree, runs \code{\link[=make_clone_comparison]{make_clone_comparison()}} on the genes
+in \code{location}. Comparisons that fail are dropped.
 }
+\examples{
+\dontrun{
+find_diffex_clones(
+  "output/seurat/SRX10264523_filtered_seu.rds",
+  retrieve_numbat_rds_files("output/numbat_sridhar"),
+  large_clone_comparisons = list(SRX10264523 = list("2_v_1_1q+" = "1b")),
+  location = "cis"
+)
+}
+}
+\seealso{
+Other differential expression: 
+\code{\link{clone_diff_per_cluster}()},
+\code{\link{find_diffex_bw_clones_for_each_cluster}()},
+\code{\link{find_diffex_bw_clones_for_each_cluster_integrated}()},
+\code{\link{find_diffex_bw_divergent_clusters}()},
+\code{\link{make_volcano_plots}()},
+\code{\link{plot_gene_clone_trend}()}
+}
+\concept{differential expression}

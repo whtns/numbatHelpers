@@ -2,20 +2,33 @@
 % Please edit documentation in R/plot_functions_25.R
 \name{clone_diff_per_cluster}
 \alias{clone_diff_per_cluster}
-\title{Perform clustering analysis}
+\title{Clone comparisons within one cluster of an integrated object}
 \usage{
 clone_diff_per_cluster(cluster_for_diffex, seu, group.by)
 }
 \arguments{
-\item{cluster_for_diffex}{Cluster information}
+\item{cluster_for_diffex}{Cluster (value of \code{seu$clusters}) to test.}
 
-\item{seu}{Seurat object}
+\item{seu}{Integrated Seurat object with \code{clusters} and \code{clone_opt}.}
 
-\item{group.by}{Parameter for group.by}
+\item{group.by}{Unused; kept for compatibility.}
 }
 \value{
-Function result
+A list of differential-expression tables, one per comparison.
 }
 \description{
-Perform clustering analysis
+Subsets \code{seu} to one cluster and runs \code{\link[=make_clone_comparison_integrated]{make_clone_comparison_integrated()}} for each
+comparison. It reads \code{clone_comparisons}, \code{mynbs} and \code{location} from the calling
+environment, so it only works as the per-cluster helper of
+\code{\link[=find_diffex_bw_clones_for_each_cluster_integrated]{find_diffex_bw_clones_for_each_cluster_integrated()}}.
 }
+\seealso{
+Other differential expression: 
+\code{\link{find_diffex_bw_clones_for_each_cluster}()},
+\code{\link{find_diffex_bw_clones_for_each_cluster_integrated}()},
+\code{\link{find_diffex_bw_divergent_clusters}()},
+\code{\link{find_diffex_clones}()},
+\code{\link{make_volcano_plots}()},
+\code{\link{plot_gene_clone_trend}()}
+}
+\concept{differential expression}

@@ -1,2 +1,13 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^data-raw$
+^docs$
+^_pkgdown\.yml$
+^pkgdown$
+^R_restore$
+^batch_hashes\.sqlite$
+^\.claude$
+^README\.Rmd$
+^check\.sbatch$
+^logs$
+^\.git$

@@ -11,6 +11,8 @@ plot_integrated_1q_fig_low_hypoxia(
 )
 }
 \arguments{
+\item{seu_path}{Path to the integrated 1q Seurat \code{.rds}.}
+
 \item{cluster_orders}{Cluster information}
 
 \item{plot_path}{File path}

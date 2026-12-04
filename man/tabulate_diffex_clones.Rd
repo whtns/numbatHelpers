@@ -25,12 +25,8 @@ tabulate_diffex_clones(
 \item{total_xlsx}{Character string (default: "results/straight_diffex_bw_clones_large.xlsx")}
 
 \item{total_by_chr_xlsx}{Character string (default: "results/straight_diffex_bw_clones_large_by_chr.xlsx")}
-
-\item{diffex}{Parameter for diffex}
 }
 \value{
-Differential expression results
-
 Differential expression results
 }
 \description{

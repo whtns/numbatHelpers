@@ -14,15 +14,9 @@ diffex_by_cluster(sample_id, myseus, celldf, ...)
 \item{celldf}{Cell identifiers or information}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{cluster}{Cluster information}
-
-\item{seu}{Seurat object}
 }
 \value{
 Differential expression results
-
-Filtered data
 }
 \description{
 Perform differential expression analysis

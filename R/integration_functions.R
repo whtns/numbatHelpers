@@ -1,3 +1,16 @@
+#' Integrate samples restricted to the clones of one SCNA
+#'
+#' Reads the objects, keeps the two clones of the `scna_of_interest` comparison in each (via
+#'   [subset_seu_by_clones()]), integrates them with seuratTools and re-clusters.
+#'
+#' @param seu_paths Character vector (or list) of Seurat `.rds` paths; sample ids are parsed
+#'   from the `SRR`/`SRX` accession in each path.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param clone_comparisons Named list (per sample) of clone comparisons such as `"2_v_1_1q+"`.
+#' @param ... Passed on to the underlying function.
+#' @return The path of the saved integrated object.
+#' @family integration
+#' @export
 integration_by_scna_clones <- function(seu_paths, scna_of_interest = "1q", clone_comparisons, ...){
 	seus <- seu_paths |> 
 		set_names()  |> 
@@ -49,6 +62,19 @@ integration_by_scna_clones <- function(seu_paths, scna_of_interest = "1q", clone
 	return(seu_path)
 }
 
+#' Keep the two clones of an SCNA comparison
+#'
+#' Subsets `seu` to the two clones named in the `scna_of_interest` comparison of `sample_id`
+#'   and optionally to cells passing `filter_expr`.
+#'
+#' @param seu A Seurat object.
+#' @param sample_id Sample identifier (e.g. `"SRX10264523"`).
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param clone_comparisons Named list (per sample) of clone comparisons such as `"2_v_1_1q+"`.
+#' @param filter_expr Optional expression (string) evaluated in `seu@meta.data`.
+#' @return The subset Seurat object.
+#' @family integration
+#' @export
 subset_seu_by_clones <- function(seu, sample_id, scna_of_interest = "1q", clone_comparisons, filter_expr = NULL){
 		# only the comparisons for this SCNA; "_6p" cannot match "_16p"
 		clone_comparisons <- names(clone_comparisons[[sample_id]]) |>

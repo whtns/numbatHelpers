@@ -1,12 +1,30 @@
 # Plot Functions (129)
-#' Perform differential expression analysis
+#' Differential expression between related clones of one sample
 #'
-#' @param seu_path File path
-#' @param numbat_rds_files File path
-#' @param large_clone_comparisons Parameter for large clone comparisons
-#' @param location Character string (default: "cis")
-#' @return Differential expression results
+#' For each comparison in `large_clone_comparisons[[sample_id]]` whose two clones are
+#' parent and child in numbat's clone tree, runs [make_clone_comparison()] on the genes
+#' in `location`. Comparisons that fail are dropped.
+#'
+#' @param seu_path Path to the sample's Seurat `.rds` (filtered or low-hypoxia object).
+#' @param numbat_rds_files Character vector of numbat `.rds` paths for the cohort;
+#'   the one matching the sample's accession is used.
+#' @param large_clone_comparisons Per-sample named list of comparisons such as
+#'   `"2_v_1_1q+" = c("1b")` (comparison name to segment ids).
+#' @param location `"cis"` (genes inside the segments), `"trans"` or `"all"`.
+#' @return A named list of differential-expression tables, one per comparison. Empty
+#'   (with a warning) if the sample has no numbat result, and empty without a warning
+#'   if it has no comparisons.
+#' @family differential expression
 #' @export
+#' @examples
+#' \dontrun{
+#' find_diffex_clones(
+#'   "output/seurat/SRX10264523_filtered_seu.rds",
+#'   retrieve_numbat_rds_files("output/numbat_sridhar"),
+#'   large_clone_comparisons = list(SRX10264523 = list("2_v_1_1q+" = "1b")),
+#'   location = "cis"
+#' )
+#' }
 # Performance optimizations applied:
 # - repeated_file_reads: Cache file reads to avoid redundant I/O
 
@@ -32,6 +50,8 @@ find_diffex_clones <- function(seu_path, numbat_rds_files, large_clone_compariso
     return(list())
   }
 
+  .check_file(numbat_rds_files[[tumor_id]], "numbat result", arg = "numbat_rds_files")
+  .check_file(seu_path, "Seurat object")
   mynb <- readRDS(numbat_rds_files[[tumor_id]])
 
   seu <- readRDS(seu_path)
@@ -159,6 +179,17 @@ find_diffex_clones_in_phase <- function(seu_path, phase = "g1", scna_of_interest
   return(diffex)
 }
 
+#' Clusters and their marker genes
+#'
+#' Draws the phase-labelled clusters and their markers for one sample.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @return The output PDF path.
+#' @family cell cycle and clusters
+#' @export
 plot_seu_clusters_and_markers <- function(seu_path, cluster_order, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star")) {
 	file_id <- fs::path_file(seu_path)
 	
@@ -222,6 +253,16 @@ plot_seu_clusters_and_markers <- function(seu_path, cluster_order, phase_levels 
 }
 
 
+#' Gene expression across retinal cell types (PLAE)
+#'
+#' Plots pseudobulk expression of the genes across PLAE retinal cell types, read from
+#'   `data/plae_pseudobulk_counts.csv`.
+#'
+#' @param mygenes Character vector of gene symbols.
+#' @param plot_type `"box"` for box plots.
+#' @return A ggplot.
+#' @family Seurat QC and filtering
+#' @export
 plot_plae_celltype_expression <- function(mygenes = c("RXRG", "NRL"), plot_type = "box") {
   #
 
@@ -274,6 +315,16 @@ plot_plae_celltype_expression <- function(mygenes = c("RXRG", "NRL"), plot_type 
   return(exp_plot)
 }
 
+#' Phase distribution by SCNA for several samples
+#'
+#' Plots the G1/S/G2M distribution per SCNA clone for each sample and combines them.
+#'
+#' @param seu_paths Character vector (or list) of Seurat `.rds` paths; sample ids are parsed
+#'   from the `SRR`/`SRX` accession in each path.
+#' @param selected_samples Accessions to include; `NULL` includes all.
+#' @return A patchwork.
+#' @family cell cycle and clusters
+#' @export
 plot_phase_distribution_of_all_samples_by_scna <- function(seu_paths, selected_samples = c(
                                                              "SRX10264520", "SRX10264526", "SRX11133594",
                                                              "SRX11133593", "SRX11133592", "SRX11133585",
@@ -336,7 +387,12 @@ plot_mt_v_nUMI <- function(study_cell_stats, plot_path = tempfile(fileext = ".pd
 	ggsave(plot_path, height = 6, width = 8)
 }
 
-#' Title
+#' Violin plots of marker genes by cell-cycle phase
+#'
+#' @param seu A Seurat object with a `Phase` column.
+#' @param checked_cluster_markers Named list of gene vectors, one plot per element.
+#' @return A list of ggplots.
+#' @family cell cycle and clusters
 #' @export
 plot_markers_by_cell_cycle <- plot_cluster_markers_by_cell_type <- function(seu, checked_cluster_markers) {
   cluster_plots <- map(checked_cluster_markers, ~ VlnPlot(seu, features = .x, group.by = "Phase"))
@@ -346,6 +402,15 @@ plot_markers_by_cell_cycle <- plot_cluster_markers_by_cell_type <- function(seu,
   return(cluster_plots)
 }
 
+#' Gene expression by cluster-clone group
+#'
+#' Jitter plot of each gene across the `cluster_clone` groups.
+#'
+#' @param seu A Seurat object.
+#' @param mygenes Character vector of gene symbols.
+#' @return A ggplot.
+#' @family differential expression
+#' @export
 plot_gene_clone_trend <- function(seu, mygenes = c("CRABP2", "MEG3")) {
   gene_df <-
     FetchData(seu, vars = c(mygenes, "cluster_clone")) %>%
@@ -358,6 +423,37 @@ plot_gene_clone_trend <- function(seu, mygenes = c("CRABP2", "MEG3")) {
     NULL
 }
 
+#' Panels for figures 4 and 5
+#'
+#' Draws the heatmap and phase-scatter panels used in Figures 4 and 5.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param nb_paths Character vector of numbat `.rds` paths; the one matching this sample's
+#'   accession is used.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param rb_scna_samples Samples carrying the SCNA of interest.
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param min_cells_per_cluster Clusters with fewer cells are dropped.
+#' @param return_plots If `TRUE`, return the plot objects instead of the output path.
+#' @param split_columns Metadata column used to split heatmap columns.
+#' @param heatmap_groups Metadata columns drawn as heatmap annotations.
+#' @param heatmap_arrangement Metadata columns used to order heatmap columns.
+#' @return The output PDF path.
+#' @family paper figures and tables
+#' @export
 plot_fig_04_05_panels <- function(seu_path = NULL, cluster_order = NULL, nb_paths = NULL, clone_simplifications = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", height = 10, width = 14, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL, rb_scna_samples, large_clone_comparisons, scna_of_interest = "1q", min_cells_per_cluster = 50, return_plots = FALSE, split_columns = "clusters", heatmap_groups = c("G2M.Score", "S.Score", "scna", "clusters", "batch"), heatmap_arrangement = c("clusters", "scna", "batch")) {
 	kept_phases <- kept_phases %||% phase_levels
 	

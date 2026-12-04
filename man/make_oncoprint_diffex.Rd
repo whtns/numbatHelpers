@@ -37,20 +37,8 @@ make_oncoprint_diffex(
 \item{by_cluster}{Cluster information}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{df}{Input data frame or dataset}
-
-\item{n_slice}{Parameter for n slice}
-
-\item{diffex_clones}{Parameter for diffex clones}
-
-\item{selected_scna}{Character string (default: "1q+")}
 }
 \value{
-Differential expression results
-
-Filtered data
-
 Differential expression results
 }
 \description{

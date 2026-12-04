@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_26.R
 \name{window}
 \alias{window}
-\title{Perform window operation}
+\title{Sliding windows over a vector}
 \usage{
 window(x, size)
 }
@@ -12,8 +12,8 @@ window(x, size)
 \item{size}{Size parameter}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform window operation
+Sliding windows over a vector
 }

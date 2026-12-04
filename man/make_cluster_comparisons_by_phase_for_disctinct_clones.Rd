@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_51.R
 \name{make_cluster_comparisons_by_phase_for_disctinct_clones}
 \alias{make_cluster_comparisons_by_phase_for_disctinct_clones}
-\title{Perform clustering analysis}
+\title{Cluster comparisons by phase for clones that differ}
 \usage{
 make_cluster_comparisons_by_phase_for_disctinct_clones(
   cluster_comparison,
@@ -15,8 +15,8 @@ make_cluster_comparisons_by_phase_for_disctinct_clones(
 \item{debranched_seus}{Parameter for debranched seus}
 }
 \value{
-Function result
+A list of differential-expression tables.
 }
 \description{
-Perform clustering analysis
+Cluster comparisons by phase for clones that differ
 }

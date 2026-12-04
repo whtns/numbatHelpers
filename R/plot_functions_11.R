@@ -1,10 +1,10 @@
 # Plot Functions (103)
 
-#' Perform clustering analysis
+#' Pairwise cell-cycle distance between clusters
 #'
 #' @param seu Seurat object
 #' @param group.by Parameter for group.by
-#' @return Function result
+#' @return A data frame of distances in (S.Score, G2M.Score) space for each cluster pair.
 #' @export
 find_cluster_pairwise_distance <- function(seu, group.by) {
 	df <- FetchData(seu, c(group.by, "S.Score", "G2M.Score")) |> 
@@ -169,11 +169,11 @@ plot_corresponding_enrichment <- function(sample_diffex_list, filename, ...){
 		purrr::compact()
 
 
-#' Filter data based on specified criteria
-#'
-#' @param enrichment_result Parameter for enrichment result
-#' @return Filtered data
-#' @export
+# Filter data based on specified criteria
+#
+# @param enrichment_result Parameter for enrichment result
+# @return Filtered data
+# @export
 filter_enrichment_result <- function(enrichment_result){
 		if (is.null(enrichment_result) || !methods::is(enrichment_result, "gseaResult")) {
 			return(NULL)

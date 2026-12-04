@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_13.R
 \name{make_table_s03}
 \alias{make_table_s03}
-\title{Perform make table s03 operation}
+\title{Supplementary table S3: per-sample cluster summary}
 \usage{
 make_table_s03(
   cluster_dictionary,
@@ -18,8 +18,8 @@ make_table_s03(
 \item{sqlite_path}{Path to Seurat metadata SQLite database}
 }
 \value{
-Function result
+The output CSV path.
 }
 \description{
-Perform make table s03 operation
+Supplementary table S3: per-sample cluster summary
 }

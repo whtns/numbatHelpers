@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_10.R
 \name{add_image_slide}
 \alias{add_image_slide}
-\title{Perform add image slide operation}
+\title{Add a two-image slide to a PowerPoint}
 \usage{
 add_image_slide(ppt, image1, image2, h1 = "heading 1", h2 = "heading 2")
 }
@@ -18,8 +18,8 @@ add_image_slide(ppt, image1, image2, h1 = "heading 1", h2 = "heading 2")
 \item{h2}{Character string (default: "heading 2")}
 }
 \value{
-Function result
+The updated \code{officer} presentation.
 }
 \description{
-Perform add image slide operation
+Add a two-image slide to a PowerPoint
 }

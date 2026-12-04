@@ -7,40 +7,64 @@
 collate_sample_summary(
   ideogram_res_s06a_unfiltered,
   ideogram_res_s06a_filtered,
-  ideogram_res_s06a_low_hypoxia,
   unfiltered_clone_tree_files,
   unfiltered_clone_trees_segments_files,
   filtered_clone_tree_files,
   filtered_clone_trees_segments_files,
-  low_hypoxia_clone_tree_files,
-  low_hypoxia_clone_trees_segments_files,
   fig_s03a_unfiltered_plots,
   fig_s03a_subset_plots,
-  fig_s03a_low_hypoxia_plots,
   unfiltered_numbat_expression,
   filtered_numbat_expression,
-  low_hypoxia_numbat_expression,
   unfiltered_numbat_bulk_clones,
   filtered_numbat_bulk_clones,
-  low_hypoxia_numbat_bulk_clones,
   filtering_cell_counts_table = NULL,
+  cell_depth_sqlite = "batch_hashes.sqlite",
   density = 300
 )
 }
 \arguments{
+\item{ideogram_res_s06a_unfiltered}{Character vector (or list) of the per-sample PDF paths
+for this panel; files are matched to the sample by accession.}
+
+\item{ideogram_res_s06a_filtered}{Character vector (or list) of the per-sample PDF paths for
+this panel; files are matched to the sample by accession.}
+
+\item{unfiltered_clone_tree_files}{Character vector (or list) of the per-sample PDF paths
+for this panel; files are matched to the sample by accession.}
+
+\item{unfiltered_clone_trees_segments_files}{Character vector (or list) of the per-sample
+PDF paths for this panel; files are matched to the sample by accession.}
+
+\item{filtered_clone_tree_files}{Character vector (or list) of the per-sample PDF paths for
+this panel; files are matched to the sample by accession.}
+
+\item{filtered_clone_trees_segments_files}{Character vector (or list) of the per-sample PDF
+paths for this panel; files are matched to the sample by accession.}
+
+\item{fig_s03a_unfiltered_plots}{Character vector (or list) of the per-sample PDF paths for
+this panel; files are matched to the sample by accession.}
+
+\item{fig_s03a_subset_plots}{Character vector (or list) of the per-sample PDF paths for this
+panel; files are matched to the sample by accession.}
+
+\item{unfiltered_numbat_expression}{Character vector (or list) of the per-sample PDF paths
+for this panel; files are matched to the sample by accession.}
+
+\item{filtered_numbat_expression}{Character vector (or list) of the per-sample PDF paths for
+this panel; files are matched to the sample by accession.}
+
+\item{unfiltered_numbat_bulk_clones}{Character vector (or list) of the per-sample PDF paths
+for this panel; files are matched to the sample by accession.}
+
+\item{filtered_numbat_bulk_clones}{Character vector (or list) of the per-sample PDF paths
+for this panel; files are matched to the sample by accession.}
+
+\item{filtering_cell_counts_table}{Optional path to the filtering cell-count CSV (see
+\code{\link[=generate_filtering_cell_counts]{generate_filtering_cell_counts()}}).}
+
+\item{cell_depth_sqlite}{SQLite database holding per-cell read depth.}
+
 \item{density}{Render density in DPI (default 300)}
-
-\item{sample_id}{SRX sample identifier}
-
-\item{clone_tree_files}{Character vector of debranched clone tree PDF paths}
-
-\item{fig_s03a_files}{Character vector of unfiltered numbat heatmap PDF paths}
-
-\item{numbat_expression_files}{Character vector of numbat expression PDF paths}
-
-\item{numbat_bulk_clone_files}{Character vector of numbat bulk clone PDF paths}
-
-\item{tile}{magick montage tile layout (default "4x")}
 }
 \value{
 Path to the combined per-sample PDF

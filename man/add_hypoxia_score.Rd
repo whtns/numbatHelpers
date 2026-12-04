@@ -7,13 +7,7 @@
 add_hypoxia_score(seu)
 }
 \arguments{
-\item{seu_path}{Path to a Seurat RDS file containing \code{hypoxia_score}.}
-
-\item{threshold}{Numeric threshold for high hypoxia (default 0.5).}
-
-\item{slug}{Optional slug appended to output filenames.}
-
-\item{...}{Additional arguments passed to downstream clustering/assignment functions.}
+\item{seu}{A Seurat object.}
 }
 \value{
 Path to the saved high-hypoxia Seurat RDS file.

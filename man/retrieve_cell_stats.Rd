@@ -2,7 +2,7 @@
 % Please edit documentation in R/diffex_functions_10.R
 \name{retrieve_cell_stats}
 \alias{retrieve_cell_stats}
-\title{Perform retrieve cell stats operation}
+\title{Per-cell QC values for one Seurat object}
 \usage{
 retrieve_cell_stats(seu_path, sqlite_path = "batch_hashes.sqlite")
 }
@@ -12,8 +12,8 @@ retrieve_cell_stats(seu_path, sqlite_path = "batch_hashes.sqlite")
 \item{sqlite_path}{Path to Seurat metadata SQLite database}
 }
 \value{
-Function result
+A data frame of \code{cell}, \code{nCount_gene}, \code{nFeature_gene}, \code{percent.mt} (from the database cache when present).
 }
 \description{
-Perform retrieve cell stats operation
+Per-cell QC values for one Seurat object
 }

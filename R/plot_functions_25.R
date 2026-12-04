@@ -91,12 +91,12 @@ find_diffex_bw_clusters_for_each_clone <- function(numbat_rds_file, cluster_dict
   seu <- AddMetaData(seu, test0)
 
   
-#' Perform clustering analysis
-#'
-#' @param clone_for_diffex Parameter for clone for diffex
-#' @param seu Seurat object
-#' @return Function result
-#' @export
+# Perform clustering analysis
+#
+# @param clone_for_diffex Parameter for clone for diffex
+# @param seu Seurat object
+# @return Function result
+# @export
 cluster_diff_per_clone <- function(clone_for_diffex, seu) {
     #
     seu0 <- seu[, seu$clone_opt == clone_for_diffex]
@@ -131,11 +131,11 @@ cluster_diff_per_clone <- function(clone_for_diffex, seu) {
 
 
   
-#' Perform differential expression analysis
-#'
-#' @param diffex_bw_clusters_for_each_clone Cluster information
-#' @return Differential expression results
-#' @export
+# Perform differential expression analysis
+#
+# @param diffex_bw_clusters_for_each_clone Cluster information
+# @return Differential expression results
+# @export
 compare_diffex_cluster_by_clone <- function(diffex_bw_clusters_for_each_clone) {
     test0 <-
       diffex_bw_clusters_for_each_clone %>%
@@ -177,12 +177,18 @@ compare_diffex_cluster_by_clone <- function(diffex_bw_clusters_for_each_clone) {
 
   return(list("diffex" = diffex_path, "plot" = dotplot_path))
 }
-#' Perform clustering analysis
+#' Clone comparisons within one cluster of an integrated object
 #'
-#' @param cluster_for_diffex Cluster information
-#' @param seu Seurat object
-#' @param group.by Parameter for group.by
-#' @return Function result
+#' Subsets `seu` to one cluster and runs [make_clone_comparison_integrated()] for each
+#' comparison. It reads `clone_comparisons`, `mynbs` and `location` from the calling
+#' environment, so it only works as the per-cluster helper of
+#' [find_diffex_bw_clones_for_each_cluster_integrated()].
+#'
+#' @param cluster_for_diffex Cluster (value of `seu$clusters`) to test.
+#' @param seu Integrated Seurat object with `clusters` and `clone_opt`.
+#' @param group.by Unused; kept for compatibility.
+#' @return A list of differential-expression tables, one per comparison.
+#' @family differential expression
 #' @export
 clone_diff_per_cluster <- function(cluster_for_diffex, seu, group.by) {
     #
@@ -198,6 +204,22 @@ clone_diff_per_cluster <- function(cluster_for_diffex, seu, group.by) {
     return(diffex)
   }
 
+#' Figures 9 and 10
+#'
+#' Recurrent-gene dot plots and enrichment comparison across corresponding clusters.
+#'
+#' @param seu_subset Seurat paths to include.
+#' @param corresponding_seus All Seurat paths with corresponding clusters.
+#' @param corresponding_clusters_diffex Differential expression per corresponding cluster.
+#' @param corresponding_clusters_enrichments Enrichment per corresponding cluster.
+#' @param plot_path Output file path for the plot.
+#' @param widths Page widths.
+#' @param heights Page heights.
+#' @param common_seus Objects used for the enrichment comparison; defaults to `seu_subset`.
+#' @param ... Passed to [dotplot_recurrent_genes()].
+#' @return The output PDF path.
+#' @family paper figures and tables
+#' @export
 plot_fig_09_10 <- function(seu_subset, corresponding_seus, corresponding_clusters_diffex, corresponding_clusters_enrichments, plot_path = "result/dotplot_recurre.pdf", widths = rep(8, 3), heights = rep(12, 3), common_seus = NULL, ...){
 	
 	common_seus <- common_seus %||% seu_subset

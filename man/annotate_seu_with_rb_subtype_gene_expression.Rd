@@ -8,13 +8,9 @@ annotate_seu_with_rb_subtype_gene_expression(seu)
 }
 \arguments{
 \item{seu}{Seurat object}
-
-\item{hallmark_gene_set}{Gene names or identifiers}
 }
 \value{
 Modified Seurat object
-
-Extracted data elements
 }
 \description{
 Add annotations to data

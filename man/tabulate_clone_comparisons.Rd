@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_33.R
 \name{tabulate_clone_comparisons}
 \alias{tabulate_clone_comparisons}
-\title{Perform tabulate clone comparisons operation}
+\title{Clone comparisons as a long table}
 \usage{
 tabulate_clone_comparisons(large_clone_comparisons)
 }
@@ -10,8 +10,8 @@ tabulate_clone_comparisons(large_clone_comparisons)
 \item{large_clone_comparisons}{Parameter for large clone comparisons}
 }
 \value{
-Function result
+A data frame with \code{sample_id}, \code{comparison} and \code{segment}.
 }
 \description{
-Perform tabulate clone comparisons operation
+Clone comparisons as a long table
 }

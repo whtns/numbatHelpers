@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_40.R
 \name{plot_effect_of_regression_old}
 \alias{plot_effect_of_regression_old}
-\title{Create a plot visualization}
+\title{Effect of regression on clustering, old layout (deprecated)}
 \usage{
 plot_effect_of_regression_old(
   filtered_seu_path,
@@ -24,5 +24,18 @@ plot_effect_of_regression_old(
 ggplot2 plot object
 }
 \description{
-Create a plot visualization
+\strong{Deprecated.}
+
+Deprecated in 0.1.1 in favour of \code{\link[=plot_effect_of_regression]{plot_effect_of_regression()}}; it still works but warns when called directly.
 }
+\seealso{
+Other deprecated: 
+\code{\link{diffex_groups_old}()},
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_numbat_heatmaps_old}()},
+\code{\link{make_rb_scna_ideograms_old}()},
+\code{\link{not_sure_what_this_does}()},
+\code{\link{plot_effect_of_filtering_old}()},
+\code{\link{pull_cluster_orders2}()}
+}
+\concept{deprecated}

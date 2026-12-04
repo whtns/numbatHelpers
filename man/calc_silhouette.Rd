@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_52.R
 \name{calc_silhouette}
 \alias{calc_silhouette}
-\title{Perform calc silhouette operation}
+\title{Silhouette widths of the clusterings of one object}
 \usage{
 calc_silhouette(seu_path, assay = "SCT", reduction = "pca", dims = 1:30, ...)
 }
@@ -21,5 +21,5 @@ calc_silhouette(seu_path, assay = "SCT", reduction = "pca", dims = 1:30, ...)
 ggplot2 plot object
 }
 \description{
-Perform calc silhouette operation
+Silhouette widths of the clusterings of one object
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_12.R
 \name{make_table_s01}
 \alias{make_table_s01}
-\title{Perform make table s01 operation}
+\title{Supplementary table S1: per-sample QC summary}
 \usage{
 make_table_s01(study_cell_stats, path = "doc/table_s01.csv")
 }
@@ -12,8 +12,8 @@ make_table_s01(study_cell_stats, path = "doc/table_s01.csv")
 \item{path}{File path}
 }
 \value{
-Function result
+The summary table (also written to \code{path}).
 }
 \description{
-Perform make table s01 operation
+Supplementary table S1: per-sample QC summary
 }

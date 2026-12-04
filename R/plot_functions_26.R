@@ -1,28 +1,35 @@
 # Plot Functions (125)
 
-#' Perform window operation
+#' Sliding windows over a vector
 #'
 #' @param x Parameter for x
 #' @param size Size parameter
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 window <- function(x, size) {
 		lapply(seq_len(length(x) - size + 1), function(i) x[i:(i+size-1)])
 	}
 
-#' Perform differential expression analysis
+#' Clone differential expression within each cluster of one sample
 #'
-#' @param seu_path File path
-#' @param numbat_rds_files File path
-#' @param large_clone_comparisons Parameter for large clone comparisons
-#' @param cluster_dictionary Cluster information
-#' @param location Character string (default: "cis")
-#' @param scna_of_interest Parameter for scna of interest
+#' Like [find_diffex_clones()], but runs each clone comparison separately inside every
+#' cluster, so expression differences driven by cluster composition are separated
+#' from differences within a cell state. Writes the combined table to CSV.
+#'
+#' @param seu_path Path to the sample's Seurat `.rds`.
+#' @param numbat_rds_files Character vector of numbat `.rds` paths for the cohort.
+#' @param large_clone_comparisons Per-sample named list of comparisons such as
+#'   `"2_v_1_1q+" = c("1b")`.
+#' @param cluster_dictionary Per-sample cluster dictionary (see
+#'   [read_cluster_dictionary()]).
+#' @param location `"cis"` (genes inside the segments), `"trans"` or `"all"`.
+#' @param scna_of_interest If set (e.g. `"1q"`), only comparisons for that SCNA.
 #' @param group.by Cluster column used to build `clusters` when the object does
 #'   not already carry it (default "SCT_snn_res.0.6", the resolution the rest of
 #'   the figure pipeline keys on).
 #' @return Path to the diffex CSV, or `NA_character_` when the sample has nothing
 #'   to compare (no numbat run, no clone comparisons, or no usable clusters).
+#' @family differential expression
 #' @export
 find_diffex_bw_clones_for_each_cluster <- function(seu_path, numbat_rds_files, large_clone_comparisons, cluster_dictionary, location = "cis", scna_of_interest = NULL, group.by = "SCT_snn_res.0.6") {
   #
@@ -39,6 +46,8 @@ find_diffex_bw_clones_for_each_cluster <- function(seu_path, numbat_rds_files, l
     warning(sample_id, ": no numbat rds; skipping cluster/clone diffex.")
     return(NA_character_)
   }
+  .check_file(numbat_rds_files[[tumor_id]], "numbat result", arg = "numbat_rds_files")
+  .check_file(seu_path, "Seurat object")
   mynb <- readRDS(numbat_rds_files[[tumor_id]])
 
   seu <- readRDS(seu_path)
@@ -155,12 +164,12 @@ gse_plot_from_cluster_diffex <- function(diffex_path) {
     identity()
 
   
-#' Perform clustering analysis
-#'
-#' @param plot_list Parameter for plot list
-#' @param mylabel Parameter for mylabel
-#' @return Function result
-#' @export
+# Perform clustering analysis
+#
+# @param plot_list Parameter for plot list
+# @param mylabel Parameter for mylabel
+# @return Function result
+# @export
 add_cluster_label <- function(plot_list, mylabel) {
     map(plot_list, ~ {
       .x + labs(subtitle = mylabel)
@@ -174,11 +183,11 @@ add_cluster_label <- function(plot_list, mylabel) {
     purrr::compact()
 
   
-#' Create a plot visualization
-#'
-#' @param plot_list Parameter for plot list
-#' @return ggplot2 plot object
-#' @export
+# Create a plot visualization
+#
+# @param plot_list Parameter for plot list
+# @return ggplot2 plot object
+# @export
 drop_empty_plots <- function(plot_list) {
     #
     plot_content <-
@@ -208,6 +217,40 @@ drop_empty_plots <- function(plot_list) {
   return(gse_plots)
 }
 
+#' Figure of clone distribution across clusters
+#'
+#' Draws heatmap, phase scatter and clone-distribution panels for one sample and writes a PDF.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param nb_paths Character vector of numbat `.rds` paths; the one matching this sample's
+#'   accession is used.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.bys Clustering columns to draw.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param min_cells_per_cluster Clusters with fewer cells are dropped.
+#' @param return_plots If `TRUE`, return the plot objects instead of the output path.
+#' @param split_columns Metadata column used to split heatmap columns.
+#' @param wo_nb If `TRUE`, skip the numbat panels.
+#' @param plot_path Output file path for the plot.
+#' @param heatmap_groups Metadata columns drawn as heatmap annotations.
+#' @param heatmap_arrangement Metadata columns used to order heatmap columns.
+#' @param file_id Key for the cluster-orders table; defaults to the file name of `seu_path`.
+#' @return The output PDF path (or the plots if `return_plots = TRUE`).
+#' @family cell cycle and clusters
+#' @export
 make_clone_distribution_figure <- function(seu_path = NULL, cluster_order = NULL, nb_paths = NULL, clone_simplifications = NULL, group.bys = "SCT_snn_res.0.6", group.by = "SCT_snn_res.0.6", assay = "SCT", height = 10, width = 18, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL, large_clone_comparisons = NULL, scna_of_interest = "1q", min_cells_per_cluster = 50, return_plots = FALSE, split_columns = "clusters", wo_nb = FALSE, plot_path = NULL, heatmap_groups = c("G2M.Score", "S.Score", "scna", "clusters"), heatmap_arrangement = c("clusters", "scna"), file_id = NULL) {
 	kept_phases <- kept_phases %||% phase_levels
 	

@@ -1,13 +1,13 @@
 # Plot Functions (145)
 
-#' Perform clustering analysis
+#' Chi-squared test of clone composition across daughter clusters
 #'
 #' @param seu Seurat object
 #' @param daughter_clusters Cluster information
 #' @param resolution Parameter for resolution
 #' @param from_clust Parameter for from clust
 #' @param assay Character string (default: "SCT")
-#' @return Function result
+#' @return A table of chi-squared test results.
 #' @export
 # Performance optimizations applied:
 # - map_bind_rows: Use map_dfr() instead of map() %>% bind_rows() for better performance
@@ -67,13 +67,19 @@ chi_sq_daughter_clusters <- function(seu, daughter_clusters, resolution, from_cl
   }
 }
 
-#' Perform clustering analysis
+#' Read cluster orders from a JSON file (deprecated)
+#'
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1 in favour of [pull_cluster_orders()]; it still works but warns when called directly.
 #'
 #' @param json_file File path
 #' @return List object
+#' @family deprecated
 #' @export
 pull_cluster_orders2 <- function(json_file = "data/scna_cluster_order.json") {
-
+  lifecycle::deprecate_soft("0.1.1", "pull_cluster_orders2()", "pull_cluster_orders()")
   cluster_ids <- jsonlite::fromJSON(json_file, simplifyDataFrame = TRUE) %>%
     as_tibble() %>%
     group_by(resolution, file_id) %>%

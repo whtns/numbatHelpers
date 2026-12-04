@@ -1,10 +1,10 @@
 # Plot Functions (151)
 
-#' Perform print table tally operation
+#' Print a tally table
 #'
 #' @param comparison_id Parameter for comparison id
 #' @param myvec Parameter for myvec
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 # Performance optimizations applied:
 # - long_pipe_chain: Consider breaking into intermediate variables for readability and debugging
@@ -145,7 +145,7 @@ poster_plot_markers <- function(seu, metavar = "batch", num_markers = 5, selecte
   return(list(plot = markerplot, markers = marker_table))
 }
 
-#' Perform calc silhouette operation
+#' Silhouette widths of the clusterings of one object
 #'
 #' @param seu_path File path
 #' @param assay Character string (default: "SCT")
@@ -226,10 +226,10 @@ calc_silhouette <- function(seu_path, assay = "SCT", reduction = "pca", dims = 1
   return(plot_path)
 }
 
-#' Perform find genes by arm operation
+#' Assign genes to chromosome arms
 #'
 #' @param gene_list Gene names or identifiers
-#' @return Function result
+#' @return A data frame of genes with their chromosome arm.
 #' @export
 find_genes_by_arm <- function(gene_list) {
 	cc_genes <- gene_list %>%
@@ -249,9 +249,9 @@ find_genes_by_arm <- function(gene_list) {
 		dplyr::select(seqnames, arm, everything())
 }
 
-#' Perform find cc genes by arm operation
+#' Assign cell-cycle genes to chromosome arms
 #'
-#' @return Function result
+#' @return A data frame of cell-cycle genes with their chromosome arm.
 #' @export
 find_cc_genes_by_arm <- function() {
   cc_genes <- Seurat::cc.genes.updated.2019 %>%
@@ -271,6 +271,16 @@ find_cc_genes_by_arm <- function() {
     dplyr::select(seqnames, arm, everything())
 }
 
+#' FeaturePlot of a sample with numbat clones
+#'
+#' Reads `output/seurat/<id>_seu.rds`, applies [filter_sample_qc()], adds the numbat clones and
+#'   calls `Seurat::FeaturePlot()`.
+#'
+#' @param numbat_rds_file Path to one numbat result saved as `.rds` (`*_numbat.rds`).
+#' @param ... Passed to `Seurat::FeaturePlot()` (e.g. `features`).
+#' @return A ggplot.
+#' @family Seurat QC and filtering
+#' @export
 plot_feature_in_seu <- function(numbat_rds_file, ...) {
   sample_id <- str_extract(numbat_rds_file, "SR[RX][0-9]+")
 
@@ -296,6 +306,16 @@ plot_feature_in_seu <- function(numbat_rds_file, ...) {
   Seurat::FeaturePlot(seu, ...)
 }
 
+#' Pearl plot of clones across clusters
+#'
+#' Draws the clone-by-cluster pearl plot for one sample.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param var_y Metadata column plotted on the y axis.
+#' @return A ggplot.
+#' @family cell cycle and clusters
+#' @export
 plot_clone_pearls <- function(seu_path, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), var_y = "clusters") {
 	file_id <- fs::path_file(seu_path)
 	
@@ -365,6 +385,23 @@ plot_clone_pearls <- function(seu_path, phase_levels = c("pm", "g1", "g1_s", "s"
   )
 }
 
+#' Cell-cycle distribution of clones
+#'
+#' Plots how the clones of the `scna_of_interest` comparison distribute over the levels of
+#'   `var_y` (by default phase).
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param var_y Metadata column plotted on the y axis.
+#' @param summary_function `"total"` or `"partial"` summary.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param labeled_values Levels of `var_y` to label.
+#' @param var_y_levels Order of `var_y` levels; defaults to the factor levels.
+#' @return A list of ggplots.
+#' @family cell cycle and clusters
+#' @export
 plot_clone_cc_plots <- function(seu_path, large_clone_comparisons = NULL, scna_of_interest = "1q", var_y = "phase_level", summary_function = c("total", "partial"), kept_phases = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m"), labeled_values = c("g2_m"), var_y_levels = NULL) {
 	
 	summary_function = match.arg(summary_function)
@@ -494,6 +531,23 @@ plot_clone_cc_plots <- function(seu_path, large_clone_comparisons = NULL, scna_o
   return(mypatch)
 }
 
+#' Cell-cycle scatter coloured by cluster
+#'
+#' Plots S vs G2M scores per cell, coloured by `color.by`, optionally faceted by cluster.
+#'
+#' @param object A Seurat object.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param label Text inserted into the output file name.
+#' @param color.by Metadata column for point colour.
+#' @param mytitle Plot title.
+#' @param faceted Facet by cluster.
+#' @param pt.size Point size.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @return A ggplot or patchwork.
+#' @family cell cycle and clusters
+#' @export
 plot_cc <- function(object = NULL, group.by = "gene_snn_res.0.6", assay = "gene",
                     label = "_filtered_", color.by = "batch", mytitle = "Title",
                     faceted = TRUE, pt.size = 1, phase_levels = c(
@@ -601,6 +655,19 @@ plot_cc <- function(object = NULL, group.by = "gene_snn_res.0.6", assay = "gene"
 }
 
 
+#' Tile images into one PDF
+#'
+#' Reads images with magick and writes a montage to
+#'   `results/<numbat_dir>/<sample_id>_<label>.pdf`.
+#'
+#' @param plot_files Image or PDF files to tile.
+#' @param sample_id Sample identifier (e.g. `"SRX10264523"`).
+#' @param numbat_dir Directory holding numbat output.
+#' @param tile magick tile geometry, e.g. `"6"` or `"4x"`.
+#' @param label Text inserted into the output file name.
+#' @return The output PDF path.
+#' @family paper figures and tables
+#' @export
 montage_images <- function(plot_files, sample_id, numbat_dir = "numbat_sridhar", tile = "6", label = "montage") {
   #
   plot_images <- magick::image_read(plot_files, density = 600)
@@ -617,20 +684,57 @@ montage_images <- function(plot_files, sample_id, numbat_dir = "numbat_sridhar",
 }
 
 
+#' Supplementary table S9
+#'
+#' Alias of [make_table_s07()] (same layout).
+#'
+#' @inheritParams make_table_s07
+#' @return See [make_table_s07()].
+#' @family paper figures and tables
+#' @export
 make_table_s09 <- make_table_s07
 
+#' Supplementary table S10
+#'
+#' Alias of [make_table_s07()] (same layout).
+#'
+#' @inheritParams make_table_s07
+#' @return See [make_table_s07()].
+#' @family paper figures and tables
+#' @export
 make_table_s10 <- make_table_s07
 
 
 #' Collate per-sample summary PDFs from multiple figure targets
 #'
-#' @param sample_id SRX sample identifier
-#' @param clone_tree_files Character vector of debranched clone tree PDF paths
-#' @param fig_s03a_files Character vector of unfiltered numbat heatmap PDF paths
-#' @param numbat_expression_files Character vector of numbat expression PDF paths
-#' @param numbat_bulk_clone_files Character vector of numbat bulk clone PDF paths
-#' @param tile magick montage tile layout (default "4x")
 #' @param density Render density in DPI (default 300)
+#' @param ideogram_res_s06a_unfiltered Character vector (or list) of the per-sample PDF paths
+#'   for this panel; files are matched to the sample by accession.
+#' @param ideogram_res_s06a_filtered Character vector (or list) of the per-sample PDF paths for
+#'   this panel; files are matched to the sample by accession.
+#' @param unfiltered_clone_tree_files Character vector (or list) of the per-sample PDF paths
+#'   for this panel; files are matched to the sample by accession.
+#' @param unfiltered_clone_trees_segments_files Character vector (or list) of the per-sample
+#'   PDF paths for this panel; files are matched to the sample by accession.
+#' @param filtered_clone_tree_files Character vector (or list) of the per-sample PDF paths for
+#'   this panel; files are matched to the sample by accession.
+#' @param filtered_clone_trees_segments_files Character vector (or list) of the per-sample PDF
+#'   paths for this panel; files are matched to the sample by accession.
+#' @param fig_s03a_unfiltered_plots Character vector (or list) of the per-sample PDF paths for
+#'   this panel; files are matched to the sample by accession.
+#' @param fig_s03a_subset_plots Character vector (or list) of the per-sample PDF paths for this
+#'   panel; files are matched to the sample by accession.
+#' @param unfiltered_numbat_expression Character vector (or list) of the per-sample PDF paths
+#'   for this panel; files are matched to the sample by accession.
+#' @param filtered_numbat_expression Character vector (or list) of the per-sample PDF paths for
+#'   this panel; files are matched to the sample by accession.
+#' @param unfiltered_numbat_bulk_clones Character vector (or list) of the per-sample PDF paths
+#'   for this panel; files are matched to the sample by accession.
+#' @param filtered_numbat_bulk_clones Character vector (or list) of the per-sample PDF paths
+#'   for this panel; files are matched to the sample by accession.
+#' @param filtering_cell_counts_table Optional path to the filtering cell-count CSV (see
+#'   [generate_filtering_cell_counts()]).
+#' @param cell_depth_sqlite SQLite database holding per-cell read depth.
 #' @return Path to the combined per-sample PDF
 #' @export
 collate_sample_summary <- function(ideogram_res_s06a_unfiltered,

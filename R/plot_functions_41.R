@@ -1,6 +1,6 @@
 # Plot Functions (140)
 
-#' Perform ora effect of regression operation
+#' Over-representation analysis of regression effects
 #'
 #' @param filtered_seu_path File path
 #' @param regressed_seu_path File path
@@ -105,11 +105,11 @@ ora_effect_of_regression <- function(filtered_seu_path, regressed_seu_path, reso
   return(plot_list)
 }
 
-#' Perform split label line operation
+#' Break a comma-separated label over several lines
 #'
 #' @param label Parameter for label
 #' @param n_comma_values Parameter for n comma values
-#' @return Function result
+#' @return A single string with line breaks.
 #' @export
 split_label_line <- function(label, n_comma_values = 2) {
   if (is.na(label)) return(NA_character_)
@@ -233,13 +233,13 @@ score_binary_celltype_clusters <- function(seu, celltype_markers) {
   seu <- seurat_cluster(seu, resolution = 2.0)
 
   
-#' Perform clustering analysis
-#'
-#' @param upper_quartile Parameter for upper quartile
-#' @param cluster_name Cluster information
-#' @param seu Seurat object
-#' @return Function result
-#' @export
+# Perform clustering analysis
+#
+# @param upper_quartile Parameter for upper quartile
+# @param cluster_name Cluster information
+# @param seu Seurat object
+# @return Function result
+# @export
 pick_max_cluster <- function(upper_quartile, cluster_name, seu) {
   
   
@@ -265,6 +265,16 @@ pick_max_cluster <- function(upper_quartile, cluster_name, seu) {
 }
 
 
+#' Relabel numbat mutation-graph edges with SCNA names
+#'
+#' Replaces the segment ids on the edges of `mynb$mut_graph` with the chromosome names in
+#'   `rb_scnas`.
+#'
+#' @param mynb A numbat result object.
+#' @param rb_scnas Named vector: chromosome name to SCNA label.
+#' @return The modified numbat object.
+#' @family clone labels and SCNA tables
+#' @export
 simplify_gt <- function(mynb, rb_scnas = c("1" = "1q", "2" = "2p", "6" = "6p", "8" = "8p", "11" = "11p", "13" = "13q", "16" = "16q")) {
   mynb$mut_graph
 
@@ -292,8 +302,20 @@ simplify_gt <- function(mynb, rb_scnas = c("1" = "1q", "2" = "2p", "6" = "6p", "
   return(mynb)
 }
 
+#' Find numbat result files
+#'
+#' Lists every `<accession>_numbat.rds` under `numbat_dir` (recursively), named by accession.
+#'
+#' @param numbat_dir Directory holding numbat output.
+#' @param kept_samples Accessions to keep; `NULL` keeps all.
+#' @return A named character vector of paths (empty, with a warning, if none are found).
+#' @family numbat I/O
 #' @export
+#' @examples
+#' retrieve_numbat_rds_files(numbatHelpers_example())
+#' retrieve_numbat_rds_files(numbatHelpers_example(), kept_samples = "SRX0000001")
 retrieve_numbat_rds_files <- function(numbat_dir = "output/numbat_sridhar", kept_samples = NULL) {
+  .check_dir(numbat_dir, "numbat output directory")
   numbat_rds_files <- fs::dir_ls(numbat_dir, regexp = ".*SR[RX][0-9]*_numbat.rds", recurse = TRUE) %>%
     set_names(stringr::str_extract(., "SR[RX][0-9]+"))
 
@@ -301,9 +323,27 @@ retrieve_numbat_rds_files <- function(numbat_dir = "output/numbat_sridhar", kept
     numbat_rds_files <- numbat_rds_files[names(numbat_rds_files) %in% kept_samples]
   }
 
+  if (length(numbat_rds_files) == 0) {
+    cli::cli_warn(c(
+      "No numbat results found in {.path {numbat_dir}}{if (!is.null(kept_samples)) ' for the requested samples' else ''}.",
+      "i" = "Looked for files named {.file <SRR|SRX accession>_numbat.rds}, searching subdirectories."
+    ))
+  }
+
   return(numbat_rds_files)
 }
 
+#' Integrate several tumours' numbat-annotated objects
+#'
+#' Reads the numbat-annotated object of each sample in `kept_samples`, integrates them with
+#'   seuratTools and saves the result.
+#'
+#' @param numbat_dir Directory holding numbat output.
+#' @param kept_samples Accessions to keep; `NULL` keeps all.
+#' @param cluster_dictionary Per-sample cluster dictionary (see [read_cluster_dictionary()]).
+#' @return The output path.
+#' @family integration
+#' @export
 seu_integrate_rbs <- function(numbat_dir = "output/numbat_sridhar", kept_samples = c("SRX11133594", "SRX11133593", "SRX11133592"), cluster_dictionary = cluster_dictionary) {
   numbat_rds_files <- retrieve_numbat_rds_files(numbat_dir, kept_samples)
 
@@ -321,6 +361,14 @@ seu_integrate_rbs <- function(numbat_dir = "output/numbat_sridhar", kept_samples
 }
 
 
+#' Distance between clones in PCA space
+#'
+#' Averages PCA embeddings per clone and returns a correlation distance between clones.
+#'
+#' @param seu A Seurat object.
+#' @return A `dist` object.
+#' @family cell cycle and clusters
+#' @export
 score_pca <- function(seu) {
   mygroups <- seu$clone_opt %>%
     tibble::enframe("cell", "group")

@@ -27,7 +27,7 @@ convert_v5_to_v3 <- function(seu_v5) {
   return(seu_v3)
 }
 
-#' Perform seu factor heatmap operation
+#' Heatmap of factor (k-means/NMF) scores per cell
 #'
 #' @param seu Seurat object
 #' @param features Parameter for features
@@ -42,7 +42,7 @@ convert_v5_to_v3 <- function(seu_v5) {
 #' @param embedding Character string (default: "pca")
 #' @param factor_cols Color specification
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return A ComplexHeatmap object.
 #' @export
 seu_factor_heatmap <- function(seu, features = NULL, group.by = "ident", cells = NULL,
                                layer = "scale.data", assay = NULL, group.bar.height = 0.01,
@@ -60,11 +60,11 @@ seu_factor_heatmap <- function(seu, features = NULL, group.by = "ident", cells =
     "average", "mcquitty", "median", "centroid", "ward.D2"
   ))) {
     
-#' Perform clustering analysis
-#'
-#' @param m Parameter for m
-#' @return Function result
-#' @export
+# Perform clustering analysis
+#
+# @param m Parameter for m
+# @return Function result
+# @export
 cluster_columns <- function(m) {
       as.dendrogram(cluster::agnes(m),
         method = col_arrangement
@@ -125,12 +125,12 @@ cluster_columns <- function(m) {
   )
   return(hm)
 }
-#' Add annotations to data
+#' Cell-cycle scoring without 1q genes
 #'
 #' @param seu Seurat object
 #' @param organism Character string (default: "human")
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return The Seurat object with S and G2M scores computed from cell-cycle genes outside 1q.
 #' @export
 annotate_cell_cycle_without_1q <- function(seu, organism = "human", ...) {
   cc_genes_by_arm <- find_cc_genes_by_arm() |>

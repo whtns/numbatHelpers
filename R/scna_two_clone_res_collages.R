@@ -66,7 +66,7 @@
 #' table of `batch_hashes.sqlite` (keyed on the source `.rds`, alongside the
 #' other per-cell numerics in `cell_qc_values`). Two reasons:
 #'
-#' * `hypoxia_score` is rescaled to [0, 1] over whatever cells it is computed on.
+#' * `hypoxia_score` is rescaled to \[0, 1\] over whatever cells it is computed on.
 #'   Scoring a two-clone subset would put its 0 and 1 at the subset's extremes,
 #'   so no two panels -- and neither of the two-clone / all-clone views of the
 #'   same sample -- would share a scale. Score the full object, then subset.

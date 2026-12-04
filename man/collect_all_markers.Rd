@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_29.R
 \name{collect_all_markers}
 \alias{collect_all_markers}
-\title{Perform collect all markers operation}
+\title{Cluster markers for every sample, written to Excel}
 \usage{
 collect_all_markers(numbat_rds_files, excel_output = "results/markers.xlsx")
 }
@@ -12,8 +12,8 @@ collect_all_markers(numbat_rds_files, excel_output = "results/markers.xlsx")
 \item{excel_output}{Character string (default: "results/markers.xlsx")}
 }
 \value{
-Function result
+The output \code{.xlsx} path.
 }
 \description{
-Perform collect all markers operation
+Cluster markers for every sample, written to Excel
 }

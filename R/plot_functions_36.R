@@ -27,12 +27,12 @@ plot_scna_violins <- function(., readRDS, FeaturePlot, .x, .y, VlnPlot) {
   # samples_16q <- c("SRX11133588", "SRX11133585", "SRX11133592")
 
   
-#' Generate a feature plot
-#'
-#' @param sample_ids Parameter for sample ids
-#' @param features Parameter for features
-#' @return ggplot2 plot object
-#' @export
+# Generate a feature plot
+#
+# @param sample_ids Parameter for sample ids
+# @param features Parameter for features
+# @return ggplot2 plot object
+# @export
 plot_markers_featureplot <- function(sample_ids, features) {
     #
 
@@ -318,15 +318,15 @@ score_and_vlnplot_seu <- function(seu_path, nb_path, clone_simplifications, gene
   # cluster_seu <- seu[,!is.na(seu$leiden)]
 
   
-#' Perform pub violin operation
-#'
-#' @param score.by Character string (default: "subtype2")
-#' @param group.by Character string (default: "scna")
-#' @param seu Seurat object
-#' @param y_lim Parameter for y lim
-#' @param step Parameter for step
-#' @return Function result
-#' @export
+# Publication-style violin plot of a score by group
+#
+# @param score.by Character string (default: "subtype2")
+# @param group.by Character string (default: "scna")
+# @param seu Seurat object
+# @param y_lim Parameter for y lim
+# @param step Parameter for step
+# @return The result (see Description).
+# @export
 pub_violin <- function(score.by = "subtype2", group.by = "scna", seu, y_lim = 0.4, step = 0.1) {
     mydf <- seu@meta.data %>%
       tibble::rownames_to_column("cell") %>%
@@ -380,6 +380,21 @@ pub_violin <- function(score.by = "subtype2", group.by = "scna", seu, y_lim = 0.
   return(scna_vln_plot_path)
 }
 
+#' Draw numbat's standard plots for one run
+#'
+#' For each iteration, writes the bulk-clone, bulk-subtree, expression and phylo-heatmap PNGs
+#'   into `numbat_dir`.
+#'
+#' @param numbat_dir One sample's numbat output directory.
+#' @param num_iter Number of numbat iterations to plot.
+#' @param min_LLR Minimum log-likelihood ratio for a segment to be shown.
+#' @param genome Genome build (`"hg38"` or `"hg19"`).
+#' @param init_k Initial number of clusters used in the run.
+#' @param gtf Gene annotation (numbat `gtf_hg38`).
+#' @param overwrite Overwrite existing plots.
+#' @return Called for its side effects (PNG files).
+#' @family numbat I/O
+#' @export
 make_all_numbat_plots <- function(numbat_dir, num_iter = 2, min_LLR = 2, genome = "hg38", init_k = 3, gtf = gtf_hg38, overwrite = FALSE) {
   sample_id <- path_file(numbat_dir)
 
@@ -475,7 +490,29 @@ make_all_numbat_plots <- function(numbat_dir, num_iter = 2, min_LLR = 2, genome 
   return("success!")
 }
 
+#' Marker heatmap from explicit gene lists (deprecated)
+#'
+#' @description
+#' **Deprecated.**
+#'
+#' Deprecated in 0.1.1 in favour of [heatmap_marker_genes()]; it still works but warns when called directly.
+#'
+#' Draws the genes in `gene_lists` that are variable features as a ComplexHeatmap. Deprecated:
+#'   use [heatmap_marker_genes()] or [seu_complex_heatmap()].
+#'
+#' @param seu A Seurat object.
+#' @param gene_lists Named list of gene-symbol vectors (one module score per element).
+#' @param label Text inserted into the output file name.
+#' @param marker_col Name of the clustering whose markers are read from `seu@misc$markers`.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param col_arrangement Metadata columns used to order heatmap columns.
+#' @param split_columns Metadata column used to split heatmap columns.
+#' @param ... Passed on to the underlying function.
+#' @return A ggplot (via ggplotify) of the heatmap.
+#' @family deprecated
+#' @export
 heatmap_marker_genes_debug <- function(seu, gene_lists, label = "", marker_col = "clusters", group.by = c("clusters", "scna", "hypoxia1", "hypoxia2"), col_arrangement = c("clusters", "hypoxia1"), split_columns = "clusters", ...) {
+  lifecycle::deprecate_soft("0.1.1", "heatmap_marker_genes_debug()", "heatmap_marker_genes()")
     
     test0 <- 
         gene_lists |> 
@@ -515,6 +552,23 @@ heatmap_marker_genes_debug <- function(seu, gene_lists, label = "", marker_col =
     return(heatmap_file)
 }
 
+#' Heatmap of cluster marker genes with subtype scores
+#'
+#' Scores the gene lists as modules, picks the top presto markers per cluster that are in
+#'   `common_genes`, and draws a ComplexHeatmap.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param common_genes Data frame with a `Gene.Name` column (and optionally `mp`) of genes to
+#'   consider.
+#' @param gene_lists Named list of gene-symbol vectors (one module score per element).
+#' @param label Text inserted into the output file name.
+#' @param sample_id Sample identifier (e.g. `"SRX10264523"`).
+#' @param marker_col Name of the clustering whose markers are read from `seu@misc$markers`.
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param col_arrangement Metadata columns used to order heatmap columns.
+#' @return A ggplot (via ggplotify) of the heatmap.
+#' @family heatmaps and clone trees
+#' @export
 heatmap_marker_genes <- function(seu_path, common_genes, gene_lists, label = "", sample_id = NULL, marker_col = "SCT_snn_res.0.4", group.by = c("SCT_snn_res.0.4", "scna", "subtype1", "subtype2"), col_arrangement = c("SCT_snn_res.0.4", "scna")) {
   #
   if (is.null(sample_id)) {
@@ -563,6 +617,21 @@ heatmap_marker_genes <- function(seu_path, common_genes, gene_lists, label = "",
   return(heatmap_file)
 }
 
+#' Differential expression between two divergent clusters
+#'
+#' Runs [make_cluster_comparison()] for each clone comparison of the tumour whose clones are
+#'   present in `seu`.
+#'
+#' @param sample_id Sample identifier (e.g. `"SRX10264523"`).
+#' @param tumor_id Tumour accession (e.g. `"SRX10264523"`).
+#' @param seu A Seurat object.
+#' @param mynb A numbat result object.
+#' @param to_SCT_snn_res. Clustering column holding `to_clust`.
+#' @param to_clust The two clusters to compare.
+#' @param clone_comparisons Named list (per sample) of clone comparisons such as `"2_v_1_1q+"`.
+#' @return A list of differential-expression results, one per comparison.
+#' @family differential expression
+#' @export
 find_diffex_bw_divergent_clusters <- function(sample_id, tumor_id, seu, mynb, to_SCT_snn_res. = "SCT_snn_res.1", to_clust = c("1", "10"), clone_comparisons) {
   possible_make_cluster_comparison <- possibly(make_cluster_comparison)
 
@@ -584,6 +653,19 @@ find_diffex_bw_divergent_clusters <- function(sample_id, tumor_id, seu, mynb, to
   return(diffex)
 }
 
+#' Clone differential expression within each cluster of an integrated object
+#'
+#' For each cluster of an integrated object, runs the clone comparisons in `clone_comparisons`
+#'   against the numbat results of `kept_samples`.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param kept_samples Accessions to keep; `NULL` keeps all.
+#' @param clone_comparisons Named list of comparisons, each a vector of segment ids.
+#' @param location Which genes to test: `"cis"` (inside the SCNA), `"trans"` or `"all"`.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @return A nested list of differential-expression tables (cluster, then comparison).
+#' @family differential expression
+#' @export
 find_diffex_bw_clones_for_each_cluster_integrated <- function(seu_path, kept_samples = c("SRX11133594", "SRX11133593", "SRX11133592"), clone_comparisons = list("2_v_1_16q-" = c("16c", "16b"), "3_v_2_1q+" = c("1b")), location = "cis", scna_of_interest = "1q") {
 
   seu <- readRDS(seu_path)
@@ -631,6 +713,16 @@ find_diffex_bw_clones_for_each_cluster_integrated <- function(seu_path, kept_sam
   return(diffex_path)
 }
 
+#' Remove unwanted cell types from a Seurat object
+#'
+#' Drops cells whose `type` is in `bad_cell_types` and saves the result next to the input as
+#'   `*_dropped_cells_seu.rds`.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param bad_cell_types Cell types (values of `seu$type`) to remove.
+#' @return The input `seu_path` (unchanged, for targets chaining).
+#' @family Seurat QC and filtering
+#' @export
 drop_bad_cells <- function(seu_path, bad_cell_types = c("RPCs", "Late RPCs", c("Red Blood Cells", "Microglia", "Muller Glia", "RPE", "Horizontal Cells", "Rod Bipolar Cells", "Pericytes", "Bipolar Cells", "Astrocytes", "Endothelial", "Schwann", "Fibroblasts"))) {
   seu <- readRDS(seu_path)
 

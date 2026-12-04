@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_29.R
 \name{browse_celltype_expression}
 \alias{browse_celltype_expression}
-\title{Perform browse celltype expression operation}
+\title{Browse cell-type marker expression}
 \usage{
 browse_celltype_expression(sridhar_seu, symbol)
 }
@@ -15,5 +15,5 @@ browse_celltype_expression(sridhar_seu, symbol)
 Data frame
 }
 \description{
-Perform browse celltype expression operation
+Browse cell-type marker expression
 }

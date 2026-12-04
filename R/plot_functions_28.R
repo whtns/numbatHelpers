@@ -1,3 +1,11 @@
+#' Read the manual cell-exclusion workbook
+#'
+#' Reads every sheet of an Excel workbook of cells to remove.
+#'
+#' @param cell_remove_file Path to the `.xlsx` workbook.
+#' @return A named list of data frames, one per sheet.
+#' @family Seurat QC and filtering
+#' @export
 read_cells_to_remove <- function(cell_remove_file = "data/cells_to_remove_final.xlsx") {
   mysheets <- excel_sheets(cell_remove_file) %>%
     set_names(.)
@@ -10,12 +18,12 @@ read_cells_to_remove <- function(cell_remove_file = "data/cells_to_remove_final.
 }
 
 # Plot Functions (127)
-#' Perform make pdf montages operation
+#' Montage numbat plots and heatmaps per sample
 #'
 #' @param plot_files File path
 #' @param heatmaps Parameter for heatmaps
 #' @param tile Character string (default: "6")
-#' @return Function result
+#' @return The montage PDF paths.
 #' @export
 make_pdf_montages <- function(plot_files, heatmaps, tile = "6") {
   numbat_dir <-
@@ -39,12 +47,12 @@ make_pdf_montages <- function(plot_files, heatmaps, tile = "6") {
   return(montage_paths)
 }
 
-#' Perform make expression heatmap comparison operation
+#' Pair numbat expression plots with heatmaps in one PDF
 #'
 #' @param large_numbat_pdfs Parameter for large numbat pdfs
 #' @param heatmaps Parameter for heatmaps
 #' @param montage_path File path
-#' @return Function result
+#' @return The output PDF path.
 #' @export
 make_expression_heatmap_comparison <- function(large_numbat_pdfs, heatmaps, montage_path = "results/expr_heatmap_comparison.pdf") {
   numbat_dir <-

@@ -18,14 +18,8 @@ plot_scna_violins(., readRDS, FeaturePlot, .x, .y, VlnPlot)
 \item{.y}{Parameter for .y}
 
 \item{VlnPlot}{Parameter for VlnPlot}
-
-\item{sample_ids}{Parameter for sample ids}
-
-\item{features}{Parameter for features}
 }
 \value{
-ggplot2 plot object
-
 ggplot2 plot object
 }
 \description{

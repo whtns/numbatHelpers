@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_26.R
 \name{find_diffex_bw_clones_for_each_cluster}
 \alias{find_diffex_bw_clones_for_each_cluster}
-\title{Perform differential expression analysis}
+\title{Clone differential expression within each cluster of one sample}
 \usage{
 find_diffex_bw_clones_for_each_cluster(
   seu_path,
@@ -10,25 +10,45 @@ find_diffex_bw_clones_for_each_cluster(
   large_clone_comparisons,
   cluster_dictionary,
   location = "cis",
-  scna_of_interest = NULL
+  scna_of_interest = NULL,
+  group.by = "SCT_snn_res.0.6"
 )
 }
 \arguments{
-\item{seu_path}{File path}
+\item{seu_path}{Path to the sample's Seurat \code{.rds}.}
 
-\item{numbat_rds_files}{File path}
+\item{numbat_rds_files}{Character vector of numbat \code{.rds} paths for the cohort.}
 
-\item{large_clone_comparisons}{Parameter for large clone comparisons}
+\item{large_clone_comparisons}{Per-sample named list of comparisons such as
+\code{"2_v_1_1q+" = c("1b")}.}
 
-\item{cluster_dictionary}{Cluster information}
+\item{cluster_dictionary}{Per-sample cluster dictionary (see
+\code{\link[=read_cluster_dictionary]{read_cluster_dictionary()}}).}
 
-\item{location}{Character string (default: "cis")}
+\item{location}{\code{"cis"} (genes inside the segments), \code{"trans"} or \code{"all"}.}
 
-\item{scna_of_interest}{Parameter for scna of interest}
+\item{scna_of_interest}{If set (e.g. \code{"1q"}), only comparisons for that SCNA.}
+
+\item{group.by}{Cluster column used to build \code{clusters} when the object does
+not already carry it (default "SCT_snn_res.0.6", the resolution the rest of
+the figure pipeline keys on).}
 }
 \value{
-Differential expression results
+Path to the diffex CSV, or \code{NA_character_} when the sample has nothing
+to compare (no numbat run, no clone comparisons, or no usable clusters).
 }
 \description{
-Perform differential expression analysis
+Like \code{\link[=find_diffex_clones]{find_diffex_clones()}}, but runs each clone comparison separately inside every
+cluster, so expression differences driven by cluster composition are separated
+from differences within a cell state. Writes the combined table to CSV.
 }
+\seealso{
+Other differential expression: 
+\code{\link{clone_diff_per_cluster}()},
+\code{\link{find_diffex_bw_clones_for_each_cluster_integrated}()},
+\code{\link{find_diffex_bw_divergent_clusters}()},
+\code{\link{find_diffex_clones}()},
+\code{\link{make_volcano_plots}()},
+\code{\link{plot_gene_clone_trend}()}
+}
+\concept{differential expression}

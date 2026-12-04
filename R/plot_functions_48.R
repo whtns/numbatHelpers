@@ -24,17 +24,35 @@ save_cc_space_plot_from_path <- function(seu_path, clone_simplifications, label 
   return(plot_path)
 }
 
-#' Create a plot visualization
+#' Plot numbat's clone tree for the cells of an object
 #'
-#' @param seu Seurat object
-#' @param tumor_id Parameter for tumor id
-#' @param nb_path File path
-#' @param clone_simplifications Parameter for clone simplifications
-#' @param sample_id Parameter for sample id
-#' @param ... Additional arguments passed to other functions
-#' @return ggplot2 plot object
+#' Draws numbat's mutation history (clone tree), restricted to the clones present in
+#' `clone_df`, with edges relabelled by SCNA names from `clone_simplifications`. The
+#' numbat object is copied first, so the caller's object is not modified.
+#'
+#' @param clone_df A data frame with `cell` and `clone_opt`, or a Seurat object
+#'   (its metadata is used).
+#' @param tumor_id Tumour accession; picks `clone_simplifications[[tumor_id]]` and
+#'   titles the plot when `sample_id` is `NULL`.
+#' @param nb_path Path to a `*_numbat.rds`, or a numbat object (R6) already in memory.
+#' @param clone_simplifications Named list mapping SCNA labels to numbat segment ids
+#'   (as from [compute_clone_simplifications()]), either for this tumour or a
+#'   per-tumour list of them; `NULL` keeps numbat's segment ids.
+#' @param sample_id Plot title; defaults to `tumor_id`.
+#' @param show_distance If `TRUE`, scale edges by the number of events.
+#' @param ... Passed to numbat's `plot_mut_history()`.
+#' @return A ggplot, or `NULL` (with a warning) if `clone_df` has no `clone_opt`.
+#' @family heatmaps and clone trees
 #' @export
+#' @examples
+#' \dontrun{
+#' seu <- readRDS("output/seurat/SRX10264523_filtered_seu.rds")
+#' nb_file <- "output/numbat_sridhar/SRX10264523_numbat.rds"
+#' plot_clone_tree(seu, "SRX10264523", nb_file,
+#'                 clone_simplifications = compute_clone_simplifications(nb_file))
+#' }
 plot_clone_tree <- function(clone_df, tumor_id, nb_path, clone_simplifications = NULL, sample_id = NULL, show_distance = FALSE, ...) {
+  if (is.character(nb_path)) .check_file(nb_path, "numbat result", allow_na = FALSE)
   # Accept a Seurat object as well as a cell/clone_opt data frame. Several callers
   # (e.g. plot_seu_marker_heatmap) pass `seu` directly; colnames(seu) are cell
   # barcodes, so the clone_opt check below always failed and returned NULL, which
@@ -299,13 +317,13 @@ find_all_diffex_from_clustree <- function(table_set, debranched_seus, ...) {
   mynb <- readRDS(glue("output/numbat_sridhar/{tumor_id}_numbat.rds"))
 
   
-#' Perform check table set operation
-#'
-#' @param to_clust Parameter for to clust
-#' @param to_SCT_snn_res. Parameter for to SCT snn res.
-#' @param seu Seurat object
-#' @return Function result
-#' @export
+# Check that a set of clusters exists at a resolution
+#
+# @param to_clust Parameter for to clust
+# @param to_SCT_snn_res. Parameter for to SCT snn res.
+# @param seu Seurat object
+# @return The result (see Description).
+# @export
 check_table_set <- function(to_clust, to_SCT_snn_res., seu) {
     #
     idents <-

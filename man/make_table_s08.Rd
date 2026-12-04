@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_13.R
 \name{make_table_s08}
 \alias{make_table_s08}
-\title{Perform make table s08 operation}
+\title{Supplementary table S8: genes in each SCNA segment}
 \usage{
 make_table_s08(table_path = "results/table_s04.csv")
 }
@@ -10,8 +10,8 @@ make_table_s08(table_path = "results/table_s04.csv")
 \item{table_path}{File path}
 }
 \value{
-Function result
+The output CSV path.
 }
 \description{
-Perform make table s08 operation
+Supplementary table S8: genes in each SCNA segment
 }

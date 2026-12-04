@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_17.R
 \name{reorder_within}
 \alias{reorder_within}
-\title{Perform reorder within operation}
+\title{Reorder a factor within groups (for faceted bar plots)}
 \usage{
 reorder_within(x, by, within, fun = mean, sep = "___", ...)
 }
@@ -20,8 +20,8 @@ reorder_within(x, by, within, fun = mean, sep = "___", ...)
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform reorder within operation
+Reorder a factor within groups (for faceted bar plots)
 }

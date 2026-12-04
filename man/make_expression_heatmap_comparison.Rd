@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_28.R
 \name{make_expression_heatmap_comparison}
 \alias{make_expression_heatmap_comparison}
-\title{Perform make expression heatmap comparison operation}
+\title{Pair numbat expression plots with heatmaps in one PDF}
 \usage{
 make_expression_heatmap_comparison(
   large_numbat_pdfs,
@@ -18,8 +18,8 @@ make_expression_heatmap_comparison(
 \item{montage_path}{File path}
 }
 \value{
-Function result
+The output PDF path.
 }
 \description{
-Perform make expression heatmap comparison operation
+Pair numbat expression plots with heatmaps in one PDF
 }

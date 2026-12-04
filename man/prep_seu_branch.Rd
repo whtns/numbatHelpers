@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_1.R
 \name{prep_seu_branch}
 \alias{prep_seu_branch}
-\title{Perform prep seu branch operation}
+\title{Re-process a per-branch Seurat object}
 \usage{
 prep_seu_branch(debranched_seu, ...)
 }
@@ -15,5 +15,5 @@ prep_seu_branch(debranched_seu, ...)
 Modified Seurat object
 }
 \description{
-Perform prep seu branch operation
+Re-process a per-branch Seurat object
 }

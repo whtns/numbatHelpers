@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_47.R
 \name{save_clone_tree_from_path}
 \alias{save_clone_tree_from_path}
-\title{Save or write data to file}
+\title{Save the clone tree of one sample to PDF}
 \usage{
 save_clone_tree_from_path(
   seu_path,
@@ -13,19 +13,38 @@ save_clone_tree_from_path(
 )
 }
 \arguments{
-\item{seu_path}{File path}
+\item{seu_path}{Path to the sample's Seurat \code{.rds}; only its file name is used, for
+the sample id. \code{NA} returns \code{NA}.}
 
-\item{nb_paths}{File path}
+\item{nb_paths}{Character vector of numbat \code{.rds} paths for the cohort.}
 
-\item{clone_simplifications}{Parameter for clone simplifications}
+\item{clone_simplifications}{Per-sample named list mapping SCNA labels to numbat
+segment ids (see \code{\link[=compute_clone_simplifications]{compute_clone_simplifications()}}).}
 
-\item{label}{Character string (default: "_clone_tree")}
+\item{label}{Text inserted into the output file name.}
 
-\item{...}{Additional arguments passed to other functions}
+\item{...}{Passed to \code{\link[=plot_clone_tree]{plot_clone_tree()}}.}
 }
 \value{
-path to a ggplot pdf file
+The PDF path, or \code{NA_character_}.
 }
 \description{
-Save or write data to file
+Finds the sample's numbat result among \code{nb_paths} (by accession), draws the clone
+tree with \code{\link[=plot_clone_tree]{plot_clone_tree()}} and saves it under \verb{results/}. Returns \code{NA} (with a
+warning) when the sample has no numbat result or no clone calls.
 }
+\seealso{
+Other heatmaps and clone trees: 
+\code{\link{heatmap_marker_genes}()},
+\code{\link{make_numbat_heatmaps}()},
+\code{\link{make_rb_scna_ideograms}()},
+\code{\link{numeric_col_fun}()},
+\code{\link{plot_clone_tree}()},
+\code{\link{plot_numbat}()},
+\code{\link{plot_numbat_w_phylo}()},
+\code{\link{plot_seu_marker_heatmap}()},
+\code{\link{plot_seu_marker_heatmap_by_scna}()},
+\code{\link{plot_seu_marker_heatmap_by_scna_ara}()},
+\code{\link{plot_variability_at_SCNA}()}
+}
+\concept{heatmaps and clone trees}

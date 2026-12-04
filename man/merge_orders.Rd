@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_51.R
 \name{merge_orders}
 \alias{merge_orders}
-\title{Merge or join datasets}
+\title{Merge named cluster-order lists}
 \usage{
 merge_orders(...)
 }
@@ -10,8 +10,8 @@ merge_orders(...)
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+One list, first occurrence of each name kept, sorted by name.
 }
 \description{
-Merge or join datasets
+Merge named cluster-order lists
 }

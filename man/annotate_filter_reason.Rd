@@ -11,25 +11,26 @@ annotate_filter_reason(
   cells_to_remove = NULL,
   mito_threshold = 10,
   nCount_threshold = 1000,
-  nFeature_threshold = 1000
+  nFeature_threshold = 1000,
+  keep_ungenotyped = TRUE
 )
 }
 \arguments{
+\item{seu}{A Seurat object with numbat clones added.}
+
+\item{sample_id}{Sample id.}
+
 \item{cluster_dictionary}{Cluster information}
 
 \item{cells_to_remove}{Cell identifiers or information}
 
-\item{numbat_rds_file}{File path}
+\item{mito_threshold}{Maximum percent mitochondrial reads.}
 
-\item{seus}{Parameter for seus}
+\item{nCount_threshold}{Minimum UMI count.}
 
-\item{large_clone_simplifications}{Parameter for large clone simplifications}
+\item{nFeature_threshold}{Minimum number of genes detected.}
 
-\item{filter_expressions}{Parameter for filter expressions}
-
-\item{extension}{Character string (default: "")}
-
-\item{leiden_cluster_file}{File path}
+\item{keep_ungenotyped}{If \code{TRUE}, cells numbat did not genotype are not marked for removal.}
 }
 \value{
 Modified Seurat object

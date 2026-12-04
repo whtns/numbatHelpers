@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_23.R
 \name{diffex_groups_old}
 \alias{diffex_groups_old}
-\title{Perform differential expression analysis}
+\title{Differential expression between two groups of cells (deprecated)}
 \usage{
 diffex_groups_old(sample_id, myseus, celldf, ...)
 }
@@ -19,5 +19,18 @@ diffex_groups_old(sample_id, myseus, celldf, ...)
 Differential expression results
 }
 \description{
-Perform differential expression analysis
+\strong{Deprecated.}
+
+Deprecated in 0.1.1 in favour of \code{\link[=diffex_groups]{diffex_groups()}}; it still works but warns when called directly.
 }
+\seealso{
+Other deprecated: 
+\code{\link{heatmap_marker_genes_debug}()},
+\code{\link{make_numbat_heatmaps_old}()},
+\code{\link{make_rb_scna_ideograms_old}()},
+\code{\link{not_sure_what_this_does}()},
+\code{\link{plot_effect_of_filtering_old}()},
+\code{\link{plot_effect_of_regression_old}()},
+\code{\link{pull_cluster_orders2}()}
+}
+\concept{deprecated}

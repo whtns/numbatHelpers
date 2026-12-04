@@ -2,7 +2,7 @@
 % Please edit documentation in R/enrichment_functions_2.R
 \name{compare_infercnv}
 \alias{compare_infercnv}
-\title{Perform compare infercnv operation}
+\title{Pick one sample from a list of Seurat objects (stub)}
 \usage{
 compare_infercnv(myseus, sample_id)
 }
@@ -12,8 +12,8 @@ compare_infercnv(myseus, sample_id)
 \item{sample_id}{Parameter for sample id}
 }
 \value{
-Function result
+The Seurat object for \code{sample_id}.
 }
 \description{
-Perform compare infercnv operation
+Pick one sample from a list of Seurat objects (stub)
 }

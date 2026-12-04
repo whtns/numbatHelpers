@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_12.R
 \name{annotate_cell_cycle_without_1q}
 \alias{annotate_cell_cycle_without_1q}
-\title{Add annotations to data}
+\title{Cell-cycle scoring without 1q genes}
 \usage{
 annotate_cell_cycle_without_1q(seu, organism = "human", ...)
 }
@@ -14,8 +14,8 @@ annotate_cell_cycle_without_1q(seu, organism = "human", ...)
 \item{...}{Additional arguments passed to other functions}
 }
 \value{
-Function result
+The Seurat object with S and G2M scores computed from cell-cycle genes outside 1q.
 }
 \description{
-Add annotations to data
+Cell-cycle scoring without 1q genes
 }

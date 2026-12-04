@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_45.R
 \name{run_speckle_for_set}
 \alias{run_speckle_for_set}
-\title{Perform run speckle for set operation}
+\title{speckle tests for several samples}
 \usage{
 run_speckle_for_set(seu_paths, group.by = "SCT_snn_res.0.6")
 }
@@ -12,8 +12,8 @@ run_speckle_for_set(seu_paths, group.by = "SCT_snn_res.0.6")
 \item{group.by}{Character string (default: "SCT_snn_res.0.6")}
 }
 \value{
-Function result
+Called for its side effects: \verb{results/speckle/<group.by>.pdf} and \code{.xlsx}.
 }
 \description{
-Perform run speckle for set operation
+speckle tests for several samples
 }

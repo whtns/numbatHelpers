@@ -2,13 +2,13 @@
 % Please edit documentation in R/diffex_functions_10.R
 \name{collect_study_metadata}
 \alias{collect_study_metadata}
-\title{Perform collect study metadata operation}
+\title{Per-cell QC values for every study in the cohort}
 \usage{
 collect_study_metadata()
 }
 \value{
-Function result
+A data frame with one row per cell and a \code{study} column.
 }
 \description{
-Perform collect study metadata operation
+Per-cell QC values for every study in the cohort
 }

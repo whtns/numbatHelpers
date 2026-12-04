@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_33.R
 \name{remove_non_tumor_cells}
 \alias{remove_non_tumor_cells}
-\title{Perform remove non tumor cells operation}
+\title{Remove non-tumour cells (not implemented)}
 \usage{
 remove_non_tumor_cells(seu)
 }
@@ -10,8 +10,8 @@ remove_non_tumor_cells(seu)
 \item{seu}{Seurat object}
 }
 \value{
-Function result
+\code{NULL}.
 }
 \description{
-Perform remove non tumor cells operation
+Remove non-tumour cells (not implemented)
 }

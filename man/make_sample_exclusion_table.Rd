@@ -17,6 +17,8 @@ make_sample_exclusion_table(
 
 \item{excluded_samples}{Character vector from the excluded_samples pipeline target}
 
+\item{normal_ctrl_samples}{Accessions of the normal-control samples.}
+
 \item{rb_scna_samples}{Named list from the rb_scna_samples pipeline target}
 
 \item{path}{Output CSV path}
@@ -28,7 +30,7 @@ path (invisibly)
 One row per sample with exclusion_reason and suitable_Xq columns.
 exclusion_reason priority: normal_control > bad_qc > no_diploid_clone >
 no_scna_status > retained.
-suitable_Xq is TRUE if the sample appears in rb_scna_samples[\link{"Xq"}],
+suitable_Xq is TRUE if the sample appears in \code{rb_scna_samples[["Xq"]]},
 regardless of exclusion_reason (so a bad_qc sample that was still included
 in an SCNA analysis will show suitable = TRUE).
 }

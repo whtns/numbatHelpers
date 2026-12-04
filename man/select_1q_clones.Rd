@@ -12,8 +12,6 @@ select_1q_clones(seu, slug = "", ...)
 \item{slug}{Optional slug string.}
 
 \item{...}{Additional arguments forwarded to \code{assign_phase_clusters()}.}
-
-\item{file_id}{Optional file/sample identifier passed to downstream functions.}
 }
 \value{
 A Seurat object filtered to the selected 1q clone cells.

@@ -1,17 +1,17 @@
 # Plot Functions (144)
 
-#' Perform tidy eval arrange operation
+#' Arrange with tidy evaluation
 #'
 #' @param .data Parameter for .data
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 tidy_eval_arrange <- function(.data, ...) {
 				.data %>%
 					arrange(...)
 			}
 
-#' Perform run speckle operation
+#' speckle test of cluster proportions between clones
 #'
 #' @param seu_path File path
 #' @param group.by Character string (default: "SCT_snn_res.0.6")
@@ -50,11 +50,11 @@ run_speckle <- function(seu_path = "output/seurat/SRX11133594_filtered_seu.rds",
   return(list("table" = mytable, "plot" = cell_prop_plot))
 }
 
-#' Perform run speckle for set operation
+#' speckle tests for several samples
 #'
 #' @param seu_paths File path
 #' @param group.by Character string (default: "SCT_snn_res.0.6")
-#' @return Function result
+#' @return Called for its side effects: `results/speckle/<group.by>.pdf` and `.xlsx`.
 #' @export
 run_speckle_for_set <- function(seu_paths, group.by = "SCT_snn_res.0.6") {
   #
@@ -107,7 +107,7 @@ plot_clustree_per_comparison <- function(mylabel, clustree_plot, speckle_proport
   )
 }
 
-#' Perform color clustree by clone operation
+#' Colour a clustree by one clone's share
 #'
 #' @param clustree_plot Parameter for clustree plot
 #' @param mycolor Color specification

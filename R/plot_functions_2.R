@@ -106,6 +106,15 @@
 #'   annotation; without it ggplot re-derives the hue palette from `var_x`'s own
 #'   level order, which flips the colours whenever that order differs from the
 #'   clone factor's. `NULL` (default) keeps the default discrete scale.
+#' @param seu A Seurat object.
+#' @param seu_name Title (usually the sample id).
+#' @param var_x Metadata column for the clones (x axis).
+#' @param var_y Metadata column for the clusters.
+#' @param plot_type `"both"`, `"clone"` or `"cluster"`: which way round to draw the
+#'   proportions.
+#' @param avg_line Optional value drawn as a reference line.
+#' @param integrated If `TRUE`, treat `seu` as an integrated object.
+#' @param reverse_fill Reverse the stacking order of the bars.
 #' @export
 plot_distribution_of_clones_across_clusters <- function(seu, seu_name, var_x = "scna", var_y = "SCT_snn_res.0.6", plot_type = c("both", "clone", "cluster"), avg_line = NULL, signif = FALSE, signif_min_cells = 20, integrated = FALSE, reverse_fill = FALSE, fill_colors = NULL) {
   plot_type <- match.arg(plot_type)

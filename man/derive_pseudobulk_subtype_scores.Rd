@@ -8,13 +8,9 @@ derive_pseudobulk_subtype_scores(seu_paths)
 }
 \arguments{
 \item{seu_paths}{File path}
-
-\item{seu_path}{File path}
 }
 \value{
 ggplot2 plot object
-
-Data frame
 }
 \description{
 Calculate scores for the given data

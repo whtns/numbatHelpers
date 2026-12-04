@@ -185,11 +185,11 @@ select_genes_from_arbitrary_diffex <- function(oncoprint_input_by_scna_unfiltere
   samples_1q_without_preceding_16q <- c("SRX11133594", "SRX11133593", "SRX11133592")
 
   
-#' Perform arrange by recurrence operation
-#'
-#' @param df Input data frame or dataset
-#' @return Function result
-#' @export
+# Order genes by recurrence and mean fold change
+#
+# @param df Input data frame or dataset
+# @return The result (see Description).
+# @export
 arrange_by_recurrence <- function(df) {
     df %>%
       dplyr::group_by(symbol) %>%

@@ -2,13 +2,13 @@
 % Please edit documentation in R/plot_functions_52.R
 \name{find_cc_genes_by_arm}
 \alias{find_cc_genes_by_arm}
-\title{Perform find cc genes by arm operation}
+\title{Assign cell-cycle genes to chromosome arms}
 \usage{
 find_cc_genes_by_arm()
 }
 \value{
-Function result
+A data frame of cell-cycle genes with their chromosome arm.
 }
 \description{
-Perform find cc genes by arm operation
+Assign cell-cycle genes to chromosome arms
 }

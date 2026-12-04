@@ -101,7 +101,7 @@ plot_cc_space_plot <- function(seu_path = "output/seurat/SRX11133594_filtered_se
   return(plot_path)
 }
 
-#' Perform seu complex heatmap operation
+#' ComplexHeatmap of a Seurat object
 #'
 #' @param seu Seurat object
 #' @param features Parameter for features
@@ -131,7 +131,7 @@ plot_cc_space_plot <- function(seu_path = "output/seurat/SRX11133594_filtered_se
 #'   the same colour across collages. Unnamed / absent columns fall back to the
 #'   positional palette.
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return A ComplexHeatmap object.
 #' @export
 seu_complex_heatmap <- function(seu, features = NULL, group.by = "ident", cells = NULL,
                                 layer = "scale.data", assay = NULL, group.bar.height = 0.01,
@@ -289,7 +289,7 @@ seu_complex_heatmap <- function(seu, features = NULL, group.by = "ident", cells 
   return(hm)
 }
 
-#' Perform seu gene heatmap operation
+#' Marker-gene heatmap of a Seurat object
 #'
 #' @param seu Seurat object
 #' @param marker_col Color specification
@@ -385,7 +385,7 @@ seu_gene_heatmap <- function(seu, marker_col = "clusters", group.by = "ident", c
   return(myplot)
 }
 
-#' Perform seu complex heatmap2 operation
+#' ComplexHeatmap of a Seurat object (variant)
 #'
 #' @param seu Seurat object
 #' @param features Parameter for features
@@ -400,7 +400,7 @@ seu_gene_heatmap <- function(seu, marker_col = "clusters", group.by = "ident", c
 #' @param embedding Character string (default: "pca")
 #' @param hide_legends Parameter for hide legends
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return A ComplexHeatmap object.
 #' @export
 seu_complex_heatmap2 <- function(seu, features = NULL, group.by = "ident", cells = NULL,
                                  layer = "scale.data", assay = NULL, group.bar.height = 0.01,

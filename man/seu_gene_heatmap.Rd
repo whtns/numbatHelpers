@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_53.R
 \name{seu_gene_heatmap}
 \alias{seu_gene_heatmap}
-\title{Perform seu gene heatmap operation}
+\title{Marker-gene heatmap of a Seurat object}
 \usage{
 seu_gene_heatmap(
   seu,
@@ -72,5 +72,5 @@ seu_gene_heatmap(
 ggplot2 plot object
 }
 \description{
-Perform seu gene heatmap operation
+Marker-gene heatmap of a Seurat object
 }

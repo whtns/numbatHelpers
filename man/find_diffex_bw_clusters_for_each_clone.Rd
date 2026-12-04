@@ -19,19 +19,9 @@ find_diffex_bw_clusters_for_each_clone(
 \item{ident.1}{Cell identities or groups}
 
 \item{ident.2}{Cell identities or groups}
-
-\item{clone_for_diffex}{Parameter for clone for diffex}
-
-\item{seu}{Seurat object}
-
-\item{diffex_bw_clusters_for_each_clone}{Cluster information}
 }
 \value{
 ggplot2 plot object
-
-Function result
-
-Differential expression results
 }
 \description{
 Perform differential expression analysis

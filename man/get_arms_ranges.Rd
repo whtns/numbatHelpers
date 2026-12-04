@@ -2,13 +2,13 @@
 % Please edit documentation in R/numbat_functions_10.R
 \name{get_arms_ranges}
 \alias{get_arms_ranges}
-\title{Perform get arms ranges operation}
+\title{hg38 chromosome-arm ranges from UCSC}
 \usage{
 get_arms_ranges()
 }
 \value{
-Function result
+A GRanges of chromosome arms (columns \code{chrom}, \code{arm}, \code{chrom_arm}). Needs internet access.
 }
 \description{
-Perform get arms ranges operation
+hg38 chromosome-arm ranges from UCSC
 }

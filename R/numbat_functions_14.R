@@ -1,9 +1,9 @@
 # Numbat Functions (14)
 
-#' Perform retrieve segmentation operation
+#' Read the per-cell segment posteriors of a numbat result
 #'
 #' @param rds_file File path
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 retrieve_segmentation <- function(rds_file){
 		joint_post <- readRDS(rds_file)[["joint_post"]]
@@ -69,10 +69,10 @@ calculate_6p_percent_affected <- function(){
 	
 }
 
-#' Perform binom test clone percent operation
+#' Binomial test of clone share per cluster
 #'
 #' @param mydf Parameter for mydf
-#' @return Function result
+#' @return The table with test results added per cluster.
 #' @export
 binom_test_clone_percent <- function(mydf) {
 	
@@ -99,10 +99,10 @@ binom_test_clone_percent <- function(mydf) {
 		identity()
 }
 
-#' Perform tabulate clone percent operation
+#' Clone percentages per cluster with binomial tests
 #'
 #' @param seu_path File path
-#' @return Function result
+#' @return A data frame of clone percentages and p-values per cluster.
 #' @export
 tabulate_clone_percent <- function(seu_path = "output/seurat/SRX11133594_filtered_seu.rds") {
 

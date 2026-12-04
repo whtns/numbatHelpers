@@ -2,7 +2,7 @@
 % Please edit documentation in R/diffex_functions_2.R
 \name{make_clone_comparison}
 \alias{make_clone_comparison}
-\title{Perform make clone comparison operation}
+\title{Differential expression between two clones}
 \usage{
 make_clone_comparison(mysegs, comparison, seu, mynb, location = "cis")
 }
@@ -18,8 +18,8 @@ make_clone_comparison(mysegs, comparison, seu, mynb, location = "cis")
 \item{location}{Character string (default: "cis")}
 }
 \value{
-Function result
+A differential-expression table for the clone pair, restricted to genes in cis, trans or all.
 }
 \description{
-Perform make clone comparison operation
+Differential expression between two clones
 }

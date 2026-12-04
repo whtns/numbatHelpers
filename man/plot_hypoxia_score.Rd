@@ -7,9 +7,10 @@
 plot_hypoxia_score(seu_path, threshold = 0.5)
 }
 \arguments{
-\item{seu}{A Seurat object containing \code{hypoxia_score} in \verb{@meta.data}.}
+\item{seu_path}{Path to a Seurat \code{.rds} with \code{hypoxia_score} in its metadata; \code{NA} returns
+\code{NA}.}
 
-\item{mytitle}{Optional plot title (default: "").}
+\item{threshold}{Score threshold drawn as a dashed line.}
 }
 \value{
 A ggplot2 object showing per-cell hypoxia scores.

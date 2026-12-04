@@ -2,7 +2,7 @@
 % Please edit documentation in R/diffex_functions_1.R
 \name{split_by_cnv}
 \alias{split_by_cnv}
-\title{Perform split by cnv operation}
+\title{Split cells by presence of one CNV segment}
 \usage{
 split_by_cnv(returned_meta, myseg = "2a")
 }
@@ -12,8 +12,8 @@ split_by_cnv(returned_meta, myseg = "2a")
 \item{myseg}{Character string (default: "2a")}
 }
 \value{
-Function result
+A list of two cell-barcode vectors: cells with the segment absent and present (posterior > 0.5).
 }
 \description{
-Perform split by cnv operation
+Split cells by presence of one CNV segment
 }

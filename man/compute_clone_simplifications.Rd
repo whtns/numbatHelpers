@@ -23,3 +23,20 @@ centromere, q = after) using hg38 centromere midpoints.
 When multiple segments share the same SCNA label, the alphabetically first
 segment name is chosen as the primary representative.
 }
+\examples{
+nb_file <- numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds")
+simp <- compute_clone_simplifications(nb_file)
+head(simp)
+}
+\seealso{
+Other clone labels and SCNA tables: 
+\code{\link{add_scna_labels}()},
+\code{\link{build_clone_labels}()},
+\code{\link{numbat_scna_table}()},
+\code{\link{read_clone_labels}()},
+\code{\link{simplify_gt}()},
+\code{\link{simplify_gt_col}()},
+\code{\link{subset_to_1q}()},
+\code{\link{write_clone_labels_db}()}
+}
+\concept{clone labels and SCNA tables}

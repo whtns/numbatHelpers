@@ -124,6 +124,8 @@ find_diffex_clusters_between_corresponding_states <- function(seu_path, correspo
 }
 
 #' Title
+#' @param diffex Nested list of differential-expression tables with a `symbol` column.
+#' @param ... Passed to [enrichment_analysis()].
 #' @export
 compare_enrichment <- function(diffex, ...) {
   #

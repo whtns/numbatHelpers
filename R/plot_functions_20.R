@@ -1,10 +1,10 @@
 # Plot Functions (112)
 
-#' Perform split vector into overlapping chunks operation
+#' Split a vector into overlapping windows
 #'
 #' @param v Parameter for v
 #' @param n Parameter for n
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 split_vector_into_overlapping_chunks <- function(v, n) {
 	indices <- seq(1, length(v) - n + 1)
@@ -12,7 +12,7 @@ split_vector_into_overlapping_chunks <- function(v, n) {
 	return(chunks)
 }
 
-#' Perform make leng sce operation
+#' SingleCellExperiment from the Leng et al. FUCCI data
 #'
 #' @param tibble Parameter for tibble
 #' @param column_to_rownames Color specification
@@ -21,7 +21,7 @@ split_vector_into_overlapping_chunks <- function(v, n) {
 #' @param enframe Parameter for enframe
 #' @param sample_id Parameter for sample id
 #' @param SingleCellExperiment Cell identifiers or information
-#' @return Function result
+#' @return A SingleCellExperiment.
 #' @export
 make_leng_sce <- function(tibble, column_to_rownames, dplyr, mutate, enframe, sample_id, SingleCellExperiment) {
 	test1 <- read_csv("data/GSE64016_H1andFUCCI_normalized_EC.csv.gz") |> 
@@ -78,10 +78,10 @@ annotate_cell_cycle_singleR <- function(seu) {
 	return(seu)
 }
 
-#' Perform check mycn mean expression operation
+#' MYCN expression summary for one sample
 #'
 #' @param seu_path File path
-#' @return Function result
+#' @return A one-row summary data frame.
 #' @export
 check_MYCN_mean_expression <- function(seu_path){
 	seu <- readRDS(seu_path)
@@ -123,6 +123,35 @@ plot_fig_s25 <- function(seu_path = "output/seurat/integrated_1q/integrated_seu_
         browseURL()
 }
 
+#' Collage of heatmap, phase and clone panels for an integrated object
+#'
+#' Integrated-object version of the per-sample marker-heatmap collage.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param cluster_order Named list of cluster-order tables keyed by file name (as from
+#'   [read_cluster_orders_table()]), or `NULL` to use the clusters as found.
+#' @param nb_paths Character vector of numbat `.rds` paths; the one matching this sample's
+#'   accession is used.
+#' @param clone_simplifications Named list (per sample) mapping numbat segment ids to SCNA
+#'   labels, as from [compute_clone_simplifications()].
+#' @param group.by Metadata column holding the cluster assignment.
+#' @param assay Seurat assay to use.
+#' @param height Plot height in inches.
+#' @param width Plot width in inches.
+#' @param equalize_scna_clones If `TRUE`, downsample so each SCNA clone has the same number of
+#'   cells.
+#' @param phase_levels Character vector of cell-cycle phase labels, in display order.
+#' @param kept_phases Phases to keep; `NULL` keeps all of `phase_levels`.
+#' @param large_clone_comparisons Named list (per sample) of clone comparisons such as
+#'   `"2_v_1_1q+"`; the clones named in the comparison matching `scna_of_interest` are kept.
+#' @param scna_of_interest SCNA (e.g. `"1q"`, `"16q"`) whose clone comparison is used.
+#' @param min_cells_per_cluster Clusters with fewer cells are dropped.
+#' @param return_plots If `TRUE`, return the plot objects instead of the output path.
+#' @param split_columns Metadata column used to split heatmap columns.
+#' @param wo_nb If `TRUE`, skip the numbat panels.
+#' @return The output PDF path (or the plots if `return_plots = TRUE`).
+#' @family integration
+#' @export
 make_integrated_collage <- function(seu_path = NULL, cluster_order = NULL, nb_paths = NULL, clone_simplifications = NULL, group.by = "SCT_snn_res.0.6", assay = "SCT", height = 10, width = 18, equalize_scna_clones = FALSE, phase_levels = c("pm", "g1", "g1_s", "s", "s_g2", "g2", "g2_m", "hsp", "hypoxia", "other", "s_star"), kept_phases = NULL, large_clone_comparisons = NULL, scna_of_interest = "1q", min_cells_per_cluster = 50, return_plots = FALSE, split_columns = "clusters", wo_nb = FALSE) {
 	kept_phases <- kept_phases %||% phase_levels
 	
@@ -472,6 +501,19 @@ make_integrated_collage <- function(seu_path = NULL, cluster_order = NULL, nb_pa
 	return(plot_path)
 }
 
+#' Clustrees for every consecutive clone pair of a sample
+#'
+#' Runs [make_clustree_for_clone_comparison()] for each consecutive pair of SCNA clones.
+#'
+#' @param seu_path Path to a Seurat object saved as `.rds` (typically `*_filtered_seu.rds`).
+#' @param mylabel Label used in titles and file names.
+#' @param assay Seurat assay to use.
+#' @param resolutions Clustering resolutions to compare.
+#' @param fisher_p_val_threshold Fisher test p-value threshold for marking clusters enriched in
+#'   a clone.
+#' @return A list of clustree plots.
+#' @family cell cycle and clusters
+#' @export
 make_clustrees_for_sample <- function(seu_path, mylabel = "sample_id", assay = "SCT", resolutions = seq(0.2, 1.0, by = 0.2), fisher_p_val_threshold = 0.1) {
   sample_id <- str_extract(seu_path, "SR[RX][0-9]+")
   sample_id <- mylabel

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_8.R
 \name{interleave_lists}
 \alias{interleave_lists}
-\title{Perform interleave lists operation}
+\title{Interleave two lists}
 \usage{
 interleave_lists(list1, list2)
 }
@@ -15,5 +15,5 @@ interleave_lists(list1, list2)
 List object
 }
 \description{
-Perform interleave lists operation
+Interleave two lists
 }

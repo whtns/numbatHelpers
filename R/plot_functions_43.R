@@ -1,9 +1,9 @@
 # Plot Functions (142)
 
-#' Perform generate plae ref operation
+#' Build a PLAE reference for cell-type annotation
 #'
 #' @param plae_seu_path File path
-#' @return Function result
+#' @return The result (see Description).
 #' @export
 # Performance optimizations applied:
 # - repeated_file_reads: Cache file reads to avoid redundant I/O

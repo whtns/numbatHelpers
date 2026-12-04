@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_48.R
 \name{plot_clone_tree}
 \alias{plot_clone_tree}
-\title{Create a plot visualization}
+\title{Plot numbat's clone tree for the cells of an object}
 \usage{
 plot_clone_tree(
   clone_df,
@@ -15,21 +15,52 @@ plot_clone_tree(
 )
 }
 \arguments{
-\item{tumor_id}{Parameter for tumor id}
+\item{clone_df}{A data frame with \code{cell} and \code{clone_opt}, or a Seurat object
+(its metadata is used).}
 
-\item{nb_path}{File path}
+\item{tumor_id}{Tumour accession; picks \code{clone_simplifications[[tumor_id]]} and
+titles the plot when \code{sample_id} is \code{NULL}.}
 
-\item{clone_simplifications}{Parameter for clone simplifications}
+\item{nb_path}{Path to a \verb{*_numbat.rds}, or a numbat object (R6) already in memory.}
 
-\item{sample_id}{Parameter for sample id}
+\item{clone_simplifications}{Named list mapping SCNA labels to numbat segment ids
+(as from \code{\link[=compute_clone_simplifications]{compute_clone_simplifications()}}), either for this tumour or a
+per-tumour list of them; \code{NULL} keeps numbat's segment ids.}
 
-\item{...}{Additional arguments passed to other functions}
+\item{sample_id}{Plot title; defaults to \code{tumor_id}.}
 
-\item{seu}{Seurat object}
+\item{show_distance}{If \code{TRUE}, scale edges by the number of events.}
+
+\item{...}{Passed to numbat's \code{plot_mut_history()}.}
 }
 \value{
-ggplot2 plot object
+A ggplot, or \code{NULL} (with a warning) if \code{clone_df} has no \code{clone_opt}.
 }
 \description{
-Create a plot visualization
+Draws numbat's mutation history (clone tree), restricted to the clones present in
+\code{clone_df}, with edges relabelled by SCNA names from \code{clone_simplifications}. The
+numbat object is copied first, so the caller's object is not modified.
 }
+\examples{
+\dontrun{
+seu <- readRDS("output/seurat/SRX10264523_filtered_seu.rds")
+nb_file <- "output/numbat_sridhar/SRX10264523_numbat.rds"
+plot_clone_tree(seu, "SRX10264523", nb_file,
+                clone_simplifications = compute_clone_simplifications(nb_file))
+}
+}
+\seealso{
+Other heatmaps and clone trees: 
+\code{\link{heatmap_marker_genes}()},
+\code{\link{make_numbat_heatmaps}()},
+\code{\link{make_rb_scna_ideograms}()},
+\code{\link{numeric_col_fun}()},
+\code{\link{plot_numbat}()},
+\code{\link{plot_numbat_w_phylo}()},
+\code{\link{plot_seu_marker_heatmap}()},
+\code{\link{plot_seu_marker_heatmap_by_scna}()},
+\code{\link{plot_seu_marker_heatmap_by_scna_ara}()},
+\code{\link{plot_variability_at_SCNA}()},
+\code{\link{save_clone_tree_from_path}()}
+}
+\concept{heatmaps and clone trees}

@@ -1,9 +1,9 @@
 # Plot Functions (150)
 
-#' Merge or join datasets
+#' Merge named cluster-order lists
 #'
 #' @param ... Additional arguments passed to other functions
-#' @return Function result
+#' @return One list, first occurrence of each name kept, sorted by name.
 #' @export
 merge_orders <- function(...) {
   overall_orders <- c(...)
@@ -101,11 +101,11 @@ pull_cluster_comparisons <- function(cluster_comparisons_file) {
     split(.$sample_id)
 }
 
-#' Perform clustering analysis
+#' Cluster comparisons by phase for clones that differ
 #'
 #' @param cluster_comparison Cluster information
 #' @param debranched_seus Parameter for debranched seus
-#' @return Function result
+#' @return A list of differential-expression tables.
 #' @export
 make_cluster_comparisons_by_phase_for_disctinct_clones <- function(cluster_comparison, debranched_seus) {
   sample_id <- unique(cluster_comparison[[1]][["sample_id"]])

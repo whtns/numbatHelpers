@@ -2,7 +2,7 @@
 % Please edit documentation in R/enrichment_functions_1.R
 \name{ora_analysis}
 \alias{ora_analysis}
-\title{Perform ora analysis operation}
+\title{Over-representation analysis of a gene list}
 \usage{
 ora_analysis(seu, clusters = "gene_snn_res.0.2", only_unique_terms = FALSE)
 }
@@ -12,24 +12,10 @@ ora_analysis(seu, clusters = "gene_snn_res.0.2", only_unique_terms = FALSE)
 \item{clusters}{Cluster information}
 
 \item{only_unique_terms}{Logical flag (default: FALSE)}
-
-\item{df}{Input data frame or dataset}
-
-\item{fold_change_col}{Color specification}
-
-\item{cluster_name}{Cluster information}
-
-\item{ora_results}{Parameter for ora results}
-
-\item{terms_list}{Parameter for terms list}
 }
 \value{
-Function result
-
-Enrichment analysis results
-
-Filtered data
+The result (see Description).
 }
 \description{
-Perform ora analysis operation
+Over-representation analysis of a gene list
 }

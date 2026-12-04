@@ -10,12 +10,8 @@ pull_common_markers(filtered_seus, gene_lists)
 \item{filtered_seus}{Parameter for filtered seus}
 
 \item{gene_lists}{Gene names or identifiers}
-
-\item{seu_path}{File path}
 }
 \value{
-Extracted data elements
-
 Extracted data elements
 }
 \description{

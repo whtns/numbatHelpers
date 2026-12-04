@@ -12,17 +12,9 @@ find_all_diffex_from_clustree(table_set, debranched_seus, ...)
 \item{debranched_seus}{Parameter for debranched seus}
 
 \item{...}{Additional arguments passed to other functions}
-
-\item{to_clust}{Parameter for to clust}
-
-\item{to_SCT_snn_res.}{Parameter for to SCT snn res.}
-
-\item{seu}{Seurat object}
 }
 \value{
 Differential expression results
-
-Function result
 }
 \description{
 Perform differential expression analysis

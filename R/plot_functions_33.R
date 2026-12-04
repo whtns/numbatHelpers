@@ -14,10 +14,10 @@ convert_volcano_to_plotly <- function(myplot, out_html) {
   saveWidget(myplotly, out_html, selfcontained = T, libdir = "lib")
 }
 
-#' Perform tabulate clone comparisons operation
+#' Clone comparisons as a long table
 #'
 #' @param large_clone_comparisons Parameter for large clone comparisons
-#' @return Function result
+#' @return A data frame with `sample_id`, `comparison` and `segment`.
 #' @export
 tabulate_clone_comparisons <- function(large_clone_comparisons) {
   clone_comparison_table <-
@@ -33,10 +33,10 @@ tabulate_clone_comparisons <- function(large_clone_comparisons) {
   return(clone_comparison_table)
 }
 
-#' Perform remove non tumor cells operation
+#' Remove non-tumour cells (not implemented)
 #'
 #' @param seu Seurat object
-#' @return Function result
+#' @return `NULL`.
 #' @export
 remove_non_tumor_cells <- function(seu) {
   # identify retinal cell type clusters

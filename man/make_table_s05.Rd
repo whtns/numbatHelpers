@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_10.R
 \name{make_table_s05}
 \alias{make_table_s05}
-\title{Perform make table s05 operation}
+\title{Supplementary table S5: clone percentages in the integrated objects}
 \usage{
 make_table_s05(table_path = "results/table_s05.xlsx")
 }
@@ -10,8 +10,8 @@ make_table_s05(table_path = "results/table_s05.xlsx")
 \item{table_path}{File path}
 }
 \value{
-Function result
+The output \code{.xlsx} path.
 }
 \description{
-Perform make table s05 operation
+Supplementary table S5: clone percentages in the integrated objects
 }

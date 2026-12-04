@@ -1,5 +1,19 @@
 ## Helper functions for targets
 
+#' Table of cell counts at each filtering step
+#'
+#' Combines the filter-inspection metadata with the filtered and low-hypoxia objects into one
+#'   cell-count table per sample, written to `out_csv`.
+#'
+#' @param filtered_seus Filtered Seurat `.rds` paths.
+#' @param seus_low_hypoxia Low-hypoxia Seurat `.rds` paths.
+#' @param filter_inspection_metadata List of per-sample metadata frames from
+#'   [extract_filter_metadata()].
+#' @param sqlite_path Path to the project SQLite database (`batch_hashes.sqlite`).
+#' @param out_csv Output CSV path.
+#' @return The path of the CSV.
+#' @family Seurat QC and filtering
+#' @export
 generate_filtering_cell_counts <- function(filtered_seus, seus_low_hypoxia, filter_inspection_metadata, sqlite_path = "batch_hashes.sqlite", out_csv = "results/filtering_cell_counts.csv") {
   filter_meta <- Filter(
     function(x) inherits(x, "data.frame") && nrow(x) > 0,

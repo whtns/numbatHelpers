@@ -9,6 +9,8 @@ subset_to_16q(seu, file_id = NULL, slug = "", ...)
 \arguments{
 \item{seu}{A Seurat object.}
 
+\item{file_id}{File name used to look up the cluster order.}
+
 \item{slug}{Optional slug appended to output filenames.}
 
 \item{...}{Additional arguments passed to downstream plotting functions.}

@@ -8,6 +8,10 @@ convert_numbat_pngs(numbat_rds_file, n_sample = 2000, lim = 0.8)
 }
 \arguments{
 \item{numbat_rds_file}{File path}
+
+\item{n_sample}{Number of cells sampled for the re-drawn plots.}
+
+\item{lim}{Colour-scale limit for the expression plots.}
 }
 \value{
 Data frame

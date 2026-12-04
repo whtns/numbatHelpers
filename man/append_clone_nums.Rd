@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_38.R
 \name{append_clone_nums}
 \alias{append_clone_nums}
-\title{Perform append clone nums operation}
+\title{Append clone numbers to SCNA labels}
 \usage{
 append_clone_nums(diffex, clone_comparison, seu)
 }
@@ -14,8 +14,8 @@ append_clone_nums(diffex, clone_comparison, seu)
 \item{seu}{Seurat object}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform append clone nums operation
+Append clone numbers to SCNA labels
 }

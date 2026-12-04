@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_16.R
 \name{make_corresponding_states_dictionary}
 \alias{make_corresponding_states_dictionary}
-\title{Perform make corresponding states dictionary operation}
+\title{Split a corresponding-states table by file}
 \usage{
 make_corresponding_states_dictionary(my_tbl)
 }
@@ -10,8 +10,8 @@ make_corresponding_states_dictionary(my_tbl)
 \item{my_tbl}{Parameter for my tbl}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform make corresponding states dictionary operation
+Split a corresponding-states table by file
 }

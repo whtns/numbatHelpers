@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_14.R
 \name{retrieve_segmentation}
 \alias{retrieve_segmentation}
-\title{Perform retrieve segmentation operation}
+\title{Read the per-cell segment posteriors of a numbat result}
 \usage{
 retrieve_segmentation(rds_file)
 }
@@ -10,8 +10,8 @@ retrieve_segmentation(rds_file)
 \item{rds_file}{File path}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform retrieve segmentation operation
+Read the per-cell segment posteriors of a numbat result
 }

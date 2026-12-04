@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_34.R
 \name{inspect_oncoprints}
 \alias{inspect_oncoprints}
-\title{Perform inspect oncoprints operation}
+\title{Combine cis, trans and all-gene comparison tables for inspection}
 \usage{
 inspect_oncoprints(cis_comps, trans_comps, all_comps)
 }
@@ -17,5 +17,5 @@ inspect_oncoprints(cis_comps, trans_comps, all_comps)
 List object
 }
 \description{
-Perform inspect oncoprints operation
+Combine cis, trans and all-gene comparison tables for inspection
 }

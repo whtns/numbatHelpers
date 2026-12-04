@@ -13,15 +13,9 @@ score_clusters_up_down(
 \item{clone_distribution_plots}{Parameter for clone distribution plots}
 
 \item{csv_file}{File path}
-
-\item{interesting_samples}{Parameter for interesting samples}
-
-\item{df}{Input data frame or dataset}
 }
 \value{
 Numeric scores or scored data
-
-Function result
 }
 \description{
 Calculate scores for the given data

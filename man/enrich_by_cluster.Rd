@@ -8,15 +8,9 @@ enrich_by_cluster(seu_path)
 }
 \arguments{
 \item{seu_path}{File path}
-
-\item{df}{Input data frame or dataset}
-
-\item{cc.genes}{Gene names or identifiers}
 }
 \value{
 ggplot2 plot object
-
-Function result
 }
 \description{
 Perform enrichment analysis

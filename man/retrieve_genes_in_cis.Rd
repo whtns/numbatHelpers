@@ -2,7 +2,7 @@
 % Please edit documentation in R/numbat_functions_13.R
 \name{retrieve_genes_in_cis}
 \alias{retrieve_genes_in_cis}
-\title{Perform retrieve genes in cis operation}
+\title{Genes inside each numbat segment}
 \usage{
 retrieve_genes_in_cis(nb_path, tumor_id = "asdf")
 }
@@ -12,8 +12,8 @@ retrieve_genes_in_cis(nb_path, tumor_id = "asdf")
 \item{tumor_id}{Character string (default: "asdf")}
 }
 \value{
-Function result
+A data frame of genes overlapping each consensus segment.
 }
 \description{
-Perform retrieve genes in cis operation
+Genes inside each numbat segment
 }

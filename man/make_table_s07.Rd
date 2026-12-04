@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions_19.R
 \name{make_table_s07}
 \alias{make_table_s07}
-\title{Perform make table s07 operation}
+\title{Supplementary table S7: cluster-by-clone percentages}
 \usage{
 make_table_s07(
   seu_path = "output/seurat/integrated_1q/integrated_seu_1q_complete.rds",
@@ -15,8 +15,8 @@ make_table_s07(
 \item{table_path}{File path}
 }
 \value{
-Function result
+The result (see Description).
 }
 \description{
-Perform make table s07 operation
+Supplementary table S7: cluster-by-clone percentages
 }

@@ -7,11 +7,8 @@
 read_all_hypoxia_scores(files)
 }
 \arguments{
-\item{dir}{Directory to search for hypoxia Seurat files. Defaults to "output/seurat".}
-
-\item{pattern}{Regex pattern to match hypoxia Seurat files. Defaults to "_seu_hypoxia.rds$".}
-
-\item{recursive}{Whether to search recursively. Defaults to TRUE.}
+\item{files}{Seurat \code{.rds} paths; the sample id is the file-name prefix before the first
+\verb{_}.}
 }
 \value{
 A tibble with columns: sample_id, file, cell, hypoxia_score

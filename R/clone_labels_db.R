@@ -20,6 +20,8 @@ NULL
 #' @param numbat_rds_files paths to `<sample>_numbat.rds`; clone_post is read from each
 #' @param large_clone_simplifications parsed large_clone_simplifications.yaml
 #' @return tibble with sample_id, clone_opt, GT_opt, n_cells, scna
+#' @seealso [read_clone_labels()] for a worked example.
+#' @family clone labels and SCNA tables
 #' @export
 build_clone_labels <- function(numbat_rds_files, large_clone_simplifications) {
   purrr::map_dfr(numbat_rds_files, function(rds) {
@@ -65,6 +67,7 @@ build_clone_labels <- function(numbat_rds_files, large_clone_simplifications) {
 #' @param sqlite_path the hash database
 #' @return hash of `labels`, invisibly; a target returns it so dependents rerun only
 #'   when the labels change
+#' @family clone labels and SCNA tables
 #' @export
 write_clone_labels_db <- function(labels, yaml_md5, sqlite_path = "batch_hashes.sqlite") {
   con <- connect_hash_db(sqlite_path)
@@ -88,9 +91,22 @@ write_clone_labels_db <- function(labels, yaml_md5, sqlite_path = "batch_hashes.
 #'
 #' @param sample_ids optional sample ids to return
 #' @param sqlite_path the hash database
-#' @return tibble as written by [write_clone_labels_db()]; empty if the table is missing
+#' @return tibble as written by [write_clone_labels_db()]. Stops if the database
+#'   file or its `clone_labels` table does not exist.
+#' @family clone labels and SCNA tables
 #' @export
+#' @examples
+#' nb_file <- numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds")
+#' simp <- list(SRX0000001 = compute_clone_simplifications(nb_file))
+#' labels <- build_clone_labels(nb_file, simp)
+#' labels
+#'
+#' db <- tempfile(fileext = ".sqlite")
+#' write_clone_labels_db(labels, yaml_md5 = "example", sqlite_path = db)
+#' read_clone_labels("SRX0000001", sqlite_path = db)
 read_clone_labels <- function(sample_ids = NULL, sqlite_path = "batch_hashes.sqlite") {
+  # connect_hash_db() would create an empty database at a wrong path; say so instead
+  .check_file(sqlite_path, "SQLite database", allow_na = FALSE)
   con <- connect_hash_db(sqlite_path)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
   if (!DBI::dbExistsTable(con, "clone_labels")) {
@@ -113,6 +129,7 @@ read_clone_labels <- function(sample_ids = NULL, sqlite_path = "batch_hashes.sql
 #' @param diploid_label label for the diploid clone (stored as "")
 #' @param sqlite_path the hash database
 #' @return `seu` with `scna` replaced
+#' @family clone labels and SCNA tables
 #' @export
 add_scna_labels <- function(seu, sample_id, diploid_label = "", sqlite_path = "batch_hashes.sqlite") {
   if (!"GT_opt" %in% colnames(seu@meta.data)) stop("no GT_opt column; cannot label subclones")

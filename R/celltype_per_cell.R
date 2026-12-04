@@ -130,6 +130,8 @@ celltype_panel_conditional <- function() {
 #' @param q Quantile (default 0.99).
 #' @param n_bins Depth bins (default 5).
 #' @param assay Assay whose counts are used.
+#' @param lognorm Optional precomputed log-normalised matrix and UMI totals (list with `m` and
+#'   `umi`); computed from `assay` if `NULL`.
 #' @return data.frame with `celltype_pos_<panel>` columns, rownames = cells. All FALSE when
 #'   there are fewer than 20 calibration cells.
 #' @export

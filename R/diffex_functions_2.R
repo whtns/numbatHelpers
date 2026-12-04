@@ -20,14 +20,14 @@ compare_per_cluster_and_total_clone_diffex <- function(per_cluster_clone_diffex,
     readxl()
 }
 
-#' Perform make clone comparison operation
+#' Differential expression between two clones
 #'
 #' @param mysegs Parameter for mysegs
 #' @param comparison Parameter for comparison
 #' @param seu Seurat object
 #' @param mynb Numbat object
 #' @param location Character string (default: "cis")
-#' @return Function result
+#' @return A differential-expression table for the clone pair, restricted to genes in cis, trans or all.
 #' @export
 make_clone_comparison <- function(mysegs, comparison, seu, mynb, location = "cis") {
   #
@@ -146,13 +146,13 @@ make_cluster_comparison <- function(mysegs, clone_comparison, seu, mynb, w_scna 
     dplyr::pull(scna_status)
   
   
-#' Extract or pull specific data elements
-#'
-#' @param mynb Numbat object
-#' @param idents Cell identities or groups
-#' @param mysegs Parameter for mysegs
-#' @return Extracted data elements
-#' @export
+# Extract or pull specific data elements
+#
+# @param mynb Numbat object
+# @param idents Cell identities or groups
+# @param mysegs Parameter for mysegs
+# @return Extracted data elements
+# @export
 pull_segments <- function(mynb, idents, mysegs){
   	segments <- mynb$clone_post %>%
   		dplyr::left_join(mynb$joint_post, by = "cell") %>%
@@ -236,14 +236,14 @@ pull_segments <- function(mynb, idents, mysegs){
 
   return(list("all" = diffex_all, "cis" = diffex_cis, "trans" = diffex_trans))
 }
-#' Perform make clone comparison integrated operation
+#' Differential expression between two clones of an integrated object
 #'
 #' @param mysegs Parameter for mysegs
 #' @param comparison Parameter for comparison
 #' @param seu Seurat object
 #' @param mynbs Parameter for mynbs
 #' @param location Character string (default: "cis")
-#' @return Function result
+#' @return A differential-expression table for the clone pair.
 #' @export
 make_clone_comparison_integrated <- function(mysegs, comparison, seu, mynbs, location = "cis") {
   #
@@ -255,12 +255,12 @@ make_clone_comparison_integrated <- function(mysegs, comparison, seu, mynbs, loc
     unlist()
 
   
-#' Extract or pull specific data elements
-#'
-#' @param mynb Numbat object
-#' @param idents Cell identities or groups
-#' @return Extracted data elements
-#' @export
+# Extract or pull specific data elements
+#
+# @param mynb Numbat object
+# @param idents Cell identities or groups
+# @return Extracted data elements
+# @export
 pull_segment_from_nb <- function(mynb, idents) {
     segments <- mynb$clone_post %>%
       dplyr::left_join(mynb$joint_post, by = "cell") %>%

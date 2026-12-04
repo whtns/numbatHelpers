@@ -19,14 +19,14 @@ clone_cc_plots_by_scna <- function(seu_list, scna_of_interest = "1q", ...) {
 	return(plot_path)
 }
 
-#' Perform add image slide operation
+#' Add a two-image slide to a PowerPoint
 #'
 #' @param ppt Parameter for ppt
 #' @param image1 Parameter for image1
 #' @param image2 Parameter for image2
 #' @param h1 Character string (default: "heading 1")
 #' @param h2 Character string (default: "heading 2")
-#' @return Function result
+#' @return The updated `officer` presentation.
 #' @export
 add_image_slide <- function(ppt, image1, image2, h1 = "heading 1", h2 = "heading 2"){
 	# 
@@ -73,15 +73,15 @@ paired_plots_to_pptx <- function(plots1, plots2, file, ...){
 	ppt <- read_pptx("~/blank_template.pptx")
 	
 	
-#' Create a plot visualization
-#'
-#' @param ppt Parameter for ppt
-#' @param plot1 Parameter for plot1
-#' @param plot2 Parameter for plot2
-#' @param h1 Character string (default: "heading 1")
-#' @param h2 Character string (default: "heading 2")
-#' @return ggplot2 plot object
-#' @export
+# Create a plot visualization
+#
+# @param ppt Parameter for ppt
+# @param plot1 Parameter for plot1
+# @param plot2 Parameter for plot2
+# @param h1 Character string (default: "heading 1")
+# @param h2 Character string (default: "heading 2")
+# @return ggplot2 plot object
+# @export
 add_plots_slide <- function(ppt, plot1, plot2, h1 = "heading 1", h2 = "heading 2"){
 		# 
 		ppt <- add_slide(ppt, layout = "Blank")
