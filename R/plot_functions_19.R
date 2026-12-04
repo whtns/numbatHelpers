@@ -697,7 +697,7 @@ run_hypoxia_clustering = FALSE, cluster_resolutions = seq(0.2, 1, by = 0.2), ass
       )
       cat("DEBUG: Markers computed. Keys in seu@misc$markers:", paste(names(seu@misc$markers), collapse=", "), "\n")
       # When clustering used SCT, gene_snn_res.0.2 is inherited from the parent and
-      # safe_plot_markers in plot_effect_of_filtering looks under that key — compute
+      # safe_plot_markers in plot_effect_of_filtering looks under that key -- compute
       # gene-assay markers for it here. Skip when assay == "gene" because the main
       # find_all_markers call above already covered all gene_snn_res.* columns.
       if (assay != "gene" && "gene_snn_res.0.2" %in% colnames(seu[[]])) {
@@ -827,7 +827,7 @@ run_hypoxia_clustering = FALSE, cluster_resolutions = seq(0.2, 1, by = 0.2), ass
           # (cluster size) and edge alpha (in_prop) stay drawn, just unlabelled.
           ggplot2::guides(size = "none", edge_alpha = "none",
                           edge_colour = "none") +
-          labs(title = "clustree · hypoxia-removed fraction")
+          labs(title = "clustree \u00B7 hypoxia-removed fraction")
       )
     }
     clustree::clustree(sweep_df, prefix = prefix) +

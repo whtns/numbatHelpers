@@ -173,7 +173,7 @@ pull_stem_cell_markers <- function() {
       "CAV1", "COLZA1", "CYP26A1", "MAP7", "PODXL", "GRPR", "NTS",
       "PLCH1", "COL18A1", "PCDH18", "CRABP1", "EPHA2", "VIM", "NECTIN3",
       "GI12", "FAM13A", "DPYSL2", "ATP8A1", "PMEL", "ZIC2", "GPC6",
-      "FKBP10", "SEMA3A", "SALL1", "ROR1", "НЕРН", "МЕХЗ"
+      "FKBP10", "SEMA3A", "SALL1", "ROR1", "\u041D\u0415\u0420\u041D", "\u041C\u0415\u0425\u0417"
     )
   )
 
