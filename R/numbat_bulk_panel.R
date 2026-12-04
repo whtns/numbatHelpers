@@ -136,9 +136,9 @@ plot_numbat_bulk_clones <- function(numbat_rds_file,
   # lazy-load DB and is reachable only once numbat is ATTACHED -- it is not in
   # the namespace, so importing is not enough and the panel dies with
   # "object 'gaps_hg38' not found". Attach once, idempotently.
+  # attachNamespace() attaches exactly as library() does, LazyData included.
   if (!"package:numbat" %in% search()) {
-    suppressPackageStartupMessages(
-      library(numbat, quietly = TRUE, warn.conflicts = FALSE))
+    suppressPackageStartupMessages(attachNamespace("numbat"))
   }
 
   # min_LLR = 0 only under consensus colouring: plot_psbulk() otherwise

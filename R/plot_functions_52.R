@@ -1161,7 +1161,7 @@ collate_hypoxia_summary <- function(seu_path,
     do.call(c, padded) |> magick::image_append(stack = TRUE)
   }
 
-  score_img   <- safe_panel(score_plot_file,    glue("Hypoxia score — {sample_id}"))
+  score_img   <- safe_panel(score_plot_file,    glue("Hypoxia score \u2014 {sample_id}"))
   subset_img  <- safe_panel(subset_heatmap_file, "Subset (all cells)")
   low_img     <- safe_panel(low_heatmap_file,    "Low hypoxia")
   high_img    <- safe_panel(high_heatmap_file,   "High hypoxia")

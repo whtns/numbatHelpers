@@ -205,7 +205,10 @@ plot_phase_distribution_by_scna <- function(seu_path, seu_name) {
 
     seu <- seu_path
     seu$Phase <- factor(seu$Phase, levels = c("G1", "S", "G2M"))
-    plot_distribution_of_clones_across_clusters(seu, seu_name, var_x = "scna", var_y = "Phase", both_ways = FALSE)
+    # One panel per sample: the phase mix within each SCNA clone. The old
+    # `both_ways = FALSE` argument no longer exists; "cluster" is that panel.
+    plot_distribution_of_clones_across_clusters(seu, seu_name, var_x = "scna", var_y = "Phase", plot_type = "cluster") +
+      ggplot2::labs(title = seu_name)
   }
 
 #' Plot UMAP and feature plots for a diploid Seurat object and save to PDF

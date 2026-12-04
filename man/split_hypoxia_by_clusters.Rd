@@ -39,7 +39,7 @@ a \code{pca} reduction, and ideally a \code{umap}).}
 the anchor is the lowest resolution whose flagged-cell count is within this
 fraction of the next \code{stability_window} flagging resolutions'. This rejects a
 too-coarse resolution that \emph{detects} the hypoxic population but under-resolves
-it — capturing only part of it and merging the rest into neighbouring clusters
+it -- capturing only part of it and merging the rest into neighbouring clusters
 (SRX10264518: 507 cells at res 0.2 vs a stable ~660 from 0.4 up). If no
 resolution stabilises, falls back to the one flagging the most cells so the
 split never knowingly under-drops.}
@@ -47,7 +47,7 @@ split never knowingly under-drops.}
 \item{stability_window}{How many successive resolutions the anchor's count must
 agree with (default 2). One is not enough: a monotonically rising count can
 contain a spurious one-step flat spot (SRX22868102 goes 385, 480, 437, 434,
-538, 566 — 0.6 and 0.8 agree to 0.7\% but the population is still growing), and
+538, 566 -- 0.6 and 0.8 agree to 0.7\% but the population is still growing), and
 anchoring there under-drops by ~20\%. Requiring two successive agreements
 rejects that flat spot and advances to the real plateau.}
 
@@ -60,11 +60,11 @@ iterate to convergence). Set \code{FALSE} to run a single pass that records the
 residual in the log without dropping it.}
 
 \item{max_confirmatory_rounds}{Safety cap on the number of confirmatory drop
-passes (default 5). Hitting it warns — the low subset may still hold hypoxia.}
+passes (default 5). Hitting it warns -- the low subset may still hold hypoxia.}
 
 \item{max_recluster_res}{Ceiling for the confirmatory ladder: stop once
 \code{r_flag + k * recluster_step} would exceed it. Defaults to \code{max(resolutions)}
-so the confirmatory passes never explore beyond the swept range — above it,
+so the confirmatory passes never explore beyond the swept range -- above it,
 clusters fragment and the MAD fence gets easier to clear, so an unbounded
 ladder manufactures drops. Note this means a sample whose \code{r_flag} is already
 the top resolution gets the primary drop only.}
@@ -98,14 +98,14 @@ paths, or \code{NA_character_} for a missing input.
 \description{
 Sweeps \code{resolutions} coarse-to-fine, flagging clusters whose mean
 \code{hypoxia_score} is a high-side outlier (see \code{\link[=identify_hypoxia_clusters]{identify_hypoxia_clusters()}}).
-Every resolution is logged, but the drop is anchored at \code{r_flag} — the LOWEST
+Every resolution is logged, but the drop is anchored at \code{r_flag} -- the LOWEST
 resolution at which anything flags. All cells of every cluster flagged at
 \code{r_flag} go high. The survivors are then re-clustered at
 \code{r_flag + recluster_step} and any cluster still flagging there is dropped too;
 this confirmatory clean-up \strong{iterates} at \code{r_flag + k * recluster_step},
-k = 1, 2, …, until a pass flags nothing, so residual hypoxia that only becomes
+k = 1, 2, ..., until a pass flags nothing, so residual hypoxia that only becomes
 separable at a much finer scale is still caught. \code{hypoxia_round} records which
-pass took a cell (1 = primary drop at \code{r_flag}; 2, 3, … = the confirmatory
+pass took a cell (1 = primary drop at \code{r_flag}; 2, 3, ... = the confirmatory
 passes, so the log shows which resolution finally separated each pocket).
 }
 \details{

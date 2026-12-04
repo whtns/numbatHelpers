@@ -7,11 +7,11 @@
 # outlier among that resolution's per-cluster means.
 #
 # The sweep runs over `resolutions` from coarse to fine, logging every
-# resolution, but the DROP is anchored at r_flag — the LOWEST resolution at which
+# resolution, but the DROP is anchored at r_flag -- the LOWEST resolution at which
 # any cluster flags, i.e. the coarsest scale at which the hypoxic population
 # first becomes separable. All cells of every cluster flagged at r_flag go high.
 # The survivors are then re-clustered at r_flag + recluster_step (default +0.4)
-# and any cluster still flagging there is dropped too — and this confirmatory
+# and any cluster still flagging there is dropped too -- and this confirmatory
 # clean-up ITERATES (r_flag + k*recluster_step, k = 1, 2, ...) until a pass flags
 # nothing. One pass is not sufficient: residual hypoxia can stay merged until well
 # above r_flag + recluster_step, so the loop runs to quiescence to keep the low
@@ -32,7 +32,7 @@
 #      snoRNA-host genes in the marker set but carry no real hypoxia markers.
 #   2. Direct phase gate (max_dom_frac = 0.70): the cluster must be phase-MIXED
 #      (dominant cell-cycle-phase fraction < 0.70). This catches what the marker
-#      gate cannot — clusters that DO carry hypoxia markers (snoRNA-host
+#      gate cannot -- clusters that DO carry hypoxia markers (snoRNA-host
 #      ride-along) yet are still single-phase, so filtering them would delete a
 #      fine-grained phase state. Phase is scored once via
 #      annotate_cell_cycle_without_1q(). See doc/hypoxia_split_outlier_rule.md
@@ -57,7 +57,7 @@
 #' Returns the index of the lowest resolution whose flagged-cell count agrees,
 #' within `stability_tol`, with the next `stability_window` flagging resolutions.
 #' A single successor is not enough: a monotonically rising count can contain a
-#' spurious one-step flat spot (SRX22868102 goes 385, 480, 437, 434, 538, 566 —
+#' spurious one-step flat spot (SRX22868102 goes 385, 480, 437, 434, 538, 566 --
 #' 0.6/0.8 agree to 0.7% while the population is still growing), and anchoring
 #' there under-drops by ~20%. If nothing stabilises, falls back to the
 #' most-cells index (with attribute `fallback = TRUE`) so the split never
@@ -98,7 +98,7 @@ pick_hypoxia_anchor <- function(counts, stability_tol = 0.05,
 #' outlier among the per-cluster means, using a robust z rule:
 #' `mean_score > median(means) + mad_k * mad(means)` (MAD scaled to be
 #' SD-consistent). This is robust to several elevated clusters because the
-#' median and MAD are dominated by the bulk majority — unlike a Tukey fence,
+#' median and MAD are dominated by the bulk majority -- unlike a Tukey fence,
 #' whose Q3 is inflated by the very clusters it should catch. Flagging is
 #' independent of hypoxia marker-gene presence; the marker columns
 #' (`top_markers`, `n_hyp_markers`, `matched_genes`) are reported for
@@ -122,7 +122,7 @@ pick_hypoxia_anchor <- function(counts, stability_tol = 0.05,
 #'   snoRNA-host-gene-laden hypoxia module without genuine hypoxia markers.
 #' @param max_dom_frac Direct phase-purity gate. When non-NULL and the object
 #'   carries a `Phase` metadata column, a cluster is flagged only if it is
-#'   phase-MIXED — i.e. its dominant cell-cycle-phase fraction is `< max_dom_frac`
+#'   phase-MIXED -- i.e. its dominant cell-cycle-phase fraction is `< max_dom_frac`
 #'   (default `NULL` = no phase gate). Set e.g. 0.70 so phase-restricted clusters
 #'   (a single dominant G1/S/G2M phase) are NOT swept into the high-hypoxia
 #'   subset even when they carry hypoxia markers (the snoRNA-host ride-along).
@@ -134,7 +134,7 @@ pick_hypoxia_anchor <- function(counts, stability_tol = 0.05,
 #'   empty). With `return_detail = TRUE`, a data.frame with columns `cluster`,
 #'   `n_cells`, `top_markers`, `n_hyp_markers`, `matched_genes`, `mean_score`,
 #'   `mean_hypoxia`, `mean_mito`, `dom_frac`, `outlier_fence`, `is_outlier`,
-#'   `phase_mixed`, `flagged`. Never errors — returns an empty result of the
+#'   `phase_mixed`, `flagged`. Never errors -- returns an empty result of the
 #'   requested shape on failure.
 #'
 #'   `mean_score` is the flagging statistic: the per-cluster mean of the
@@ -143,7 +143,7 @@ pick_hypoxia_anchor <- function(counts, stability_tol = 0.05,
 #'   cannot be decomposed after the fact, so `mean_hypoxia` (raw HALLMARK_HYPOXIA
 #'   module score) and `mean_mito` (raw MT module score, un-negated so higher =
 #'   more mitochondrial) are recorded alongside it. They do not affect any
-#'   decision — they are logged so a reader can tell whether a flagged cluster is
+#'   decision -- they are logged so a reader can tell whether a flagged cluster is
 #'   high on hypoxia genes or merely low on mitochondrial content.
 #' @export
 identify_hypoxia_clusters <- function(seu, grp,
@@ -275,7 +275,7 @@ identify_hypoxia_clusters <- function(seu, grp,
 }
 
 # QC PDF for one sample: UMAP by partition, UMAP by round, and a marker dotplot
-# of the final partition. Best-effort — never aborts the split.
+# of the final partition. Best-effort -- never aborts the split.
 .write_hypoxia_split_qc <- function(seu, sample_id, out_dir = "results/hypoxia_cluster_split") {
   tryCatch({
     fs::dir_create(out_dir)
@@ -286,17 +286,17 @@ identify_hypoxia_clusters <- function(seu, grp,
       panels[[length(panels) + 1]] <- Seurat::DimPlot(
         seu, group.by = "hypoxia_partition", reduction = "umap",
         cols = c(low = "grey70", high = "#d73027")) +
-        ggplot2::labs(title = glue::glue("{sample_id} · partition"))
+        ggplot2::labs(title = glue::glue("{sample_id} \u00B7 partition"))
       seu$hypoxia_round_f <- factor(ifelse(is.na(seu$hypoxia_round), "low",
                                            paste0("round_", seu$hypoxia_round)))
       panels[[length(panels) + 1]] <- Seurat::DimPlot(
         seu, group.by = "hypoxia_round_f", reduction = "umap") +
-        ggplot2::labs(title = glue::glue("{sample_id} · round peeled"))
+        ggplot2::labs(title = glue::glue("{sample_id} \u00B7 round peeled"))
     }
     if (exists("hypoxia_grid_marker_dotplot", mode = "function")) {
       panels[[length(panels) + 1]] <- hypoxia_grid_marker_dotplot(
         seu, "hypoxia_partition",
-        glue::glue("{sample_id} · partition markers"))
+        glue::glue("{sample_id} \u00B7 partition markers"))
     }
     panels <- purrr::compact(panels)
     if (length(panels) > 0) {
@@ -312,7 +312,7 @@ identify_hypoxia_clusters <- function(seu, grp,
 }
 
 # One marker-heatmap/phase-scatter collage for an intermediate state of the split
-# (a clustering that only exists inside split_hypoxia_by_clusters). Best-effort —
+# (a clustering that only exists inside split_hypoxia_by_clusters). Best-effort --
 # never aborts the split.
 #
 # plot_seu_marker_heatmap() takes a path, and both it and dummy_cluster_order()
@@ -359,14 +359,14 @@ identify_hypoxia_clusters <- function(seu, grp,
 #'
 #' Sweeps `resolutions` coarse-to-fine, flagging clusters whose mean
 #' `hypoxia_score` is a high-side outlier (see [identify_hypoxia_clusters()]).
-#' Every resolution is logged, but the drop is anchored at `r_flag` — the LOWEST
+#' Every resolution is logged, but the drop is anchored at `r_flag` -- the LOWEST
 #' resolution at which anything flags. All cells of every cluster flagged at
 #' `r_flag` go high. The survivors are then re-clustered at
 #' `r_flag + recluster_step` and any cluster still flagging there is dropped too;
 #' this confirmatory clean-up **iterates** at `r_flag + k * recluster_step`,
-#' k = 1, 2, …, until a pass flags nothing, so residual hypoxia that only becomes
+#' k = 1, 2, ..., until a pass flags nothing, so residual hypoxia that only becomes
 #' separable at a much finer scale is still caught. `hypoxia_round` records which
-#' pass took a cell (1 = primary drop at `r_flag`; 2, 3, … = the confirmatory
+#' pass took a cell (1 = primary drop at `r_flag`; 2, 3, ... = the confirmatory
 #' passes, so the log shows which resolution finally separated each pocket).
 #'
 #' After labelling, the established [subset_seu_by_expression()] path produces
@@ -385,14 +385,14 @@ identify_hypoxia_clusters <- function(seu, grp,
 #'   the anchor is the lowest resolution whose flagged-cell count is within this
 #'   fraction of the next `stability_window` flagging resolutions'. This rejects a
 #'   too-coarse resolution that *detects* the hypoxic population but under-resolves
-#'   it — capturing only part of it and merging the rest into neighbouring clusters
+#'   it -- capturing only part of it and merging the rest into neighbouring clusters
 #'   (SRX10264518: 507 cells at res 0.2 vs a stable ~660 from 0.4 up). If no
 #'   resolution stabilises, falls back to the one flagging the most cells so the
 #'   split never knowingly under-drops.
 #' @param stability_window How many successive resolutions the anchor's count must
 #'   agree with (default 2). One is not enough: a monotonically rising count can
 #'   contain a spurious one-step flat spot (SRX22868102 goes 385, 480, 437, 434,
-#'   538, 566 — 0.6 and 0.8 agree to 0.7% but the population is still growing), and
+#'   538, 566 -- 0.6 and 0.8 agree to 0.7% but the population is still growing), and
 #'   anchoring there under-drops by ~20%. Requiring two successive agreements
 #'   rejects that flat spot and advances to the real plateau.
 #' @param recluster_step Resolution increment per confirmatory pass; pass `k`
@@ -402,10 +402,10 @@ identify_hypoxia_clusters <- function(seu, grp,
 #'   iterate to convergence). Set `FALSE` to run a single pass that records the
 #'   residual in the log without dropping it.
 #' @param max_confirmatory_rounds Safety cap on the number of confirmatory drop
-#'   passes (default 5). Hitting it warns — the low subset may still hold hypoxia.
+#'   passes (default 5). Hitting it warns -- the low subset may still hold hypoxia.
 #' @param max_recluster_res Ceiling for the confirmatory ladder: stop once
 #'   `r_flag + k * recluster_step` would exceed it. Defaults to `max(resolutions)`
-#'   so the confirmatory passes never explore beyond the swept range — above it,
+#'   so the confirmatory passes never explore beyond the swept range -- above it,
 #'   clusters fragment and the MAD fence gets easier to clear, so an unbounded
 #'   ladder manufactures drops. Note this means a sample whose `r_flag` is already
 #'   the top resolution gets the primary drop only.
@@ -481,7 +481,7 @@ split_hypoxia_by_clusters <- function(hypoxia_seu_path,
   # The confirmatory ladder must not explore beyond the swept range: at high
   # resolution clusters fragment and the MAD fence gets easier to clear, so an
   # unbounded ladder manufactures drops at resolutions never asked for
-  # (SRX10264520 flags 74 cells at 1.2, then another 105 at 1.6 — outside the
+  # (SRX10264520 flags 74 cells at 1.2, then another 105 at 1.6 -- outside the
   # sweep). Default the ceiling to the top of `resolutions`.
   max_recluster_res <- max_recluster_res %||% max(resolutions)
   r_flag        <- NA_real_       # lowest resolution that flags anything
@@ -498,9 +498,9 @@ split_hypoxia_by_clusters <- function(hypoxia_seu_path,
   snn_name    <- paste0(da, "_snn")
 
   if (!"pca" %in% names(seu@reductions)) {
-    warning("No pca reduction in ", sample_id, "; cannot cluster — all cells -> low.")
+    warning("No pca reduction in ", sample_id, "; cannot cluster \u2014 all cells -> low.")
   } else if (ncol(seu) < 20) {
-    warning("Fewer than 20 cells in ", sample_id, "; skipping split — all cells -> low.")
+    warning("Fewer than 20 cells in ", sample_id, "; skipping split \u2014 all cells -> low.")
   } else {
     n_cells <- ncol(seu)
     sub <- tryCatch(
@@ -537,17 +537,17 @@ split_hypoxia_by_clusters <- function(hypoxia_seu_path,
       }
     }
 
-    # Anchor: the lowest STABLE resolution — the coarsest scale at which the
+    # Anchor: the lowest STABLE resolution -- the coarsest scale at which the
     # hypoxic population is actually RESOLVED, not merely first detected.
     #
     # "First resolution that flags anything" is not enough. A too-coarse
     # clustering can detect the hypoxic population while under-resolving it,
     # capturing only part of it and merging the rest into neighbouring clusters.
     # SRX10264518 is the worked example: res 0.2 flags a 507-cell cluster, but
-    # from 0.4 up the same population reads a stable ~660 cells — so anchoring at
+    # from 0.4 up the same population reads a stable ~660 cells -- so anchoring at
     # 0.2 would leave ~24% of it in the low subset. The confirmatory pass cannot
     # rescue those cells either: once the 507-cell core is removed, the remainder
-    # is diluted and no longer forms an outlier cluster (verified — the pass
+    # is diluted and no longer forms an outlier cluster (verified -- the pass
     # flagged nothing).
     #
     # So require the anchor to AGREE with the next resolution up: pick the lowest
@@ -579,10 +579,10 @@ split_hypoxia_by_clusters <- function(hypoxia_seu_path,
     # Confirmatory clean-up, ITERATED TO CONVERGENCE: re-cluster the survivors one
     # step finer (r_flag + k * recluster_step), drop anything that still flags, and
     # repeat at the next step up until a pass flags NOTHING. A single pass is not
-    # enough — residual hypoxia may only become separable well above
+    # enough -- residual hypoxia may only become separable well above
     # r_flag + recluster_step (e.g. SRX10264518 flags at 0.2, is clean at 0.6, but
     # carries a further hypoxic pocket that only separates at 1.0). Iterating until
-    # quiescence is what keeps the low subset — the SCNA/clone input — clean.
+    # quiescence is what keeps the low subset -- the SCNA/clone input -- clean.
     #
     # Terminates on the first no-flag pass, or when the pool drops below 20 cells,
     # the resolution passes max_recluster_res, or max_confirmatory_rounds is hit.
@@ -621,7 +621,7 @@ split_hypoxia_by_clusters <- function(hypoxia_seu_path,
 
         retained_sub <- tryCatch({
           rs <- sub[, retained]
-          # the graph is stale once cells are removed — recompute each pass
+          # the graph is stale once cells are removed -- recompute each pass
           rs <- Seurat::FindNeighbors(rs, dims = 1:30, reduction = "pca",
                                       graph.name = graph_names,
                                       k.param = min(20L, ncol(rs) - 1L),
@@ -649,7 +649,7 @@ split_hypoxia_by_clusters <- function(hypoxia_seu_path,
           pool_n = ncol(retained_sub), det2, stringsAsFactors = FALSE)
 
         # Collage of this pass's clustering, with any flagged cluster still
-        # visible — i.e. the state the plot shows is BEFORE this round's drop.
+        # visible -- i.e. the state the plot shows is BEFORE this round's drop.
         if (isTRUE(write_diagnostics)) {
           .write_hypoxia_stage_heatmap(
             retained_sub, recluster_col,

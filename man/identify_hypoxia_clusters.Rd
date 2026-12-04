@@ -42,7 +42,7 @@ snoRNA-host-gene-laden hypoxia module without genuine hypoxia markers.}
 
 \item{max_dom_frac}{Direct phase-purity gate. When non-NULL and the object
 carries a \code{Phase} metadata column, a cluster is flagged only if it is
-phase-MIXED — i.e. its dominant cell-cycle-phase fraction is \verb{< max_dom_frac}
+phase-MIXED -- i.e. its dominant cell-cycle-phase fraction is \verb{< max_dom_frac}
 (default \code{NULL} = no phase gate). Set e.g. 0.70 so phase-restricted clusters
 (a single dominant G1/S/G2M phase) are NOT swept into the high-hypoxia
 subset even when they carry hypoxia markers (the snoRNA-host ride-along).
@@ -57,7 +57,7 @@ By default a character vector of outlier cluster ids (possibly
 empty). With \code{return_detail = TRUE}, a data.frame with columns \code{cluster},
 \code{n_cells}, \code{top_markers}, \code{n_hyp_markers}, \code{matched_genes}, \code{mean_score},
 \code{mean_hypoxia}, \code{mean_mito}, \code{dom_frac}, \code{outlier_fence}, \code{is_outlier},
-\code{phase_mixed}, \code{flagged}. Never errors — returns an empty result of the
+\code{phase_mixed}, \code{flagged}. Never errors -- returns an empty result of the
 requested shape on failure.
 
 \code{mean_score} is the flagging statistic: the per-cluster mean of the
@@ -66,7 +66,7 @@ COMPOSITE \code{hypoxia_score}, which \code{\link[=add_hypoxia_score]{add_hypoxi
 cannot be decomposed after the fact, so \code{mean_hypoxia} (raw HALLMARK_HYPOXIA
 module score) and \code{mean_mito} (raw MT module score, un-negated so higher =
 more mitochondrial) are recorded alongside it. They do not affect any
-decision — they are logged so a reader can tell whether a flagged cluster is
+decision -- they are logged so a reader can tell whether a flagged cluster is
 high on hypoxia genes or merely low on mitochondrial content.
 }
 \description{
@@ -74,7 +74,7 @@ A cluster is flagged hypoxia if its mean \code{hypoxia_score} is a high-side
 outlier among the per-cluster means, using a robust z rule:
 \code{mean_score > median(means) + mad_k * mad(means)} (MAD scaled to be
 SD-consistent). This is robust to several elevated clusters because the
-median and MAD are dominated by the bulk majority — unlike a Tukey fence,
+median and MAD are dominated by the bulk majority -- unlike a Tukey fence,
 whose Q3 is inflated by the very clusters it should catch. Flagging is
 independent of hypoxia marker-gene presence; the marker columns
 (\code{top_markers}, \code{n_hyp_markers}, \code{matched_genes}) are reported for

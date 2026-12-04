@@ -53,7 +53,7 @@ collect_markers <- function(numbat_rds_file, metavar = "gene_snn_res.0.2", num_m
 
   markers <-
     marker_table %>%
-    seuratTools:::enframe_markers() %>%
+    seuratTools::enframe_markers() %>%
     dplyr::mutate(dplyr::across(.fns = as.character))
 
   if (!is.null(hide_technical)) {

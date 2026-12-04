@@ -27,7 +27,7 @@
 #' @export
 s9_slug <- function(x) {
   x |>
-    stringr::str_replace_all("[+−-]", "") |>
+    stringr::str_replace_all("[+\u2212-]", "") |>
     stringr::str_replace_all("[(),]", "") |>
     stringr::str_squish() |>
     stringr::str_replace_all(" ", "_") |>
@@ -291,7 +291,7 @@ make_s9_integration_groups <- function(pairs, min_tumors = 2, expect_iteration =
     pairs |>
       dplyr::filter(acquired == scna) |>
       dplyr::mutate(group_id = paste0("alone_", tok),
-                    group_label = paste0(sub("-$", "−", scna), " alone (not co-acquired with another RB SCNA)"),
+                    group_label = paste0(sub("-$", "\u2212", scna), " alone (not co-acquired with another RB SCNA)"),
                     group_kind = "alone")
   })
   groups <- dplyr::bind_rows(pages, alone) |>

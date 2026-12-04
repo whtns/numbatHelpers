@@ -83,5 +83,6 @@ The vignette has more: `vignette("getting-started", package = "numbatHelpers")`.
 
 ## Documentation site
 
-Build the pkgdown site locally with `pkgdown::build_site()`. It is written to `docs/`
-and is not published.
+The pkgdown site is at <https://whtns.github.io/numbatHelpers/>. GitHub Actions
+(`.github/workflows/pkgdown.yaml`) rebuilds it on every push to `main`. To build it
+locally, run `pkgdown::build_site()`, which writes to `docs/`.

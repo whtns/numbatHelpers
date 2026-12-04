@@ -28,7 +28,7 @@ cannot drift between producer and consumer.
 Returns the index of the lowest resolution whose flagged-cell count agrees,
 within \code{stability_tol}, with the next \code{stability_window} flagging resolutions.
 A single successor is not enough: a monotonically rising count can contain a
-spurious one-step flat spot (SRX22868102 goes 385, 480, 437, 434, 538, 566 —
+spurious one-step flat spot (SRX22868102 goes 385, 480, 437, 434, 538, 566 --
 0.6/0.8 agree to 0.7\% while the population is still growing), and anchoring
 there under-drops by ~20\%. If nothing stabilises, falls back to the
 most-cells index (with attribute \code{fallback = TRUE}) so the split never

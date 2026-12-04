@@ -54,7 +54,7 @@ for name, concepts in topics:
 def q(x):
     return "'" + x.replace("'", "''") + "'"
 
-out = ["url: ~", "template:", "  bootstrap: 5", "", "navbar:", "  structure:",
+out = ["url: https://whtns.github.io/numbatHelpers/", "template:", "  bootstrap: 5", "", "navbar:", "  structure:",
        "    left: [intro, reference, articles, news]", "",
        "articles:", "- title: Guides", "  contents:", "  - getting-started", "",
        "reference:"]
