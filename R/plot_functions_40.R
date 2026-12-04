@@ -328,7 +328,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
     geom_text(aes(label = n_kept), size = 2.5) +
     facet_wrap(~ mito_threshold, labeller = label_both) +
     scale_fill_viridis_c(name = "% kept", limits = c(0, 100)) +
-    labs(title = glue::glue("{sample_id} — threshold sweep"), x = "nCount_threshold", y = "nFeature_threshold") +
+    labs(title = glue::glue("{sample_id} \u2014 threshold sweep"), x = "nCount_threshold", y = "nFeature_threshold") +
     theme_bw()
 
   tmp_path <- tempfile(fileext = ".pdf")
@@ -336,7 +336,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
   ggsave(tmp_path, p_sweep, height = 4, width = 3 * length(mito_threshold))
 
   # abbreviation markers ------------------------------
-  # Skip marker computation for very large objects — presto::wilcoxauc
+  # Skip marker computation for very large objects -- presto::wilcoxauc
   # (C++) crashes the process and cannot be caught by tryCatch.
   # Samples with >50k cells are too large to run safely.
   # Instead of using buggy seuratTools::plot_markers, build heatmap directly from presto results
@@ -345,7 +345,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
                                 force_recompute = FALSE, ...) {
     cat("safe_plot_markers: ncol =", ncol(seu), "\n")
     if (ncol(seu) > max_cells) {
-      warning("Skipping marker plot — too many cells (", ncol(seu), ")")
+      warning("Skipping marker plot \u2014 too many cells (", ncol(seu), ")")
       return(NULL)
     }
 
@@ -492,7 +492,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
         dplyr::mutate(avg.exp.scaled = as.numeric(scale(avg.exp))) %>%
         dplyr::ungroup()
 
-      # one row per (cluster, gene) pair — circles every cluster where the
+      # one row per (cluster, gene) pair -- circles every cluster where the
       # gene is a top marker, not just the primary one
       marker_boxes <- top_markers_df %>%
         dplyr::filter(Gene.Name %in% valid_features) %>%
@@ -558,7 +558,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
     hide_technical = "all", num_markers = 5)
   gc()
 
-  # Load hypoxia seus once here — reused for both marker plots and dimplots below
+  # Load hypoxia seus once here -- reused for both marker plots and dimplots below
   low_hypoxia_seu <- NULL
   if (!is.null(low_hypoxia_seu_path) && file.exists(low_hypoxia_seu_path)) {
     low_hypoxia_seu <- tryCatch(readRDS(low_hypoxia_seu_path), error = function(e) NULL)
@@ -920,7 +920,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
   # hypoxia filtering dimplots ------------------------------
   # Show which cells are dropped between filtered_seu and seus_low_hypoxia.
   # Uses original_filtered_seu (pipeline seu with UMAP) as the "before" object.
-  # low_hypoxia_seu already loaded above — no second readRDS needed.
+  # low_hypoxia_seu already loaded above -- no second readRDS needed.
   if (!is.null(low_hypoxia_seu)) {
     {
       source_seu <- if (!is.null(original_filtered_seu)) original_filtered_seu else filtered_seu
@@ -932,7 +932,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
 
       p_hypoxia_source <- DimPlot(source_seu, group.by = "hypoxia_filter_label") +
         scale_color_manual(values = hypoxia_filter_cols) +
-        labs(title = glue::glue("{sample_id} filtered → hypoxia split"), colour = NULL)
+        labs(title = glue::glue("{sample_id} filtered \u2192 hypoxia split"), colour = NULL)
 
       hypoxia_plot_list <- list(p_hypoxia_source)
 
@@ -964,7 +964,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
       hypoxia_plot_list[[length(hypoxia_plot_list) + 1]] <- p_low_hypoxia_phase
 
       hypoxia_grid <- patchwork::wrap_plots(hypoxia_plot_list, ncol = length(hypoxia_plot_list)) +
-        patchwork::plot_annotation(title = glue::glue("{sample_id} — hypoxia filtering"))
+        patchwork::plot_annotation(title = glue::glue("{sample_id} \u2014 hypoxia filtering"))
 
       tmp_path <- tempfile(fileext = ".pdf")
       hyp_ok <- tryCatch({
@@ -980,7 +980,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
   rm(low_hypoxia_seu); gc()
 
   # high hypoxia filtering dimplots ------------------------------
-  # high_hypoxia_seu already loaded above — no second readRDS needed.
+  # high_hypoxia_seu already loaded above -- no second readRDS needed.
   if (!is.null(high_hypoxia_seu)) {
     {
       source_seu <- if (!is.null(original_filtered_seu)) original_filtered_seu else filtered_seu
@@ -992,7 +992,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
 
       p_hypoxia_source_hh <- DimPlot(source_seu, group.by = "hypoxia_filter_label") +
         scale_color_manual(values = hypoxia_filter_cols_hh) +
-        labs(title = glue::glue("{sample_id} filtered → high hypoxia"), colour = NULL)
+        labs(title = glue::glue("{sample_id} filtered \u2192 high hypoxia"), colour = NULL)
 
       hypoxia_plot_list_hh <- list(p_hypoxia_source_hh)
 
@@ -1024,7 +1024,7 @@ plot_effect_of_filtering <- function(unfiltered_seu_path, filtered_seu_path = NU
       hypoxia_plot_list_hh[[length(hypoxia_plot_list_hh) + 1]] <- p_high_hypoxia_phase
 
       hypoxia_grid_hh <- patchwork::wrap_plots(hypoxia_plot_list_hh, ncol = length(hypoxia_plot_list_hh)) +
-        patchwork::plot_annotation(title = glue::glue("{sample_id} — high hypoxia filtering"))
+        patchwork::plot_annotation(title = glue::glue("{sample_id} \u2014 high hypoxia filtering"))
 
       tmp_path <- tempfile(fileext = ".pdf")
       hyp_ok_hh <- tryCatch({

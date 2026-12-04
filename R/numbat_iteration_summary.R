@@ -491,8 +491,7 @@ collate_iteration_summary <- function(numbat_rds_file,
       # in numbat's LazyData and are reachable only once it is ATTACHED --
       # importing the namespace is not enough. Same trap as numbat_bulk_panel.R.
       if (!"package:numbat" %in% search()) {
-        suppressPackageStartupMessages(
-          library(numbat, quietly = TRUE, warn.conflicts = FALSE))
+        suppressPackageStartupMessages(attachNamespace("numbat"))
       }
       n_grp <- 1L
       bp <- tryCatch({

@@ -144,17 +144,17 @@ assess_hypoxia_clustering_grid <- function(hypoxia_seu_path,
           n_clusters <- length(unique(as.character(sub@meta.data[[grp]])))
         }
 
-        title_base <- glue::glue("{state} hyp≤{t} · res {res} · n = {format(n_cells, big.mark = ',')}")
+        title_base <- glue::glue("{state} hyp\u2264{t} \u00B7 res {res} \u00B7 n = {format(n_cells, big.mark = ',')}")
 
         # marker dotplot (panel 1)
-        p_markers <- hypoxia_grid_marker_dotplot(sub, grp, glue::glue("markers · {title_base}"))
+        p_markers <- hypoxia_grid_marker_dotplot(sub, grp, glue::glue("markers \u00B7 {title_base}"))
 
         # UMAP by cluster (panel 2)
         p_clusters <- if (has_umap && grp %in% colnames(sub@meta.data)) {
           tryCatch(
             Seurat::DimPlot(sub, group.by = grp, reduction = "umap") +
               ggplot2::theme_minimal(base_size = 8) +
-              ggplot2::labs(title = glue::glue("clusters · {title_base}")),
+              ggplot2::labs(title = glue::glue("clusters \u00B7 {title_base}")),
             error = function(e) NULL
           )
         } else NULL
@@ -165,7 +165,7 @@ assess_hypoxia_clustering_grid <- function(hypoxia_seu_path,
             Seurat::DimPlot(sub, group.by = "diploid_status", reduction = "umap",
                             cols = diploid_cols) +
               ggplot2::theme_minimal(base_size = 8) +
-              ggplot2::labs(title = glue::glue("diploid · {title_base}")),
+              ggplot2::labs(title = glue::glue("diploid \u00B7 {title_base}")),
             error = function(e) NULL
           )
         } else NULL
@@ -196,7 +196,7 @@ assess_hypoxia_clustering_grid <- function(hypoxia_seu_path,
   if (length(panels) > 0) {
     grid <- patchwork::wrap_plots(panels, ncol = 1) +
       patchwork::plot_annotation(
-        title = glue::glue("{sample_id} — hypoxia threshold × resolution grid")
+        title = glue::glue("{sample_id} \u2014 hypoxia threshold \u00D7 resolution grid")
       )
     # height scales with number of (threshold x subset x resolution) rows
     tryCatch(

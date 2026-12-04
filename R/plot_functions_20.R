@@ -62,15 +62,15 @@ annotate_cell_cycle_singleR <- function(seu) {
 	
 	sce <- Seurat::as.SingleCellExperiment(seu)
 	
-	test.data <- logcounts(sce)
+	test.data <- SingleCellExperiment::logcounts(sce)
 	
-	rownames(test.data) <- rownames(rowData(sce))
+	rownames(test.data) <- rownames(SummarizedExperiment::rowData(sce))
 	
-	library(SingleR)
+	rlang::check_installed("SingleR", "to assign cell-cycle phase with SingleR")
 	
 	leng_sce <- readRDS("data/leng_sce.rds")
 	
-	assignments <- SingleR(test.data, ref=leng_sce, label=leng_sce$phase, 
+	assignments <- SingleR::SingleR(test.data, ref=leng_sce, label=leng_sce$phase, 
 												 de.method="wilcox", restrict=cycle.anno)
 	
 	seu$singleR_phase <- assignments$labels
