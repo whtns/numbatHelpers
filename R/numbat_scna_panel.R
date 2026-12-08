@@ -188,6 +188,9 @@ numbat_scna_table <- function(nb, non_neutral_only = TRUE) {
 #' @param ncol Facet columns.
 #' @return A ggplot, or NULL if the object has no usable segmentation.
 #' @export
+#' @examples
+#' nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+#' plot_numbat_scna_map(nb, title = "SRX0000001")
 plot_numbat_scna_map <- function(nb, title = "", ncol = 4) {
   all_segs <- numbat_scna_table(nb, non_neutral_only = FALSE)
   if (is.null(all_segs) || nrow(all_segs) == 0) return(NULL)
@@ -283,6 +286,12 @@ plot_numbat_scna_map <- function(nb, title = "", ncol = 4) {
 #' @param title Title above the table.
 #' @return A gtable, or NULL when there is nothing to show.
 #' @export
+#' @examples
+#' nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+#' scna <- numbat_scna_table(nb)
+#' tbl <- plot_numbat_scna_table(head(scna, 8), title = "SRX0000001")
+#' grid::grid.newpage()
+#' grid::grid.draw(tbl)
 plot_numbat_scna_table <- function(scna_tbl, title = "") {
   if (is.null(scna_tbl) || nrow(scna_tbl) == 0) return(NULL)
   th <- gridExtra::ttheme_minimal(
