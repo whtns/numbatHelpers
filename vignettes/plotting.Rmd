@@ -1,0 +1,130 @@
+---
+title: "Plotting numbat results"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plotting numbat results}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      dpi = 96, out.width = "100%")
+```
+
+This vignette shows the plots you can draw from a numbat result alone. It uses the
+bundled example, which has 60 cells and three clones (see `?numbatHelpers_example`).
+Plots that need a Seurat object or numbat's own R6 methods are covered at the end.
+
+```{r setup, message = FALSE}
+library(numbatHelpers)
+library(ggplot2)
+
+nb_file <- numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds")
+nb <- readRDS(nb_file)
+```
+
+## Where are the SCNAs?
+
+`plot_numbat_scna_map()` draws one panel per chromosome on a real Mb scale. Called
+segments are coloured by CNV state and labelled with their arm, LLR and the
+fraction of cells that carry them. The five canonical retinoblastoma windows (1q+, 2p+,
+6p+, 13q-, 16q-) are shaded. Chromosomes 1, 2, 6, 13 and 16 always appear, so you can
+see that an RB event is absent as well as present.
+
+```{r scna-map, fig.height = 7}
+plot_numbat_scna_map(nb, title = "SRX0000001")
+```
+
+## The called segments as a table
+
+`numbat_scna_table()` returns the same segments as a data frame.
+`plot_numbat_scna_table()` draws that table as a graphic, so it can go on a PDF page
+next to the map. Here it is cut down to the RB chromosomes so it fits the page. The
+`arm_frac` and `rb_event` columns show which segments count as canonical RB events:
+
+```{r scna-table, fig.height = 2.5}
+scna <- numbat_scna_table(nb)
+scna_rb <- scna[scna$CHROM %in% c("1", "2", "6", "13", "16"), ]
+
+grid::grid.newpage()
+grid::grid.draw(plot_numbat_scna_table(scna_rb, title = "SRX0000001, RB chromosomes"))
+```
+
+## How confident is each cell?
+
+`plot_variability_at_SCNA()` plots each cell's posterior probability of the SCNA
+(`p_cnv`), with one facet per segment and a strip underneath showing each cell's clone.
+If a segment's posteriors pile up at 0 and 1, the clones are cleanly separated on it. A
+cloud near 0.5 means the call is uncertain.
+
+The function takes numbat's per-cell table (`joint_post`) with each cell's clone joined
+on and a `cell_index` for the x axis. Here cells are ordered by clone, then by their
+mean posterior. Six segments are shown: the RB chromosomes, plus 7b and 21a, whose
+calls are less certain:
+
+```{r variability, fig.height = 4.5}
+cp <- nb$clone_post[order(nb$clone_post$clone_opt, nb$clone_post$p_cnv), ]
+d <- merge(nb$joint_post, cp[, c("cell", "clone_opt")], by = "cell")
+d$cell_index <- match(d$cell, cp$cell)
+d <- d[d$seg %in% c("1a", "2a", "6a", "13a", "16a", "7b", "21a"), ]
+
+plot_variability_at_SCNA(d, p_min = 0.9)
+```
+
+On segments shared by every tumour clone (1a, 2a, 6a), clones 2 and 3 sit at 1 and
+the diploid clone 1 sits at 0. On 7b and 21a some cells fall in between.
+
+## Clone sizes, with SCNA names
+
+numbat names clones by segment ids. `compute_clone_simplifications()` and
+`build_clone_labels()` turn those ids into readable SCNA labels (see
+`vignette("getting-started")`). The label table also counts the cells in each clone,
+which is enough for a quick bar chart:
+
+```{r clone-sizes, fig.height = 4}
+nb_files <- retrieve_numbat_rds_files(numbatHelpers_example())
+simp <- compute_clone_simplifications(nb_files[["SRX0000001"]])
+labels <- build_clone_labels(nb_files, list(SRX0000001 = simp))
+labels
+
+labels$label <- sprintf("clone %d: %s", labels$clone_opt,
+                        ifelse(nzchar(labels$scna), labels$scna, "diploid"))
+labels$label <- stringr::str_wrap(labels$label, width = 40)
+
+ggplot(labels, aes(x = n_cells, y = reorder(label, -clone_opt))) +
+  geom_col(fill = "gray40", width = 0.6) +
+  geom_text(aes(label = n_cells), hjust = -0.3, size = 3.5) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "cells", y = NULL) +
+  theme_minimal()
+```
+
+## With real data
+
+These functions draw from a full numbat run (the R6 object saved by
+`numbat::run_numbat()`) and, for most of them, the sample's Seurat object. Each one writes
+files and returns their paths, so they fit into a targets pipeline:
+
+```{r, eval = FALSE}
+nb_files <- retrieve_numbat_rds_files("output/numbat_t1e5/")
+seu_path <- "output/seurat/SRX10264523_filtered_seu.rds"
+simplifications <- yaml::read_yaml("config/large_clone_simplifications.yaml")
+
+# numbat's phylo heatmap, restricted to the cells in the Seurat object (PDF paths)
+make_numbat_heatmaps(seu_path, nb_files, p_min = 0.9)
+
+# clone tree with edges named by SCNA (PDF path)
+save_clone_tree_from_path(seu_path, nb_files, simplifications)
+
+# per-cell posterior at the canonical RB events only. This needs the R6 object,
+# because it calls nb$plot_phylo_heatmap()
+nb <- readRDS(nb_files[["SRX10264523"]])
+plot_rb_scna_probability(nb, sample_id = "SRX10264523")
+
+# karyograms of the high-confidence SCNAs (writes to results/karyograms/)
+make_rb_scna_ideograms_multi(nb_files[["SRX10264523"]])
+
+# three-page QC PDF: SCNA map, segment table and phylo heatmap
+qc_numbat_rds(nb_files[["SRX10264523"]], out_dir = "results/numbat_round_qc")
+```

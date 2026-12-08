@@ -8,7 +8,7 @@ plot_variability_at_SCNA(phylo_plot_output, chrom = "1", p_min = 0.9)
 }
 \arguments{
 \item{phylo_plot_output}{Per-cell, per-segment table (numbat \code{joint_post} joined with
-\code{clone_opt}).}
+\code{clone_opt}), with a \code{cell_index} column giving each cell's position on the x axis.}
 
 \item{chrom}{Chromosome to show.}
 
@@ -20,6 +20,16 @@ A ggplot.
 \description{
 Plots each cell's CNV posterior (\code{p_cnv}) per segment, coloured by CNV state, with the clone
 as a tile strip.
+}
+\examples{
+nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+
+# order cells by clone, then by mean posterior
+cp <- nb$clone_post[order(nb$clone_post$clone_opt, nb$clone_post$p_cnv), ]
+d <- merge(nb$joint_post, cp[, c("cell", "clone_opt")], by = "cell")
+d$cell_index <- match(d$cell, cp$cell)
+
+plot_variability_at_SCNA(d[d$seg \%in\% c("1a", "7b", "16a", "21a"), ])
 }
 \seealso{
 Other heatmaps and clone trees: 

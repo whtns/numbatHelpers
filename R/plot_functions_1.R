@@ -177,12 +177,21 @@ safe_plot_numbat_w_phylo <- purrr::safely(plot_numbat_w_phylo, otherwise = NA_re
 #'   as a tile strip.
 #'
 #' @param phylo_plot_output Per-cell, per-segment table (numbat `joint_post` joined with
-#'   `clone_opt`).
+#'   `clone_opt`), with a `cell_index` column giving each cell's position on the x axis.
 #' @param chrom Chromosome to show.
 #' @param p_min Posterior threshold line.
 #' @return A ggplot.
 #' @family heatmaps and clone trees
 #' @export
+#' @examples
+#' nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+#'
+#' # order cells by clone, then by mean posterior
+#' cp <- nb$clone_post[order(nb$clone_post$clone_opt, nb$clone_post$p_cnv), ]
+#' d <- merge(nb$joint_post, cp[, c("cell", "clone_opt")], by = "cell")
+#' d$cell_index <- match(d$cell, cp$cell)
+#'
+#' plot_variability_at_SCNA(d[d$seg %in% c("1a", "7b", "16a", "21a"), ])
 plot_variability_at_SCNA <- function(phylo_plot_output, chrom = "1", p_min = 0.9) {
   plot_input <- phylo_plot_output
   plot_input$seg <- factor(plot_input$seg, levels = stringr::str_sort(unique(plot_input$seg), numeric = TRUE))

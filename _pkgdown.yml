@@ -10,6 +10,7 @@ articles:
 - title: Guides
   contents:
   - getting-started
+  - plotting
 
 reference:
 - title: 'numbat I/O'

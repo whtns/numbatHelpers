@@ -22,3 +22,7 @@ by state and labelled \verb{state LLR=.. cells=..\%}. The five canonical RB wind
 are shaded on chr1/2/6/13/16 and those chromosomes are always shown, so an
 absent RB call reads as clearly as a present one.
 }
+\examples{
+nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+plot_numbat_scna_map(nb, title = "SRX0000001")
+}

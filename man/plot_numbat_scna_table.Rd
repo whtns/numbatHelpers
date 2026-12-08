@@ -17,3 +17,10 @@ A gtable, or NULL when there is nothing to show.
 \description{
 Render the SCNA table as a page-sized graphic
 }
+\examples{
+nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+scna <- numbat_scna_table(nb)
+tbl <- plot_numbat_scna_table(head(scna, 8), title = "SRX0000001")
+grid::grid.newpage()
+grid::grid.draw(tbl)
+}
