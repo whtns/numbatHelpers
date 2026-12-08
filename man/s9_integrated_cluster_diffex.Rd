@@ -9,7 +9,8 @@ s9_integrated_cluster_diffex(
   group_tbl,
   min_cells = 20,
   min_tumors = 2,
-  out_dir = "results/fig_s9_t1e5/integrated"
+  out_dir = "results/fig_s9_t1e5/integrated",
+  resolution = NULL
 )
 }
 \arguments{
@@ -20,6 +21,9 @@ s9_integrated_cluster_diffex(
 \item{min_cells, min_tumors}{Thresholds}
 
 \item{out_dir}{Output directory}
+
+\item{resolution}{NULL (default: the clusters stored by integrate_s9_group(), integrated_snn_res.0.4) or
+another integrated_snn_res.\if{html}{\out{<r>}}; clusters are then re-assigned and phase-labelled at that resolution}
 }
 \value{
 Paths: per_tumor, pseudobulk, counts and cells files

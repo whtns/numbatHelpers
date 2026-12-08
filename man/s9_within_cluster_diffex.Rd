@@ -8,7 +8,8 @@ s9_within_cluster_diffex(
   pairs,
   resolution = "SCT_snn_res.0.4",
   min_cells = 20,
-  out_dir = "results/fig_s9_t1e5/cluster_diffex"
+  out_dir = "results/fig_s9_t1e5/cluster_diffex",
+  recluster_missing = FALSE
 )
 }
 \arguments{

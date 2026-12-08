@@ -205,13 +205,16 @@ s9_locate_genes <- function(symbols, segs, acquired) {
 #' @return Paths: per pair, the diffex CSV (<key>.csv) and the cell-count CSV (<key>_counts.csv)
 #' @export
 s9_within_cluster_diffex <- function(pairs, resolution = "SCT_snn_res.0.4", min_cells = 20,
-                                     out_dir = "results/fig_s9_t1e5/cluster_diffex") {
+                                     out_dir = "results/fig_s9_t1e5/cluster_diffex", recluster_missing = FALSE) {
   sid <- unique(pairs$sample)
   stopifnot(length(sid) == 1)
   pairs <- dplyr::distinct(pairs, key, .keep_all = TRUE)
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
   seu <- .s9_read_seu(pairs$seu_path[1])
-  if (!resolution %in% colnames(seu@meta.data)) stop(sid, ": no ", resolution, " in ", pairs$seu_path[1])
+  if (!resolution %in% colnames(seu@meta.data)) {
+    if (!recluster_missing) stop(sid, ": no ", resolution, " in ", pairs$seu_path[1])
+    seu <- .s9_add_resolution(seu, resolution)
+  }
   # the filtered objects carry no Phase / S.Score (filtered_seus_with_phase is a separate
   # target); without them every cluster is labelled "other"
   if (!all(c("Phase", "S.Score", "G2M.Score") %in% colnames(seu@meta.data)) || all(is.na(seu$Phase))) {
@@ -261,6 +264,25 @@ s9_within_cluster_diffex <- function(pairs, resolution = "SCT_snn_res.0.4", min_
     paths <- c(paths, p_de, p_n)
   }
   paths
+}
+
+# Cluster `seu` at a resolution it lacks ("<graph>_res.<r>", e.g. SCT_snn_res.0.6) on its SNN graph,
+# building the graph from the PCA (dims 1:30) if needed (issue #61)
+.s9_add_resolution <- function(seu, resolution) {
+  gname <- sub("_res\\..*$", "", resolution)
+  r <- as.numeric(sub("^.*_res\\.", "", resolution))
+  message("clustering at ", resolution, " (not stored in the object)")
+  if (!gname %in% names(seu@graphs)) {
+    seu <- Seurat::FindNeighbors(seu, reduction = "pca", dims = 1:30, verbose = FALSE,
+                                 graph.name = c(sub("_snn$", "_nn", gname), gname))
+  }
+  seu <- Seurat::FindClusters(seu, graph.name = gname, resolution = r, verbose = FALSE)
+  # Seurat names the column with R's number formatting (res 1.0 -> "<graph>_res.1")
+  made <- paste0(gname, "_res.", r)
+  if (!resolution %in% colnames(seu@meta.data) && made %in% colnames(seu@meta.data))
+    seu@meta.data[[resolution]] <- seu@meta.data[[made]]
+  stopifnot(resolution %in% colnames(seu@meta.data))
+  seu
 }
 
 #' Integration groups of S9 pairs
@@ -455,10 +477,12 @@ integrate_s9_group <- function(group_tbl, resolution = "integrated_snn_res.0.4",
 #' @param group_tbl Rows of make_s9_integration_groups() for that group
 #' @param min_cells,min_tumors Thresholds
 #' @param out_dir Output directory
+#' @param resolution NULL (default: the clusters stored by integrate_s9_group(), integrated_snn_res.0.4) or
+#'   another integrated_snn_res.<r>; clusters are then re-assigned and phase-labelled at that resolution
 #' @return Paths: per_tumor, pseudobulk, counts and cells files
 #' @export
 s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, min_tumors = 2,
-                                         out_dir = "results/fig_s9_t1e5/integrated") {
+                                         out_dir = "results/fig_s9_t1e5/integrated", resolution = NULL) {
   gid <- unique(group_tbl$group_id)
   stopifnot(length(gid) == 1)
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -466,6 +490,19 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
   Seurat::DefaultAssay(seu) <- "gene"
   seu$s9_group <- as.character(seu$s9_group)
   group_tbl <- group_tbl[group_tbl$sample %in% unique(seu$s9_tumor), ]   # tumors left out by integrate_s9_group()
+  if (!is.null(resolution)) {
+    if (!resolution %in% colnames(seu@meta.data)) seu <- .s9_add_resolution(seu, resolution)
+    seu <- assign_auto_phase_clusters(seu, resolution, seurat_assay = "gene")
+  }
+  # every cell must be the with or the without clone of its tumor's pair (issue #61)
+  for (i in seq_len(nrow(group_tbl))) {
+    r <- group_tbl[i, ]
+    k <- which(seu$s9_tumor == r$sample)
+    got <- s9_cell_groups(seu$s9_cell[k], r$clone_post, r$clone_with, r$clone_without)
+    if (anyNA(got) || any(got != seu$s9_group[k]))
+      stop(gid, " ", r$sample, ": ", sum(is.na(got) | got != seu$s9_group[k]),
+           " cells are not the pair's with / without clone")
+  }
   md <- seu@meta.data
 
   umap <- Seurat::Embeddings(seu, "umap")
@@ -473,7 +510,10 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
   tibble::tibble(cell = colnames(seu), UMAP_1 = umap[, 1], UMAP_2 = umap[, 2],
                  clusters = as.character(md$clusters), phase_level = as.character(md$phase_level),
                  Phase = md$Phase, s9_group = md$s9_group, s9_tumor = md$s9_tumor, s9_key = md$s9_key,
-                 group_id = gid) |>
+                 group_id = gid, S.Score = md$S.Score, G2M.Score = md$G2M.Score,
+                 resolution = if (is.null(resolution)) "integrated_snn_res.0.4" else resolution) |>
+    dplyr::bind_cols(md[, grepl("^integrated_snn_res\\.", colnames(md)), drop = FALSE] |>
+                       dplyr::mutate(dplyr::across(dplyr::everything(), as.character))) |>
     readr::write_csv(cells_path)
 
   loc <- purrr::map(rlang::set_names(seq_len(nrow(group_tbl)), group_tbl$sample), function(i) {
@@ -546,7 +586,9 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
 # ---- plots -------------------------------------------------------------------
 
 .S9_P_ADJ_MAX <- 0.1
-.S9_MIN_LOG2FC <- 0.5
+# genes discussed at the 12/7 meeting (issue #61): 1q / proliferation program in the HSP and G2M clusters
+.S9_FOCUS_GENES <- c("SENP5", "CKS1B", "NEK2", "ASPM", "CCNA2", "CCNB1", "MKI67", "CDK1")
+.S9_MIN_LOG2FC <- 0   # no fold-change cutoff (issue #61): significant = p adj <= .S9_P_ADJ_MAX
 
 # Genes significant in the most columns, then by mean |FC|; half up, half down if split
 .s9_pick_genes <- function(d, n, split_sign, fc = "avg_log2FC", p = "p_val_adj") {
@@ -701,14 +743,20 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
     g_trans <- .s9_pick_genes(trans, n_genes, split_sign = TRUE)
     nm <- s9_slug(pg)
     cp <- dplyr::filter(comp, page == pg)
-    cp$clusters <- factor(cp$clusters, levels = unique(cp$clusters[order(cp$phase_level, cp$clusters)]))
+    # cluster names are local to each tumor (issue #61): prefix them with the tumor
+    cp <- dplyr::mutate(cp, clusters = paste0(substr(sample, nchar(sample) - 2, nchar(sample)), ":", clusters))
+    cp$clusters <- factor(cp$clusters, levels = unique(cp$clusters[order(cp$sample, cp$phase_level, cp$clusters)]))
     cp$unit <- factor(cp$unit, levels = rev(sort(unique(cp$unit))))
     comp_plot <- .s9_composition_plot(cp, "unit",
-      "clone distribution in each cluster vs the whole tumor (all clusters, tested or not)")
+      "clone distribution in each per-tumor cluster (not integrated; tumor:cluster) vs the whole tumor")
     n_units <- nlevels(cp$unit)
+    g_focus <- intersect(.S9_FOCUS_GENES, d$symbol)
+    focus <- .s9_bubble(dplyr::filter(d, location != "unmapped"), g_focus,
+                        "meeting genes (issue #61), cis or trans")
     plots[[nm]] <- ((.s9_bubble(cis, g_cis, "cis (in the acquired RB SCNA segments)") |
-                       .s9_bubble(trans, g_trans, "outside them")) / comp_plot) +
-      plot_layout(guides = "collect", heights = c(max(length(g_cis), length(g_trans), 8), n_units + 4)) +
+                       .s9_bubble(trans, g_trans, "outside them")) / comp_plot / focus) +
+      plot_layout(guides = "collect", heights = c(max(length(g_cis), length(g_trans), 8), n_units + 4,
+                                                  max(length(g_focus), 3))) +
       plot_annotation(
         title = paste("Fig. S9 within-cluster clone diffex:", pg),
         tag_levels = "A",
@@ -716,17 +764,19 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
           "Clone with the SCNA vs its comparison clone inside each cluster (", d$resolution[1],
           ", phase-labelled) with >= 20 cells per clone; Wilcoxon, assay gene. Columns = pair x cluster. ",
           "(A) Genes in the acquired RB SCNA segments (cis) and (B) genes outside them. Gene selection: genes significant ",
-          "(p adj <= 0.1, |log2FC| >= 0.5) in >= 1 column, ranked by the number of columns where significant, then by mean |log2FC|; ",
+          "(p adj <= 0.1; no fold-change cutoff) in >= 1 column, ranked by the number of columns where significant, then by mean |log2FC|; ",
           "the top ", n_genes, if (gain) " in A" else "", if (gain) paste0(" and the top ", n_genes / 2, " up and ", n_genes / 2,
           " down in B" ) else paste0(" (", n_genes / 2, " up and ", n_genes / 2, " down) in A and B"), ". ",
           "Rows are ordered by mean log2FC across columns, highest at the top. Fill = log2FC (positive = higher with the SCNA), ",
           "size = -log10 p adj; circles = significant in that column, triangles = not. ",
           "(C) Per cluster, Fisher test of clone (with / without) x (this cluster / rest of the tumor's S9 pair cells), ",
           "BH within the pair; size = |log2 odds ratio|, fill = signed -log10 p adj (red = the clone with the SCNA over-represented), ",
-          "black outline = p adj <= 0.05."), 160),
+          "black outline = p adj <= 0.05. Cluster names are per tumor (tumor:cluster): the same name in two tumors is not the same cluster. ",
+          "(D) ", paste(.S9_FOCUS_GENES, collapse = ", "), " in every column, as in A and B."), 160),
         theme = theme(plot.caption = element_text(hjust = 0)))
-    sizes[[nm]] <- c(max(9, 2 * (3 + 0.28 * nlevels(d$column))),
-                     max(9, max(5, 2.8 + 0.12 * max(length(g_cis), length(g_trans))) + 0.12 * (n_units + 4) + 1.4))
+    sizes[[nm]] <- c(max(9, 2 * (3 + 0.28 * nlevels(d$column)), 2 * (3 + 0.2 * nlevels(cp$clusters))),
+                     max(9, max(5, 2.8 + 0.12 * max(length(g_cis), length(g_trans))) + 0.12 * (n_units + 4) + 1.4) +
+                       0.12 * max(length(g_focus), 3) + 0.8)
   }
   out <- .s9_save_pages(plots, sizes, out_prefix)
   sig <- de |> dplyr::filter(p_val_adj <= .S9_P_ADJ_MAX, abs(avg_log2FC) >= .S9_MIN_LOG2FC)
@@ -742,8 +792,8 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
     readme = tibble::tibble(note = c(
       "Fig. S9 within-cluster clone diffex (numbatHelpers s9_within_cluster_diffex; targets s9_cluster_diffex).",
       "Each S9 pair (clone with the SCNA vs its comparison clone, t=1e-5 clone_post at the panel's iteration) tested inside each cluster of the filtered object.",
-      "Clusters: SCT_snn_res.0.4, phase-labelled by assign_auto_phase_clusters(). Tested when both clones have >= 20 cells there.",
-      "Wilcoxon (FindMarkers, assay gene, logfc.threshold 0, min.pct 0.05). Significant: p adj <= 0.1 and |log2FC| >= 0.5; positive = higher with the SCNA.",
+      paste0("Clusters: ", paste(unique(de$resolution), collapse = ", "), ", phase-labelled by assign_auto_phase_clusters(). Tested when both clones have >= 20 cells there."),
+      "Wilcoxon (FindMarkers, assay gene, logfc.threshold 0, min.pct 0.05). Significant: p adj <= 0.1 (no fold-change cutoff); positive = higher with the SCNA.",
       "Full tables: results/fig_s9_t1e5/cluster_diffex/<sample>_it<r>_<pair>.csv; cells per cluster: <key>_counts.csv.",
       "cluster_composition: per pair x cluster, Fisher test of clone (with/without) x (cluster/rest of the pair's cells); BH within pair; significant at p adj <= 0.05; log2_or with 0.5 added to each cell.")),
     clusters = summary,
@@ -848,37 +898,64 @@ plot_s9_integrations <- function(diffex_paths, groups,
     cp$s9_tumor <- factor(cp$s9_tumor, levels = rev(sort(unique(cp$s9_tumor))))
     comp_test <- .s9_composition_plot(cp, "s9_tumor", "clone distribution per cluster vs the whole tumor")
     top <- um("clusters", "clusters") | um("s9_group", "clone") | um("s9_tumor", "tumor")
+    # (issue #61) cell-cycle space, clustering tree over resolutions, meeting genes, cells per clone
+    cc <- if (all(c("S.Score", "G2M.Score") %in% names(ce)) && any(!is.na(ce$S.Score))) {
+      ggplot(ce[sample(nrow(ce)), ], aes(S.Score, G2M.Score, color = factor(clusters, levels = lev))) +
+        geom_point(size = 0.15, alpha = 0.5) + facet_wrap(~ factor(s9_group, c("without", "with")), nrow = 1) +
+        labs(title = "cell-cycle space (Seurat S / G2M scores)", color = NULL) + theme_minimal(base_size = 8) +
+        guides(color = guide_legend(override.aes = list(size = 2)))
+    } else ggplot() + theme_void() + labs(title = "cell-cycle scores not in the cells table")
+    rcols <- grep("^integrated_snn_res\\.", names(ce), value = TRUE)
+    tree <- if (length(rcols) >= 2 && requireNamespace("clustree", quietly = TRUE)) {
+      keep_r <- rcols[as.numeric(sub(".*_res\\.", "", rcols)) <= 1]
+      suppressMessages(clustree::clustree(as.data.frame(ce[, keep_r]), prefix = "integrated_snn_res.",
+                                          node_size_range = c(2, 7), edge_width = 0.6)) +
+        labs(title = "clustering tree, integrated_snn_res 0.2-1.0") + theme(legend.position = "right")
+    } else ggplot() + theme_void() + labs(title = "clustering tree: no stored resolutions")
+    g_focus <- intersect(.S9_FOCUS_GENES, pt$symbol[pt$group_id == gid])
+    focus <- if (length(g_focus)) {
+      dplyr::filter(pt, group_id == gid, symbol %in% g_focus) |>
+        dplyr::mutate(column = factor(clusters, levels = lev)) |>
+        .s9_bubble(g_focus, "meeting genes (issue #61): per-tumor Wilcoxon by cluster") +
+        facet_grid(~ s9_tumor, scales = "free_x", space = "free_x")
+    } else ggplot() + theme_void() + labs(title = "meeting genes: none tested")
+    ncell <- ce |> dplyr::count(s9_tumor, s9_key, s9_group) |>
+      tidyr::pivot_wider(names_from = s9_group, values_from = n, values_fill = 0)
+    ncell_txt <- paste(sprintf("%s: %s with / %s without", ncell$s9_key, ncell$with, ncell$without), collapse = "; ")
     pb_row <- .s9_bubble(pb_cis, gc_, "pseudobulk: cis in >= 1 tumor", "log2FoldChange", "padj") |
       .s9_bubble(pb_trans, gt_, "pseudobulk: outside cis", "log2FoldChange", "padj")
     rec_row <- rec_cis$plot | rec_trans$plot
     n_pb <- max(length(gc_), length(gt_), 8); n_rec <- max(rec_cis$n, rec_trans$n, 8)
     h_comp <- max(1.1, 0.09 * dplyr::n_distinct(ce$s9_tumor) + 0.5)
-    plots[[gid]] <- (top / (comp | comp_test) / pb_row / rec_row) +
-      plot_layout(heights = c(1, h_comp, 0.04 * n_pb + 0.4, 0.04 * n_rec + 0.4)) +
+    plots[[gid]] <- (top / (comp | comp_test) / (cc | tree) / pb_row / rec_row / focus) +
+      plot_layout(heights = c(1, h_comp, 1.1, 0.04 * n_pb + 0.4, 0.04 * n_rec + 0.4, 0.35)) +
       plot_annotation(
         title = paste("S9 clone-pair integration:", g$group_label[1]),
         subtitle = stringr::str_wrap(paste0(
           paste(sprintf("%s it%d %s", g$sample, g$iteration, g$pair)[g$sample %in% ce$s9_tumor], collapse = "; "),
           if (any(!g$sample %in% ce$s9_tumor))
-            paste0("   (left out, < 20 cells in a clone: ", paste(g$sample[!g$sample %in% ce$s9_tumor], collapse = ", "), ")")), 150),
+            paste0("   (left out, < 20 cells in a clone: ", paste(g$sample[!g$sample %in% ce$s9_tumor], collapse = ", "), ")"),
+          "\nCells (only the pair's two clones): ", ncell_txt), 150),
         tag_levels = "A",
         caption = stringr::str_wrap(paste0(
-          "Each tumor contributes the two clones of its S9 pair (CCA integration, seuratTools). Clusters integrated_snn_res.0.4, phase-labelled. ",
+          "Each tumor contributes only the two clones of its S9 pair (CCA integration, seuratTools). Clusters ",
+          if ("resolution" %in% names(ce)) ce$resolution[1] else "integrated_snn_res.0.4", ", phase-labelled. ",
           "(A-C) UMAP coloured by cluster, clone and tumor. (D) Cluster composition of each tumor's two clones. ",
           "(E) Per tumor x cluster, Fisher test of clone (with / without) x (this cluster / rest of the tumor's cells), BH within tumor; ",
           "size = |log2 odds ratio|, fill = signed -log10 p adj (red = the clone with the SCNA over-represented), black outline = p adj <= 0.05. ",
           "(F, G) Pseudobulk: per cluster with >= 2 tumors having >= 20 cells per clone, counts summed per tumor x clone, DESeq2 ~ tumor + group; ",
           "column label n = tumors. (F) genes inside a differing segment of >= 1 tumor (cis); (G) genes outside every tumor's segments. ",
-          "Gene selection: significant (p adj <= 0.1, |log2FC| >= 0.5) in >= 1 cluster, ranked by the number of clusters where significant, then mean |log2FC|; ",
+          "Gene selection: significant (p adj <= 0.1; no fold-change cutoff) in >= 1 cluster, ranked by the number of clusters where significant, then mean |log2FC|; ",
           "top ", n_genes, if (gain) " in F" else paste0(" (", n_genes / 2, " up, ", n_genes / 2, " down) in F"),
           ", top ", n_genes / 2, " up and ", n_genes / 2, " down in G. Rows ordered by mean log2FC across clusters, highest at the top. ",
           "Fill = log2FC (positive = higher with the SCNA), size = -log10 p adj; circles = significant, triangles = not. ",
           "(H, I) Per-tumor Wilcoxon in each cluster with >= 20 cells per clone, (H) cis and (I) outside cis in that tumor. ",
-          "Gene selection: significant (p adj <= 0.1, |log2FC| >= 0.5) in >= 1 tumor x cluster; ranked by the most tumors significant in any one cluster, ",
+          "Gene selection: significant (p adj <= 0.1; no fold-change cutoff) in >= 1 tumor x cluster; ranked by the most tumors significant in any one cluster, ",
           "then mean |log2FC|; top ", n_genes, ", rows in that rank order, highest at the top. Size = tumors significant in the cluster, ",
-          "fill = their mean log2FC."), 180),
+          "fill = their mean log2FC. After E: cell-cycle space (S vs G2M score per cell, by clone) and the clustering tree of the ",
+          "integration over resolutions 0.2-1.0; last: ", paste(.S9_FOCUS_GENES, collapse = ", "), " per tumor and cluster (Wilcoxon)."), 180),
         theme = theme(plot.caption = element_text(hjust = 0)))
-    sizes[[gid]] <- c(16, 7.8 + 2.4 * (h_comp - 0.7) + 0.12 * (n_pb + n_rec))
+    sizes[[gid]] <- c(16, 7.8 + 2.4 * (h_comp - 0.7) + 0.12 * (n_pb + n_rec) + 5.5)
     summ[[gid]] <- pbg |>
       dplyr::filter(!is.na(padj), padj <= .S9_P_ADJ_MAX, abs(log2FoldChange) >= .S9_MIN_LOG2FC) |>
       dplyr::filter(!is.na(chr)) |>
