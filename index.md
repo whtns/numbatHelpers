@@ -60,6 +60,18 @@ read_clone_labels(sqlite_path = db)
 The vignette has more:
 [`vignette("getting-started", package = "numbatHelpers")`](https://whtns.github.io/numbatHelpers/articles/getting-started.md).
 
+## What it looks like
+
+`plot_numbat_scna_map(nb)` draws the bundled example’s SCNAs, one panel
+per chromosome, with the canonical retinoblastoma windows shaded:
+
+![SCNA map of the example sample](reference/figures/scna-map.png)
+
+SCNA map of the example sample
+
+[`vignette("plotting", package = "numbatHelpers")`](https://whtns.github.io/numbatHelpers/articles/plotting.md)
+covers the other plots.
+
 ## Function families
 
 | Family | Start with |

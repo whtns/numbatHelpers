@@ -1,5 +1,19 @@
 # Changelog
 
+## numbatHelpers (development version)
+
+- New article
+  [`vignette("plotting")`](https://whtns.github.io/numbatHelpers/articles/plotting.md)
+  draws the SCNA map, the segment table, the per-cell posteriors and the
+  clone sizes from the bundled example, and lists the plots that need
+  real data.
+- [`plot_numbat_scna_map()`](https://whtns.github.io/numbatHelpers/reference/plot_numbat_scna_map.md),
+  [`plot_numbat_scna_table()`](https://whtns.github.io/numbatHelpers/reference/plot_numbat_scna_table.md)
+  and
+  [`plot_variability_at_SCNA()`](https://whtns.github.io/numbatHelpers/reference/plot_variability_at_SCNA.md)
+  have runnable examples, so their reference pages show the figure.
+- The README shows an example SCNA map.
+
 ## numbatHelpers 0.1.1
 
 Documentation and usability. No export was removed, renamed or given

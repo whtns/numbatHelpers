@@ -29,3 +29,10 @@ plot_numbat_scna_map(nb, title = "", ncol = 4)
 ## Value
 
 A ggplot, or NULL if the object has no usable segmentation.
+
+## Examples
+
+``` r
+nb <- readRDS(numbatHelpers_example("SRX0000001/SRX0000001_numbat.rds"))
+plot_numbat_scna_map(nb, title = "SRX0000001")
+```

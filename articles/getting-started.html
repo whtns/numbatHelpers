@@ -84,7 +84,7 @@ empty vector:</p>
 <code class="sourceCode R"><span><span class="va">empty</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"no_numbat_here"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">empty</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/retrieve_numbat_rds_files.html">retrieve_numbat_rds_files</a></span><span class="op">(</span><span class="va">empty</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: No numbat results found in <span style="color: #0000BB;">/tmp/RtmpepjVW5/no_numbat_here</span>.</span></span>
+<span><span class="co">#&gt; Warning: No numbat results found in <span style="color: #0000BB;">/tmp/Rtmpi9CABG/no_numbat_here</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Looked for files named '<span style="color: #0000BB;">&lt;SRR|SRX accession&gt;_numbat.rds</span>', searching</span></span>
 <span><span class="co">#&gt;   subdirectories.</span></span></code></pre></div>
 </div>
@@ -178,16 +178,16 @@ database is used:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;   sample_id  clone_opt GT_opt                 n_cells scna  yaml_md5 recorded_at</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SRX0000001         1 <span style="color: #949494;">""</span>                          16 <span style="color: #949494;">""</span>    example  2026-12-04…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> SRX0000001         2 <span style="color: #949494;">"</span>1a,2a,3a,4b,5b,6a,7b…      22 <span style="color: #949494;">"</span>1q-… example  2026-12-04…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> SRX0000001         3 <span style="color: #949494;">"</span>1a,2a,3a,4b,5b,6a,7b…      22 <span style="color: #949494;">"</span>1q-… example  2026-12-04…</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SRX0000001         1 <span style="color: #949494;">""</span>                          16 <span style="color: #949494;">""</span>    example  2026-12-08…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> SRX0000001         2 <span style="color: #949494;">"</span>1a,2a,3a,4b,5b,6a,7b…      22 <span style="color: #949494;">"</span>1q-… example  2026-12-08…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> SRX0000001         3 <span style="color: #949494;">"</span>1a,2a,3a,4b,5b,6a,7b…      22 <span style="color: #949494;">"</span>1q-… example  2026-12-08…</span></span></code></pre></div>
 <p>Reading from a database that does not exist stops with a clear
 message instead of creating an empty file:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/read_clone_labels.html">read_clone_labels</a></span><span class="op">(</span>sqlite_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"missing.sqlite"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `read_clone_labels()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `sqlite_path`: SQLite database not found.</span></span>
-<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> <span style="color: #0000BB;">/tmp/RtmpepjVW5/missing.sqlite</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> <span style="color: #0000BB;">/tmp/Rtmpi9CABG/missing.sqlite</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Working directory: <span style="color: #0000BB;">/home/runner/work/numbatHelpers/numbatHelpers/vignettes</span>.</span></span>
 <span><span class="co">#&gt;   Relative paths are read from there.</span></span></code></pre></div>
 </div>

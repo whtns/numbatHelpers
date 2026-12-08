@@ -34,7 +34,7 @@ vector:
 empty <- file.path(tempdir(), "no_numbat_here")
 dir.create(empty, showWarnings = FALSE)
 res <- retrieve_numbat_rds_files(empty)
-#> Warning: No numbat results found in /tmp/RtmpepjVW5/no_numbat_here.
+#> Warning: No numbat results found in /tmp/Rtmpi9CABG/no_numbat_here.
 #> ℹ Looked for files named '<SRR|SRX accession>_numbat.rds', searching
 #>   subdirectories.
 ```
@@ -139,9 +139,9 @@ read_clone_labels("SRX0000001", sqlite_path = db)
 #> # A tibble: 3 × 7
 #>   sample_id  clone_opt GT_opt                 n_cells scna  yaml_md5 recorded_at
 #>   <chr>          <int> <chr>                    <int> <chr> <chr>    <chr>      
-#> 1 SRX0000001         1 ""                          16 ""    example  2026-12-04…
-#> 2 SRX0000001         2 "1a,2a,3a,4b,5b,6a,7b…      22 "1q-… example  2026-12-04…
-#> 3 SRX0000001         3 "1a,2a,3a,4b,5b,6a,7b…      22 "1q-… example  2026-12-04…
+#> 1 SRX0000001         1 ""                          16 ""    example  2026-12-08…
+#> 2 SRX0000001         2 "1a,2a,3a,4b,5b,6a,7b…      22 "1q-… example  2026-12-08…
+#> 3 SRX0000001         3 "1a,2a,3a,4b,5b,6a,7b…      22 "1q-… example  2026-12-08…
 ```
 
 Reading from a database that does not exist stops with a clear message
@@ -152,7 +152,7 @@ instead of creating an empty file:
 read_clone_labels(sqlite_path = file.path(tempdir(), "missing.sqlite"))
 #> Error in `read_clone_labels()`:
 #> ! `sqlite_path`: SQLite database not found.
-#> ✖ /tmp/RtmpepjVW5/missing.sqlite
+#> ✖ /tmp/Rtmpi9CABG/missing.sqlite
 #> ℹ Working directory: /home/runner/work/numbatHelpers/numbatHelpers/vignettes.
 #>   Relative paths are read from there.
 ```
