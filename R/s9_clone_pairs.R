@@ -906,7 +906,10 @@ plot_s9_integrations <- function(diffex_paths, groups,
     top <- um("clusters", "clusters") | um("s9_group", "clone") | um("s9_tumor", "tumor")
     # (issue #61) cell-cycle space, clustering tree over resolutions, each tumor's own top genes, cells per clone
     cc <- if (all(c("S.Score", "G2M.Score") %in% names(ce)) && any(!is.na(ce$S.Score))) {
-      ggplot(ce[sample(nrow(ce)), ], aes(S.Score, G2M.Score, color = factor(clusters, levels = lev))) +
+      # factor the data now: an aes() expression is evaluated at print time, after the loop has moved on, so
+      # `lev` would be the last group's levels and most cells would be NA (grey)
+      ggplot(dplyr::mutate(ce[sample(nrow(ce)), ], clusters = factor(clusters, levels = lev)),
+             aes(S.Score, G2M.Score, color = clusters)) +
         geom_point(size = 0.15, alpha = 0.5) + facet_wrap(~ factor(s9_group, c("without", "with")), nrow = 1) +
         labs(title = "cell-cycle space (Seurat S / G2M scores)", color = NULL) + theme_minimal(base_size = 8) +
         guides(color = guide_legend(override.aes = list(size = 2)))
