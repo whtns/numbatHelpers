@@ -586,8 +586,7 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
 # ---- plots -------------------------------------------------------------------
 
 .S9_P_ADJ_MAX <- 0.1
-# genes discussed at the 12/7 meeting (issue #61): 1q / proliferation program in the HSP and G2M clusters
-.S9_FOCUS_GENES <- c("SENP5", "CKS1B", "NEK2", "ASPM", "CCNA2", "CCNB1", "MKI67", "CDK1")
+.S9_OWN_GENES <- 4   # per comparison / tumor in the "own top genes" panels (half up, half down)
 .S9_MIN_LOG2FC <- 0   # no fold-change cutoff (issue #61): significant = p adj <= .S9_P_ADJ_MAX
 
 # Genes significant in the most columns, then by mean |FC|; half up, half down if split
@@ -600,6 +599,11 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
     dplyr::arrange(dplyr::desc(rec), dplyr::desc(abs(m)))
   if (!split_sign) return(utils::head(ranked$symbol, n))
   c(utils::head(ranked$symbol[ranked$m > 0], n / 2), utils::head(ranked$symbol[ranked$m < 0], n / 2))
+}
+
+# Union over units (comparisons or tumors) of each unit's own top genes, so every unit is represented
+.s9_own_genes <- function(d, unit, n = .S9_OWN_GENES, ...) {
+  unique(unlist(lapply(split(d, d[[unit]]), .s9_pick_genes, n = n, split_sign = TRUE, ...)))
 }
 
 .s9_bubble <- function(d, genes, title, fc = "avg_log2FC", p = "p_val_adj", fc_cap = 3, nlp_cap = 50) {
@@ -750,9 +754,10 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
     comp_plot <- .s9_composition_plot(cp, "unit",
       "clone distribution in each per-tumor cluster (not integrated; tumor:cluster) vs the whole tumor")
     n_units <- nlevels(cp$unit)
-    g_focus <- intersect(.S9_FOCUS_GENES, d$symbol)
-    focus <- .s9_bubble(dplyr::filter(d, location != "unmapped"), g_focus,
-                        "meeting genes (issue #61), cis or trans")
+    mapped <- dplyr::filter(d, location != "unmapped")
+    g_focus <- .s9_own_genes(mapped, "key")
+    focus <- .s9_bubble(mapped, g_focus, paste0("each comparison's own top genes (", .S9_OWN_GENES / 2, " up, ",
+                                                .S9_OWN_GENES / 2, " down per comparison), cis or trans"))
     plots[[nm]] <- ((.s9_bubble(cis, g_cis, "cis (in the acquired RB SCNA segments)") |
                        .s9_bubble(trans, g_trans, "outside them")) / comp_plot / focus) +
       plot_layout(guides = "collect", heights = c(max(length(g_cis), length(g_trans), 8), n_units + 4,
@@ -772,7 +777,8 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
           "(C) Per cluster, Fisher test of clone (with / without) x (this cluster / rest of the tumor's S9 pair cells), ",
           "BH within the pair; size = |log2 odds ratio|, fill = signed -log10 p adj (red = the clone with the SCNA over-represented), ",
           "black outline = p adj <= 0.05. Cluster names are per tumor (tumor:cluster): the same name in two tumors is not the same cluster. ",
-          "(D) ", paste(.S9_FOCUS_GENES, collapse = ", "), " in every column, as in A and B."), 160),
+          "(D) Each comparison's own top genes: per pair, the ", .S9_OWN_GENES / 2, " up and ", .S9_OWN_GENES / 2,
+          " down significant in the most of its clusters (then mean |log2FC|), cis or trans; shown in every column."), 160),
         theme = theme(plot.caption = element_text(hjust = 0)))
     sizes[[nm]] <- c(max(9, 2 * (3 + 0.28 * nlevels(d$column)), 2 * (3 + 0.2 * nlevels(cp$clusters))),
                      max(9, max(5, 2.8 + 0.12 * max(length(g_cis), length(g_trans))) + 0.12 * (n_units + 4) + 1.4) +
@@ -898,7 +904,7 @@ plot_s9_integrations <- function(diffex_paths, groups,
     cp$s9_tumor <- factor(cp$s9_tumor, levels = rev(sort(unique(cp$s9_tumor))))
     comp_test <- .s9_composition_plot(cp, "s9_tumor", "clone distribution per cluster vs the whole tumor")
     top <- um("clusters", "clusters") | um("s9_group", "clone") | um("s9_tumor", "tumor")
-    # (issue #61) cell-cycle space, clustering tree over resolutions, meeting genes, cells per clone
+    # (issue #61) cell-cycle space, clustering tree over resolutions, each tumor's own top genes, cells per clone
     cc <- if (all(c("S.Score", "G2M.Score") %in% names(ce)) && any(!is.na(ce$S.Score))) {
       ggplot(ce[sample(nrow(ce)), ], aes(S.Score, G2M.Score, color = factor(clusters, levels = lev))) +
         geom_point(size = 0.15, alpha = 0.5) + facet_wrap(~ factor(s9_group, c("without", "with")), nrow = 1) +
@@ -912,13 +918,14 @@ plot_s9_integrations <- function(diffex_paths, groups,
                                           node_size_range = c(2, 7), edge_width = 0.6)) +
         labs(title = "clustering tree, integrated_snn_res 0.2-1.0") + theme(legend.position = "right")
     } else ggplot() + theme_void() + labs(title = "clustering tree: no stored resolutions")
-    g_focus <- intersect(.S9_FOCUS_GENES, pt$symbol[pt$group_id == gid])
+    ptg <- dplyr::filter(pt, group_id == gid) |> dplyr::mutate(column = factor(clusters, levels = lev))
+    g_focus <- .s9_own_genes(ptg, "s9_tumor")
     focus <- if (length(g_focus)) {
-      dplyr::filter(pt, group_id == gid, symbol %in% g_focus) |>
-        dplyr::mutate(column = factor(clusters, levels = lev)) |>
-        .s9_bubble(g_focus, "meeting genes (issue #61): per-tumor Wilcoxon by cluster") +
+      dplyr::filter(ptg, symbol %in% g_focus) |>
+        .s9_bubble(g_focus, paste0("each tumor's own top genes (", .S9_OWN_GENES / 2, " up, ", .S9_OWN_GENES / 2,
+                                   " down per tumor): per-tumor Wilcoxon by cluster")) +
         facet_grid(~ s9_tumor, scales = "free_x", space = "free_x")
-    } else ggplot() + theme_void() + labs(title = "meeting genes: none tested")
+    } else ggplot() + theme_void() + labs(title = "each tumor's own top genes: none significant")
     ncell <- ce |> dplyr::count(s9_tumor, s9_key, s9_group) |>
       tidyr::pivot_wider(names_from = s9_group, values_from = n, values_fill = 0)
     ncell_txt <- paste(sprintf("%s: %s with / %s without", ncell$s9_key, ncell$with, ncell$without), collapse = "; ")
@@ -928,7 +935,7 @@ plot_s9_integrations <- function(diffex_paths, groups,
     n_pb <- max(length(gc_), length(gt_), 8); n_rec <- max(rec_cis$n, rec_trans$n, 8)
     h_comp <- max(1.1, 0.09 * dplyr::n_distinct(ce$s9_tumor) + 0.5)
     plots[[gid]] <- (top / (comp | comp_test) / (cc | tree) / pb_row / rec_row / focus) +
-      plot_layout(heights = c(1, h_comp, 1.1, 0.04 * n_pb + 0.4, 0.04 * n_rec + 0.4, 0.35)) +
+      plot_layout(heights = c(1, h_comp, 1.1, 0.04 * n_pb + 0.4, 0.04 * n_rec + 0.4, 0.04 * max(length(g_focus), 3) + 0.25)) +
       plot_annotation(
         title = paste("S9 clone-pair integration:", g$group_label[1]),
         subtitle = stringr::str_wrap(paste0(
@@ -953,9 +960,10 @@ plot_s9_integrations <- function(diffex_paths, groups,
           "Gene selection: significant (p adj <= 0.1; no fold-change cutoff) in >= 1 tumor x cluster; ranked by the most tumors significant in any one cluster, ",
           "then mean |log2FC|; top ", n_genes, ", rows in that rank order, highest at the top. Size = tumors significant in the cluster, ",
           "fill = their mean log2FC. After E: cell-cycle space (S vs G2M score per cell, by clone) and the clustering tree of the ",
-          "integration over resolutions 0.2-1.0; last: ", paste(.S9_FOCUS_GENES, collapse = ", "), " per tumor and cluster (Wilcoxon)."), 180),
+          "integration over resolutions 0.2-1.0; last: each tumor's own top genes (per tumor, the ", .S9_OWN_GENES / 2, " up and ",
+          .S9_OWN_GENES / 2, " down significant in the most of its clusters, then mean |log2FC|), per tumor and cluster (Wilcoxon)."), 180),
         theme = theme(plot.caption = element_text(hjust = 0)))
-    sizes[[gid]] <- c(16, 7.8 + 2.4 * (h_comp - 0.7) + 0.12 * (n_pb + n_rec) + 5.5)
+    sizes[[gid]] <- c(16, 7.8 + 2.4 * (h_comp - 0.7) + 0.12 * (n_pb + n_rec + max(length(g_focus), 3)) + 5.5)
     summ[[gid]] <- pbg |>
       dplyr::filter(!is.na(padj), padj <= .S9_P_ADJ_MAX, abs(log2FoldChange) >= .S9_MIN_LOG2FC) |>
       dplyr::filter(!is.na(chr)) |>
