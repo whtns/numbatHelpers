@@ -1328,7 +1328,12 @@ plot_s9_integrations <- function(diffex_paths, groups,
       suppressMessages(clustree::clustree(as.data.frame(ce[, keep_r]), prefix = "integrated_snn_res.",
                                           node_size_range = c(2, 7), edge_width = 0.6)) +
         labs(title = "clustering tree, integrated_snn_res 0.2-1.0") +
-        theme(legend.position = "right", plot.title = element_text(size = 9, margin = margin(l = 14)))
+        # three legends (resolution, count, size) side by side and small: stacked, they were taller than
+        # this row and spilled up over panel E's legends (issue #67, page_16q_vs_diploid)
+        theme(legend.position = "right", legend.box = "horizontal",
+              legend.key.size = grid::unit(0.3, "cm"), legend.text = element_text(size = 6),
+              legend.title = element_text(size = 7),
+              plot.title = element_text(size = 9, margin = margin(l = 14)))
     } else ggplot() + theme_void() + labs(title = "clustering tree: no stored resolutions")
     # keep the tree's own legends (its node-size legend was collected next to E; issue #64)
     tree <- patchwork::wrap_elements(full = tree)
