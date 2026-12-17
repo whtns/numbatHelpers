@@ -60,7 +60,8 @@ Also writes the cell table (UMAP, clusters, group, tumor) for the plots.</p>
 <span>  <span class="va">group_tbl</span>,</span>
 <span>  min_cells <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  min_tumors <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  out_dir <span class="op">=</span> <span class="st">"results/fig_s9_t1e5/integrated"</span></span>
+<span>  out_dir <span class="op">=</span> <span class="st">"results/fig_s9_t1e5/integrated"</span>,</span>
+<span>  resolution <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -82,6 +83,11 @@ Also writes the cell table (UMAP, clusters, group, tumor) for the plots.</p>
 
 <dt id="arg-out-dir">out_dir<a class="anchor" aria-label="anchor" href="#arg-out-dir"></a></dt>
 <dd><p>Output directory</p></dd>
+
+
+<dt id="arg-resolution">resolution<a class="anchor" aria-label="anchor" href="#arg-resolution"></a></dt>
+<dd><p>NULL (default: the clusters stored by integrate_s9_group(), integrated_snn_res.0.4) or
+another integrated_snn_res.<r>; clusters are then re-assigned and phase-labelled at that resolution</r></p></dd>
 
 </dl></div>
     <div class="section level2">

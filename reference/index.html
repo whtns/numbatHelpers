@@ -1303,6 +1303,113 @@
         </dt>
         <dd>Read cis and trans clone-diffex workbooks for the Kooi candidate genes</dd>
       </dl></div><div class="section level2">
+      <h2 id="pathway-scoring">Pathway scoring<a class="anchor" aria-label="anchor" href="#pathway-scoring"></a></h2>
+
+      <div class="section-desc"><p>Pathway rankings, fgsea units and per-tumor meta-analysis for Fig. S9.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="pw_from_seurat.html">pw_from_seurat()</a></code>
+
+        </dt>
+        <dd>Standardize a per-cell (Seurat FindMarkers) diffex table for pathway ranking</dd>
+
+        <dt>
+
+          <code><a href="pw_from_deseq.html">pw_from_deseq()</a></code>
+
+        </dt>
+        <dd>Standardize a pseudobulk DESeq2 results table for pathway ranking</dd>
+
+        <dt>
+
+          <code><a href="pw_dosage_residual.html">pw_dosage_residual()</a></code>
+
+        </dt>
+        <dd>Residual of y from its loess trend on x (deviation from the dosage trend)</dd>
+
+        <dt>
+
+          <code><a href="pw_rank.html">pw_rank()</a></code>
+
+        </dt>
+        <dd>Gene ranking statistic of one unit</dd>
+
+        <dt>
+
+          <code><a href="pw_gene_sets.html">pw_gene_sets()</a></code>
+
+        </dt>
+        <dd>MSigDB Hallmark plus Reactome gene sets</dd>
+
+        <dt>
+
+          <code><a href="pw_short_name.html">pw_short_name()</a></code> <code><a href="pw_short_name.html">pw_collection()</a></code>
+
+        </dt>
+        <dd>Short pathway label and collection of an MSigDB set name</dd>
+
+        <dt>
+
+          <code><a href="pw_fgsea.html">pw_fgsea()</a></code>
+
+        </dt>
+        <dd>fgsea on one ranking</dd>
+
+        <dt>
+
+          <code><a href="pw_gsea_units.html">pw_gsea_units()</a></code>
+
+        </dt>
+        <dd>GSEA for every unit of a standardized diffex table</dd>
+
+        <dt>
+
+          <code><a href="pw_stouffer.html">pw_stouffer()</a></code>
+
+        </dt>
+        <dd>Stouffer combination of unit z over clusters, per phase type and pooled</dd>
+
+        <dt>
+
+          <code><a href="pw_null_p.html">pw_null_p()</a></code>
+
+        </dt>
+        <dd>Control null of meta Z: draws of the same number of control tumors</dd>
+
+        <dt>
+
+          <code><a href="pw_modules.html">pw_modules()</a></code>
+
+        </dt>
+        <dd>Gene-set modules: sets overlapping at Jaccard &gt;= <code>jaccard</code> (average linkage)</dd>
+
+        <dt>
+
+          <code><a href="pw_unit_qc.html">pw_unit_qc()</a></code>
+
+        </dt>
+        <dd>Per-unit clone differences in depth, percent.mt and G2M score</dd>
+
+        <dt>
+
+          <code><a href="pw_depth_link.html">pw_depth_link()</a></code>
+
+        </dt>
+        <dd>Depth link of each pathway: Spearman of unit NES with the clones' depth ratio</dd>
+
+        <dt>
+
+          <code><a href="pw_meta.html">pw_meta()</a></code>
+
+        </dt>
+        <dd>Meta-analysis of per-tumor pathway GSEA with a control null</dd>
+      </dl></div><div class="section level2">
       <h2 id="cell-types">Cell types<a class="anchor" aria-label="anchor" href="#cell-types"></a></h2>
 
       <div class="section-desc"><p>Cell-type annotation and marker panels.</p></div>

@@ -438,6 +438,60 @@ Gene-set enrichment and recurrence across samples.
   : Read cis and trans clone-diffex workbooks for the Kooi candidate
   genes
 
+## Pathway scoring
+
+Pathway rankings, fgsea units and per-tumor meta-analysis for Fig. S9.
+
+- [`pw_from_seurat()`](https://whtns.github.io/numbatHelpers/reference/pw_from_seurat.md)
+  : Standardize a per-cell (Seurat FindMarkers) diffex table for pathway
+  ranking
+
+- [`pw_from_deseq()`](https://whtns.github.io/numbatHelpers/reference/pw_from_deseq.md)
+  : Standardize a pseudobulk DESeq2 results table for pathway ranking
+
+- [`pw_dosage_residual()`](https://whtns.github.io/numbatHelpers/reference/pw_dosage_residual.md)
+  : Residual of y from its loess trend on x (deviation from the dosage
+  trend)
+
+- [`pw_rank()`](https://whtns.github.io/numbatHelpers/reference/pw_rank.md)
+  : Gene ranking statistic of one unit
+
+- [`pw_gene_sets()`](https://whtns.github.io/numbatHelpers/reference/pw_gene_sets.md)
+  : MSigDB Hallmark plus Reactome gene sets
+
+- [`pw_short_name()`](https://whtns.github.io/numbatHelpers/reference/pw_short_name.md)
+  [`pw_collection()`](https://whtns.github.io/numbatHelpers/reference/pw_short_name.md)
+  : Short pathway label and collection of an MSigDB set name
+
+- [`pw_fgsea()`](https://whtns.github.io/numbatHelpers/reference/pw_fgsea.md)
+  : fgsea on one ranking
+
+- [`pw_gsea_units()`](https://whtns.github.io/numbatHelpers/reference/pw_gsea_units.md)
+  : GSEA for every unit of a standardized diffex table
+
+- [`pw_stouffer()`](https://whtns.github.io/numbatHelpers/reference/pw_stouffer.md)
+  : Stouffer combination of unit z over clusters, per phase type and
+  pooled
+
+- [`pw_null_p()`](https://whtns.github.io/numbatHelpers/reference/pw_null_p.md)
+  : Control null of meta Z: draws of the same number of control tumors
+
+- [`pw_modules()`](https://whtns.github.io/numbatHelpers/reference/pw_modules.md)
+  :
+
+  Gene-set modules: sets overlapping at Jaccard \>= `jaccard` (average
+  linkage)
+
+- [`pw_unit_qc()`](https://whtns.github.io/numbatHelpers/reference/pw_unit_qc.md)
+  : Per-unit clone differences in depth, percent.mt and G2M score
+
+- [`pw_depth_link()`](https://whtns.github.io/numbatHelpers/reference/pw_depth_link.md)
+  : Depth link of each pathway: Spearman of unit NES with the clones'
+  depth ratio
+
+- [`pw_meta()`](https://whtns.github.io/numbatHelpers/reference/pw_meta.md)
+  : Meta-analysis of per-tumor pathway GSEA with a control null
+
 ## Cell types
 
 Cell-type annotation and marker panels.
