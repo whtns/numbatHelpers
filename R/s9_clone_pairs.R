@@ -424,8 +424,11 @@ make_s9_integration_groups <- function(pairs, min_tumors = 2, min_cells = 20,
                                        max_nonrb_chroms = 1, complexity_out = NULL,
                                        extra_pairs = NULL, variants = NULL, drop_samples = NULL) {
   if (length(drop_samples)) {
-    message("integration groups: left out (drop_samples): ", paste(intersect(drop_samples, pairs$sample), collapse = ", "))
+    message("integration groups: left out (drop_samples): ",
+            paste(intersect(drop_samples, c(pairs$sample, extra_pairs$sample)), collapse = ", "))
     pairs <- pairs[!pairs$sample %in% drop_samples, ]
+    # endpoint pairs too (issue #71: SRX14116945 out of endpoint_1q16q / _a)
+    if (!is.null(extra_pairs)) extra_pairs <- extra_pairs[!extra_pairs$sample %in% drop_samples, ]
   }
   # Pairs whose clones have < min_cells filtered cells (fig_s9_pages.csv n_*_filt) would be
   # dropped by integrate_s9_group(); drop them here so a group left with one tumor is skipped
@@ -896,6 +899,18 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
   c(utils::head(ranked$symbol[ranked$m > 0], n / 2), utils::head(ranked$symbol[ranked$m < 0], n / 2))
 }
 
+# One categorical palette for the integrated clusters on every panel (issue #71). Kelly's
+# maximum-contrast colours (white and black left out), reordered so neighbouring levels differ in hue;
+# ggplot2's default hue scale gave adjacent clusters adjacent hues. More than 20 levels: hue fill-in.
+.S9_CLUSTER_COLS <- c("#BE0032", "#0067A5", "#F38400", "#008856", "#875692", "#F3C300", "#A1CAF1",
+                      "#882D17", "#E68FAC", "#848482", "#8DB600", "#604E97", "#F99379", "#2B3D26",
+                      "#DCD300", "#B3446C", "#C2B280", "#654522", "#E25822", "#F6A600")
+.s9_cluster_palette <- function(lev) {
+  cols <- if (length(lev) <= length(.S9_CLUSTER_COLS)) .S9_CLUSTER_COLS[seq_along(lev)] else
+    c(.S9_CLUSTER_COLS, scales::hue_pal()(length(lev) - length(.S9_CLUSTER_COLS)))
+  stats::setNames(cols, lev)
+}
+
 # Cell-cycle centroids (mean S / G2M score) per clone x cluster (issue #63). `ok` = the cluster has
 # >= min_cells cells in both clones; `wide` holds those clusters only, one row with both centroids.
 .s9_cc_centroids <- function(ce, lev, min_cells = 20) {
@@ -903,14 +918,16 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
     dplyr::filter(!is.na(s9_group), !is.na(S.Score), !is.na(G2M.Score)) |>
     dplyr::group_by(s9_group, clusters) |>
     dplyr::summarise(S.Score = mean(S.Score), G2M.Score = mean(G2M.Score), n = dplyr::n(), .groups = "drop") |>
+    # share of that clone's cells in the cluster (issue #71: centroid size = proportion, not cell count)
+    dplyr::group_by(s9_group) |> dplyr::mutate(prop = n / sum(n)) |>
     dplyr::group_by(clusters) |>
     dplyr::mutate(ok = dplyr::n() == 2 & all(n >= min_cells)) |>
     dplyr::ungroup() |>
     dplyr::mutate(clusters = factor(clusters, levels = lev), s9_group = factor(s9_group, c("without", "with")))
   wide <- long |>
     dplyr::filter(ok) |>
-    dplyr::select(clusters, s9_group, S.Score, G2M.Score, n) |>
-    tidyr::pivot_wider(names_from = s9_group, values_from = c(S.Score, G2M.Score, n), names_sep = "_") |>
+    dplyr::select(clusters, s9_group, S.Score, G2M.Score, n, prop) |>
+    tidyr::pivot_wider(names_from = s9_group, values_from = c(S.Score, G2M.Score, n, prop), names_sep = "_") |>
     dplyr::rename(S_without = S.Score_without, S_with = S.Score_with,
                   G2M_without = G2M.Score_without, G2M_with = G2M.Score_with)
   list(long = long, wide = wide)
@@ -943,20 +960,21 @@ s9_integrated_cluster_diffex <- function(seu_path, group_tbl, min_cells = 20, mi
     return(ggplot() + theme_void() + labs(title = title, subtitle = "no significant genes"))
   d <- d[d$symbol %in% genes, ]
   ord <- d |> dplyr::group_by(symbol) |> dplyr::summarise(m = mean(.data[[fc]])) |> dplyr::arrange(m) |> dplyr::pull(symbol)
+  # only significant values are drawn (issue #71: no non-significant triangles in the final figures);
+  # every value stays in the xlsx. Factor levels keep every gene row and column.
   d |>
     dplyr::mutate(symbol = factor(symbol, levels = ord),
-                  sig = factor(!is.na(.data[[p]]) & .data[[p]] <= .S9_P_ADJ_MAX & abs(.data[[fc]]) >= .S9_MIN_LOG2FC,
-                               c(TRUE, FALSE), c("yes", "no")),
+                  sig = !is.na(.data[[p]]) & .data[[p]] <= .S9_P_ADJ_MAX & abs(.data[[fc]]) >= .S9_MIN_LOG2FC,
                   nlp = pmin(-log10(.data[[p]]), nlp_cap), lfc = .data[[fc]]) |>
+    dplyr::filter(sig) |>
     ggplot(aes(x = column, y = symbol)) +
-    geom_point(aes(size = nlp, fill = lfc, shape = sig), stroke = 0.3) +
+    geom_point(aes(size = nlp, fill = lfc), shape = 21, stroke = 0.3) +
     scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B", name = "log2FC",
                          limits = c(-fc_cap, fc_cap), oob = scales::squish) +
-    scale_shape_manual(values = c(yes = 21, no = 24), limits = c("yes", "no"), name = "significant") +
+    scale_y_discrete(drop = FALSE) +
     scale_size_area(max_size = 4, limits = c(0, nlp_cap), breaks = c(1, 5, 10, 25, 50),
                     name = "-log10 p adj\n(capped at 50)") +
     scale_x_discrete(drop = FALSE) +
-    guides(shape = guide_legend(override.aes = list(size = 3, fill = "grey50"))) +
     labs(title = title, x = NULL, y = NULL) +
     theme_minimal(base_size = 8) +
     theme(axis.text.x = element_text(angle = 60, hjust = 1), panel.grid.major = element_line(linewidth = 0.2))
@@ -1114,7 +1132,7 @@ plot_s9_cluster_diffex <- function(diffex_paths, pairs,
           "the top ", n_genes, if (gain) " in A" else "", if (gain) paste0(" and the top ", n_genes / 2, " up and ", n_genes / 2,
           " down in B" ) else paste0(" (", n_genes / 2, " up and ", n_genes / 2, " down) in A and B"), ". ",
           "Rows are ordered by mean log2FC across columns, highest at the top. Fill = log2FC (positive = higher with the SCNA), ",
-          "size = -log10 p adj; circles = significant in that column, triangles = not. ",
+          "size = -log10 p adj; only significant values are shown (p adj <= 0.1). ",
           "(C) Per cluster, Fisher test of clone (with / without) x (this cluster / rest of the tumor's S9 pair cells), ",
           "BH within the pair; fill = log2 odds ratio (red = the clone with the SCNA over-represented), size = -log10 p adj, ",
           "black outline = p adj <= 0.05. Cluster names are per tumor (tumor:cluster): the same name in two tumors is not the same cluster. ",
@@ -1211,12 +1229,19 @@ plot_s9_integrations <- function(diffex_paths, groups,
       purrr::map_dfr(no_ref, function(tu) dplyr::mutate(dplyr::filter(ce, s9_group == "without", s9_tumor != tu), s9_tumor = tu)))
     # many clusters: two legend columns, smaller keys, so the legend fits the row (issue #67: s_7 and
     # s_star_11 were cut off in alone_1q)
-    leg_guide <- function(n) guide_legend(ncol = if (n > 8) 2 else 1, override.aes = list(size = 2))
+    # legend keys opaque (issue #71: at the points' alpha they looked paler than the centroids)
+    leg_guide <- function(n) guide_legend(ncol = if (n > 8) 2 else 1, override.aes = list(size = 2, alpha = 1))
     leg_theme <- theme(legend.key.size = grid::unit(0.25, "cm"), legend.text = element_text(size = 6))
+    # one cluster palette on A, D and F (issue #71), indexed by `lev` so the colours agree across panels
+    pal <- .s9_cluster_palette(lev)
     um <- function(col, title) {
-      ggplot(ce[sample(nrow(ce)), ], aes(UMAP_1, UMAP_2, color = .data[[col]])) +
+      d <- ce[sample(nrow(ce)), ]
+      if (col == "clusters") d$clusters <- factor(d$clusters, levels = lev)
+      p <- ggplot(d, aes(UMAP_1, UMAP_2, color = .data[[col]])) +
         geom_point(size = 0.2, alpha = 0.6) + labs(title = title, color = NULL) +
         theme_void(base_size = 8) + guides(color = leg_guide(dplyr::n_distinct(ce[[col]]))) + leg_theme
+      if (col == "clusters") p <- p + scale_color_manual(values = pal, drop = FALSE)
+      p
     }
     # D: strips = short tumor label and cells (issue #64: the full IDs were cut off)
     n_tu <- dplyr::count(ce_comp, s9_tumor, s9_group) |>
@@ -1229,6 +1254,7 @@ plot_s9_integrations <- function(diffex_paths, groups,
                     s9_group = factor(s9_group, levels = c("without", "with"), labels = c("w/o", "with")),
                     s9_tumor = factor(strip[s9_tumor], levels = strip[sort(names(strip))])) |>
       ggplot(aes(x = s9_group, y = frac, fill = clusters)) + geom_col(width = 0.8) +
+      scale_fill_manual(values = pal, drop = FALSE) +
       facet_wrap(~s9_tumor, nrow = 1) +
       labs(title = "cluster composition by clone (strip: tumor, cells with / without)", x = NULL, y = "fraction of cells", fill = NULL) +
       theme_minimal(base_size = 8) + theme(legend.position = "bottom", legend.key.size = grid::unit(0.3, "cm"),
@@ -1294,29 +1320,33 @@ plot_s9_integrations <- function(diffex_paths, groups,
       # factor the data now: an aes() expression is evaluated at print time, after the loop has moved on, so
       # `lev` would be the last group's levels and most cells would be NA (grey)
       cen <- .s9_cc_centroids(ce, lev)
-      # centroid size on a log scale with a floor, so small clusters stay visible (issue #64); every cluster
-      # with >= 5 cells in that clone, filled when it has >= 20 cells in both clones, hollow otherwise
-      cen_pts <- dplyr::filter(cen$long, n >= 5) |>
-        # factored here, not inside aes(): aes() is evaluated at print time, when `lev` is the last group's
-        dplyr::mutate(fill_col = factor(ifelse(ok, as.character(clusters), NA_character_), levels = lev))
-      size_sc <- scale_size(range = c(1.6, 5), trans = "log10", limits = c(5, max(c(cen_pts$n, 10))),
-                            breaks = c(10, 100, 1000, 10000), name = "cells in clone x\ncluster (log)")
+      # centroids (issue #71): diamonds sized by the cluster's share of that clone's cells (log scale, wide
+      # range), every one filled with its cluster colour. Clusters with >= 20 cells in both clones get a
+      # thick black outline (and an arrow in the shift panel); the others a thin grey one. Clusters with
+      # < 5 cells in that clone are not drawn.
+      cen_pts <- dplyr::filter(cen$long, n >= 5)
+      size_sc <- scale_size(range = c(1.5, 8), trans = "log10", limits = c(0.001, 1), oob = scales::squish,
+                            breaks = c(0.01, 0.05, 0.2, 0.5), labels = scales::percent,
+                            name = "clone's cells\nin cluster (log)")
       p_cells <- ggplot(dplyr::mutate(ce[sample(nrow(ce)), ], clusters = factor(clusters, levels = lev),
                                       s9_group = factor(s9_group, c("without", "with"))),
                         aes(S.Score, G2M.Score, color = clusters)) +
         geom_point(size = 0.15, alpha = 0.4) +
-        geom_point(data = cen_pts, aes(fill = fill_col, size = n), color = "black", shape = 21,
-                   stroke = 0.4) +
+        geom_point(data = dplyr::filter(cen_pts, !ok), aes(fill = clusters, size = prop), color = "grey45",
+                   shape = 23, stroke = 0.25) +
+        geom_point(data = dplyr::filter(cen_pts, ok), aes(fill = clusters, size = prop), color = "black",
+                   shape = 23, stroke = 0.6) +
         facet_wrap(~ s9_group, nrow = 1) +
-        scale_fill_discrete(drop = FALSE, na.value = "white", guide = "none") + size_sc +
-        labs(title = "cell-cycle space; outlined = cluster centroids\n(hollow: < 20 cells in a clone)", color = NULL) +
+        scale_color_manual(values = pal, drop = FALSE) +
+        scale_fill_manual(values = pal, drop = FALSE, guide = "none") + size_sc +
+        labs(title = "cell-cycle space; diamonds = cluster centroids\n(thin grey outline: < 20 cells in a clone)", color = NULL) +
         theme_minimal(base_size = 8) + guides(color = leg_guide(length(lev))) + leg_theme
       p_shift <- if (nrow(cen$wide)) {
         ggplot(cen$wide, aes(color = clusters)) +
           geom_segment(aes(x = S_without, y = G2M_without, xend = S_with, yend = G2M_with),
                        arrow = grid::arrow(length = grid::unit(0.2, "cm"), type = "closed"), linewidth = 0.6) +
-          geom_point(aes(S_without, G2M_without, size = n_without), shape = 1, stroke = 0.7) +
-          scale_color_discrete(drop = FALSE) + size_sc +
+          geom_point(aes(S_without, G2M_without, size = prop_without), shape = 5, stroke = 0.7) +
+          scale_color_manual(values = pal, drop = FALSE) + size_sc +
           labs(title = "centroid shift:\nwithout (o) -> with (arrow)", x = "S.Score", y = "G2M.Score") +
           theme_minimal(base_size = 8) + theme(legend.position = "none")
       } else ggplot() + theme_void() + labs(title = "centroid shift: no cluster with >= 20 cells per clone")
@@ -1412,8 +1442,8 @@ plot_s9_integrations <- function(diffex_paths, groups,
           "(E) Per tumor x cluster, Fisher test of clone (with / without) x (this cluster / rest of the tumor's cells), BH within tumor; ",
           "fill = log2 odds ratio (red = the clone with the SCNA over-represented), size = -log10 p adj, black outline = p adj <= 0.05; ",
           "rows ordered by similarity (hierarchical clustering of the log2 odds ratios). ",
-          "(F) Cell-cycle space: S vs G2M score per cell, by clone; outlined circles = mean scores (centroids) of each cluster with ",
-          ">= 5 cells in that clone, sized by cells on a log scale (hollow = < 20 cells in a clone); right, arrows from the without ",
+          "(F) Cell-cycle space: S vs G2M score per cell, by clone; diamonds = mean scores (centroids) of each cluster with ",
+          ">= 5 cells in that clone, sized by the share of the clone's cells in the cluster on a log scale (thin grey outline = < 20 cells in a clone); right, arrows from the without ",
           "to the with centroid of each cluster with >= 20 cells per clone. ",
           "(G) Clustering tree of the integration over resolutions 0.2-1.0. ",
           "(H, I) Pseudobulk: per cluster with >= 2 tumors having >= 20 cells per clone, counts summed per tumor x clone, DESeq2 ~ tumor + group; ",
@@ -1421,7 +1451,7 @@ plot_s9_integrations <- function(diffex_paths, groups,
           "Gene selection: significant (p adj <= 0.1; no fold-change cutoff) in >= 1 cluster, ranked by the number of clusters where significant, then mean |log2FC|; ",
           "top ", n_genes, if (gain) " in H" else paste0(" (", n_genes / 2, " up, ", n_genes / 2, " down) in H"),
           ", top ", n_genes / 2, " up and ", n_genes / 2, " down in I. Rows ordered by mean log2FC across clusters, highest at the top. ",
-          "Fill = log2FC (positive = higher with the SCNA), size = -log10 p adj; circles = significant, triangles = not. ",
+          "Fill = log2FC (positive = higher with the SCNA), size = -log10 p adj; only significant values are shown (p adj <= 0.1). ",
           "(J, K) Per-tumor Wilcoxon in each cluster with >= 20 cells per clone, (J) cis and (K) outside cis in that tumor. ",
           "Gene selection: significant (p adj <= 0.1; no fold-change cutoff) in >= 1 tumor x cluster; ranked by the most tumors significant in any one cluster, ",
           "then mean |log2FC|; top ", n_genes, ", rows in that rank order, highest at the top. Size = tumors significant in the cluster, ",
