@@ -1324,8 +1324,10 @@ plot_s9_integrations <- function(diffex_paths, groups,
       # range), every one filled with its cluster colour. Clusters with >= 20 cells in both clones get a
       # thick black outline (and an arrow in the shift panel); the others a thin grey one. Clusters with
       # < 5 cells in that clone are not drawn.
-      cen_pts <- dplyr::filter(cen$long, n >= 5)
-      size_sc <- scale_size(range = c(1.5, 8), trans = "log10", limits = c(0.001, 1), oob = scales::squish,
+      # proportions floored at 0.1% here: this ggplot2's scale_size() takes no `oob`
+      cen_pts <- dplyr::filter(cen$long, n >= 5) |> dplyr::mutate(prop = pmax(prop, 0.001))
+      cen$wide$prop_without <- pmax(cen$wide$prop_without, 0.001)
+      size_sc <- scale_size(range = c(1.2, 6), trans = "log10", limits = c(0.001, 1),
                             breaks = c(0.01, 0.05, 0.2, 0.5), labels = scales::percent,
                             name = "clone's cells\nin cluster (log)")
       p_cells <- ggplot(dplyr::mutate(ce[sample(nrow(ce)), ], clusters = factor(clusters, levels = lev),
@@ -1342,12 +1344,15 @@ plot_s9_integrations <- function(diffex_paths, groups,
         labs(title = "cell-cycle space; diamonds = cluster centroids\n(thin grey outline: < 20 cells in a clone)", color = NULL) +
         theme_minimal(base_size = 8) + guides(color = leg_guide(length(lev))) + leg_theme
       p_shift <- if (nrow(cen$wide)) {
+        # small diamonds of their own scale under the arrows: at panel F's sizes they hid the arrows
         ggplot(cen$wide, aes(color = clusters)) +
+          geom_point(aes(S_without, G2M_without, size = prop_without), shape = 5, stroke = 0.6) +
           geom_segment(aes(x = S_without, y = G2M_without, xend = S_with, yend = G2M_with),
                        arrow = grid::arrow(length = grid::unit(0.2, "cm"), type = "closed"), linewidth = 0.6) +
-          geom_point(aes(S_without, G2M_without, size = prop_without), shape = 5, stroke = 0.7) +
-          scale_color_manual(values = pal, drop = FALSE) + size_sc +
-          labs(title = "centroid shift:\nwithout (o) -> with (arrow)", x = "S.Score", y = "G2M.Score") +
+          scale_color_manual(values = pal, drop = FALSE) +
+          scale_size(range = c(0.8, 3.5), trans = "log10", limits = c(0.001, 1)) +
+          scale_x_continuous(expand = expansion(mult = 0.12)) + scale_y_continuous(expand = expansion(mult = 0.12)) +
+          labs(title = "centroid shift:\nwithout -> with", x = "S.Score", y = "G2M.Score") +
           theme_minimal(base_size = 8) + theme(legend.position = "none")
       } else ggplot() + theme_void() + labs(title = "centroid shift: no cluster with >= 20 cells per clone")
       p_cells + p_shift + plot_layout(widths = c(2, 1))
