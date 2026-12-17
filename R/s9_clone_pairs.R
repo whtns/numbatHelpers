@@ -1324,20 +1324,26 @@ plot_s9_integrations <- function(diffex_paths, groups,
       # range), every one filled with its cluster colour. Clusters with >= 20 cells in both clones get a
       # thick black outline (and an arrow in the shift panel); the others a thin grey one. Clusters with
       # < 5 cells in that clone are not drawn.
-      # proportions floored at 0.1% here: this ggplot2's scale_size() takes no `oob`
-      cen_pts <- dplyr::filter(cen$long, n >= 5) |> dplyr::mutate(prop = pmax(prop, 0.001))
-      cen$wide$prop_without <- pmax(cen$wide$prop_without, 0.001)
-      size_sc <- scale_size(range = c(1.2, 6), trans = "log10", limits = c(0.001, 1),
-                            breaks = c(0.01, 0.05, 0.2, 0.5), labels = scales::percent,
-                            name = "clone's cells\nin cluster (log)")
+      # Proportions floored at 0.5% here: this ggplot2's scale_size() takes no `oob`. Wide size range with
+      # the floor near 1%, so 1% clusters are small and 50% ones large; translucent fill so overlapping
+      # centroids and the cells under them stay visible (user request, 2026-12-17).
+      cen_alpha <- 0.6
+      cen_pts <- dplyr::filter(cen$long, n >= 5) |> dplyr::mutate(prop = pmax(prop, 0.005))
+      cen$wide$prop_without <- pmax(cen$wide$prop_without, 0.005)
+      size_sc <- scale_size(range = c(0.6, 9), trans = "log10", limits = c(0.005, 1),
+                            # three keys: with four, the 50% diamond ran into the next row on short pages
+                            breaks = c(0.01, 0.1, 0.5), labels = scales::percent,
+                            name = "clone's cells\nin cluster (log)",
+                            guide = guide_legend(override.aes = list(shape = 23, fill = "grey60", alpha = cen_alpha),
+                                                 keyheight = grid::unit(0.75, "cm"), keywidth = grid::unit(0.8, "cm")))
       p_cells <- ggplot(dplyr::mutate(ce[sample(nrow(ce)), ], clusters = factor(clusters, levels = lev),
                                       s9_group = factor(s9_group, c("without", "with"))),
                         aes(S.Score, G2M.Score, color = clusters)) +
         geom_point(size = 0.15, alpha = 0.4) +
         geom_point(data = dplyr::filter(cen_pts, !ok), aes(fill = clusters, size = prop), color = "grey45",
-                   shape = 23, stroke = 0.25) +
+                   shape = 23, stroke = 0.25, alpha = cen_alpha) +
         geom_point(data = dplyr::filter(cen_pts, ok), aes(fill = clusters, size = prop), color = "black",
-                   shape = 23, stroke = 0.6) +
+                   shape = 23, stroke = 0.6, alpha = cen_alpha) +
         facet_wrap(~ s9_group, nrow = 1) +
         scale_color_manual(values = pal, drop = FALSE) +
         scale_fill_manual(values = pal, drop = FALSE, guide = "none") + size_sc +
@@ -1350,7 +1356,7 @@ plot_s9_integrations <- function(diffex_paths, groups,
           geom_segment(aes(x = S_without, y = G2M_without, xend = S_with, yend = G2M_with),
                        arrow = grid::arrow(length = grid::unit(0.2, "cm"), type = "closed"), linewidth = 0.6) +
           scale_color_manual(values = pal, drop = FALSE) +
-          scale_size(range = c(0.8, 3.5), trans = "log10", limits = c(0.001, 1)) +
+          scale_size(range = c(0.4, 4.5), trans = "log10", limits = c(0.005, 1)) +
           scale_x_continuous(expand = expansion(mult = 0.12)) + scale_y_continuous(expand = expansion(mult = 0.12)) +
           labs(title = "centroid shift:\nwithout -> with", x = "S.Score", y = "G2M.Score") +
           theme_minimal(base_size = 8) + theme(legend.position = "none")
