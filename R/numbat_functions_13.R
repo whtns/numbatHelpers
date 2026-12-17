@@ -15,7 +15,8 @@ make_table_s02 <- function(meta_path = "data/metadata.tsv") {
 		"collin" = "PRJNA699542", 
 		"wu" = "PRJNA707413", 
 		"yang" = "PRJNA737188", 
-		"field" = "PRJNA804875"
+		"field" = "PRJNA804875",
+		"alsf" = "PRJNA728722"   # Norrie et al. 2021 (ALSF); added 2026-12-17
 	)
 	
 	retained_columns <- c("Run",  
@@ -28,7 +29,11 @@ make_table_s02 <- function(meta_path = "data/metadata.tsv") {
 												"LibraryLayout", "Platform", "BioProject", "BioSample", "num_clone")
 	
 	field_bulk_samples <- glue("SRR17960{seq(497,512,1)}")
-	collin_bad_samples <- c("SRX10031193", "SRX10031194")
+	# All four Collin datasets are listed (2026-12-17). The old collin_bad_samples filter compared SRX
+	# ids with the SRR `Run` column, so it never matched; SRX10031193 is a tumor since issue #61 and
+	# SRX10031194 a normal control. SRX10031191/92/94 have no SRA row in metadata.tsv, so they get
+	# stub rows with the experiment id only.
+	collin_experiments <- c("SRX10031191", "SRX10031192", "SRX10031193", "SRX10031194")
 	
 	collated_metadata <-
 		meta_path |> 
@@ -38,11 +43,13 @@ make_table_s02 <- function(meta_path = "data/metadata.tsv") {
 		dplyr::filter(is.na(LibrarySource) | LibrarySource != "Genomic") |>
 		dplyr::filter(is.na(Tissue) | Tissue != "Low-passaged primary retinoblastoma cell line") |> 
 		dplyr::filter(!Run %in% field_bulk_samples) |> 
-		dplyr::filter(!Run %in% collin_bad_samples) |> 
 		dplyr::left_join(tibble::enframe(project_ids, "author", "BioProject"), by = "BioProject") |> 
 		dplyr::select(author, any_of(retained_columns)) |> 
-		dplyr::arrange(author, Run) |> 
 		identity()
+	collin_stubs <- tibble::tibble(author = "collin", Experiment = setdiff(collin_experiments, collated_metadata$Experiment),
+	                               BioProject = project_ids[["collin"]])
+	collated_metadata <- dplyr::bind_rows(collated_metadata, collin_stubs) |>
+		dplyr::arrange(author, Run)
 	
 	table_path <- "results/table_s02.csv"
 	write_csv(collated_metadata, table_path)
