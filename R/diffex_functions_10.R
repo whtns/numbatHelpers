@@ -167,9 +167,15 @@ collect_study_metadata <- function() {
   liu_cell_stats <- seus[c("SRX22868105", "SRX22868104", "SRX22868103", "SRX22868102")] %>%
     map_dfr(retrieve_cell_stats, .id = "sample_id")
 
+  # alsf (Norrie et al. 2021) ------------------------------
+  # added 2026-12-17; the June 2026 table had these but the committed code did not
+
+  alsf_cell_stats <- seus[c("SRX10831280", "SRX10831281", "SRX10831282", "SRX10831283", "SRX10831286", "SRX10831287")] %>%
+    map_dfr(retrieve_cell_stats, .id = "sample_id")
+
   # combined ------------------------------
 
-  study_cell_stats <- dplyr::bind_rows(list("collin" = collin_cell_stats, "field" = field_cell_stats, "wu" = wu_cell_stats, "yang" = yang_cell_stats, "liu" = liu_cell_stats), .id = "study")
+  study_cell_stats <- dplyr::bind_rows(list("collin" = collin_cell_stats, "field" = field_cell_stats, "wu" = wu_cell_stats, "yang" = yang_cell_stats, "liu" = liu_cell_stats, "alsf" = alsf_cell_stats), .id = "study")
 
   write_csv(study_cell_stats, "results/study_cell_stats.csv")
 
